@@ -516,7 +516,8 @@ class Client:
         self.click(80, 70, 2.5)
 
     # -- partie : decisions jouees par clic -----------------------------------------------------------------------
-    SLOT_X0, SLOT_DX, SLOT_Y = 723.0, 140.4, 720.0   # emplacements du donjon (repere 1920 x 1080)
+    DUNGEON_SLOTS = 5
+    SLOT_X0, SLOT_DX, SLOT_Y = 723.5, 140.0, 722.5   # centres des emplacements (BoardUI._slot_pos)
     DONE_XY = (950, 500)                              # DONE / PASS TURN (BoardUI.action_box)
 
     def hand_point(self, i, n):
@@ -566,11 +567,10 @@ class Client:
                 mv = bm[0]
                 hand = ((v.get("players") or {}).get(str(seat)) or {}).get("hand", [])
                 i = int(mv["args"][0])
-                dg = self.my_dungeon()
-                if len(mv["args"]) > 1 and mv["args"][1] is not None:
-                    k = int(mv["args"][1])
-                else:
-                    k = next((j for j, s in enumerate(dg) if not s), 0)
+                offset = max(0, self.DUNGEON_SLOTS - len(self.my_dungeon()))
+                target = mv["args"][1] if len(mv["args"]) > 1 else None
+                # Les piles sont alignees a droite. Une nouvelle salle se pose juste a gauche du donjon.
+                k = offset - 1 if target is None else offset + int(target)
                 x, y = self.hand_point(i, len(hand))
                 self.mark = "build"
                 self.drag(x, y, self.SLOT_X0 + self.SLOT_DX * k, self.SLOT_Y, 0.6)
