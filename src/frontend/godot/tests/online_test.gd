@@ -942,9 +942,13 @@ func _scenario_public_client() -> void:
 	guest.leave_match(true)
 	_expect(await _wait(func(): return not bool(server.get_room(code).seats[1]["taken"]), 3.0) and guest.connected, "lobby client : leave_match(true) ne libere pas le siege / ferme la liaison")
 	_expect(await guest.join_lobby(code, "Bob"), "lobby client : re-join apres leave")
+	server.set_process(false)
 	guest.leave_match()
+	await get_tree().create_timer(0.15).timeout
+	_expect(guest._ws != null and guest._ws.get_ready_state() == WebSocketPeer.STATE_OPEN, "lobby client : la liaison doit attendre la confirmation de depart")
+	server.set_process(true)
 	_expect(await _wait(func(): return not bool(server.get_room(code).seats[1]["taken"]), 3.0), "lobby client : leave_match() ne libere pas le siege")
-	_expect(await _wait(func(): return not guest.connected, 3.0) and guest._ws == null, "lobby client : leave_match() doit fermer la liaison apres le depart de `leave`")
+	_expect(await _wait(func(): return not guest.connected, 3.0) and guest._ws == null, "lobby client : leave_match() doit fermer la liaison apres la confirmation")
 	# join d'un code inconnu depuis la liste : echec propre, il continue de suivre la liste
 	var late := _client("Cara")
 	var late_lists: Array = []
@@ -1521,6 +1525,7 @@ func _scenario_host_public() -> void:
 	h2.send({"t": "leave"})
 	# U-C29 : le role passe a l'humain connecte (APK : Photon designe un nouveau maitre), la salle reste ouverte
 	_expect(await _wait(func(): return int(g2.last("lobby").get("host", -1)) == 1, 3.0), "hote : le role doit passer a l'invite quand l'hote quitte")
+	_expect(await _wait(func(): return h2.last("left").get("code", "") == code2, 3.0), "hote : le serveur confirme le depart apres le transfert")
 	await get_tree().create_timer(0.3).timeout
 	_expect(g2.count("closed") == 0 and h2.count("closed") == 0 and server.get_room(code2) != null, "hote : la salle doit rester ouverte, sans `closed`")
 	var g3 := await _raw() # un arrivant prend le siege 0 libre sans voler le role d'hote

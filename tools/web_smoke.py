@@ -96,6 +96,13 @@ class Smoke:
         return out
 
 
+def wait_for_game_boot(page, url):
+    page.goto(url)
+    page.wait_for_function("document.querySelector('canvas') && document.querySelector('canvas').width > 0", timeout=120000)
+    # Le shell retire le voile quand le moteur est pret. Le canvas existe deja pendant le telechargement.
+    page.locator("#status").wait_for(state="detached", timeout=120000)
+
+
 def run(args):
     from playwright.sync_api import sync_playwright
 
@@ -109,10 +116,7 @@ def run(args):
         page = br.new_context(viewport={"width": w, "height": h}).new_page()
         s = Smoke(page, w, h, args.shots)
         t0 = time.time()
-        page.goto(args.url)
-        page.wait_for_function("document.querySelector('canvas') && document.querySelector('canvas').width > 0", timeout=120000)
-        # Le canvas existe pendant le téléchargement. Le shell Godot retire ce voile après le démarrage du moteur.
-        page.locator("#status").wait_for(state="detached", timeout=120000)
+        wait_for_game_boot(page, args.url)
         page.evaluate("window.__f=[];(function f(t){window.__f.push(t);requestAnimationFrame(f)})(0)")
         page.wait_for_timeout(4000)
         if page.evaluate("typeof AudioContext === 'undefined' && typeof webkitAudioContext === 'undefined'"):

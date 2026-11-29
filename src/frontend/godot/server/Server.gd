@@ -441,6 +441,7 @@ func _on_message(id: int, d: Dictionary) -> void:
 				var nh := room.next_host(seat) # APK : le maitre de salle part, Photon en designe un autre (WaitingPrivateRoomScene.cs:41-47)
 				if nh < 0:
 					_close_room(room.code, id) # plus aucun autre humain connecte : la salle se ferme
+					_send(id, {"t": "left", "code": room.code})
 					return
 				room.host = nh
 			c["room"] = ""
@@ -448,6 +449,7 @@ func _on_message(id: int, d: Dictionary) -> void:
 			room.broadcast()
 			if not room.has_active_human():
 				_close_room(room.code)
+			_send(id, {"t": "left", "code": room.code})
 		_:
 			_error(id, "message inconnu", "bad_message")
 

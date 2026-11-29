@@ -43,11 +43,11 @@ Accès : http://192.0.2.10:8090
 
 ## 3. Mettre à jour
 
-> Le clone du homelab suit la branche `main` : `git checkout main && git pull`, puis la commande ci-dessous.
+> Le clone du homelab suit la branche `main`. En cas de divergence, sauvegarder la version déployée et vérifier l'historique distant avant de réaligner le clone.
 
 ```bash
 cd /DATA/AppData/boss-monster
-git pull
+git pull --ff-only
 DOCKER_CONFIG=/DATA/.docker-root docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
@@ -113,6 +113,12 @@ python tools/web_online_smoke.py --scenario all                       # p2 p3 p4
 # 7. serveur seul, sans navigateur : N salons en parallèle (IA contre robot WebSocket, 2-6 joueurs, paquets livrés) puis abus (messages mal formés, trame trop grosse, rafale, coups hors tour, doubles jonctions, reprises rapides, paquets fermés)
 godot --headless --path src/frontend res://godot/server/Server.tscn -- --port=8091 --bot-delay=0
 python tools/online_bots.py --rooms 22 --mix --server-pid <pid du serveur> ; python tools/online_bots.py --abuse
+```
+
+Pour valider toute la chaîne après un déploiement, lancer une partie dans un salon privé sur l'URL du jeu. Le test utilise les délais et le proxy WebSocket en production. Consulter le journal du conteneur `server` sur l'hôte. Les scénarios `drop` et `background` se lancent sur la pile locale.
+
+```bash
+python tools/web_online_smoke.py --url https://boss-monster.example/ --players 2 --speed fast
 ```
 
 Chaque partie navigateur vérifie : même résultat final chez tous les clients, console sans erreur ni avertissement imprévu, journal serveur sans ligne `ERROR`, aucune information cachée d'un autre siège dans les vues reçues (contrat de `ViewFilter.gd`, relu sur chaque trame `state`), invariants de la liste `awaited`, absence de salle du dessus face cachée en phase `bait` / `adventure`. Scénarios scriptés : `rematch` (nouveau salon après la fin d'une partie puis après un départ en cours de partie), `drop` (coupure de la liaison de tous les clients, reconnexion automatique avec le même siège, puis onglet fermé en pleine partie : le siège passe à l'IA après la grâce), `multi` (deux salons simultanés, joins refusés : salon complet, code inconnu, partie déjà lancée), `closed` (paquet fermé demandé : refus `bad_setup` et message « INVALID SETUP » à l'écran). Les captures vont dans `docs/reference/web/online/` (ignoré par git). Une partie à 3 humains dure environ 10 à 15 minutes (une décision que le script ne joue pas, comme un choix de cible, expire au bout de `--turn-timeout` secondes et l'IA du serveur la joue).

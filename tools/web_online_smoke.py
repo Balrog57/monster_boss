@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 """Parties en ligne REELLES dans N navigateurs (Playwright) : menus, salon, salle d'attente, partie jusqu'au bout, controles de vue.
 
-Pile testee : serveur Godot headless (godot/server/Server.tscn) + export web servi par tools/web_serve.py (qui proxifie /ws comme nginx).
+Pile testee : serveur Godot headless + export web via tools/web_serve.py, ou deploiement existant avec --url.
 Chaque joueur est un contexte de navigateur distinct (sessionStorage, IndexedDB et profil separes). Tout passe par de vrais clics souris dans le
 repere 1920 x 1080 du jeu (voir web_smoke.pt) : pseudo, avatar, creation du salon (nombre de joueurs, paquets), code, jonction, lancement.
 En partie, le script lit les trames WebSocket recues par chaque navigateur (Playwright `page.on("websocket")`) pour savoir quelle decision est
 attendue, puis agit par clic / glisser (choix du boss, defausse d'ouverture, pose d'une salle, DONE, PASS). Les decisions qu'il ne sait pas jouer
 (choix de cible, fenetres de sorts...) expirent cote serveur (--turn-timeout) : l'IA du serveur joue alors la decision expiree, comme pour un joueur lent.
 
-Controles : aucune erreur / avertissement de console imprevu ; aucune erreur du serveur (journal --server-log) ; tous les clients voient le meme
+Controles : aucune erreur / avertissement de console imprevu ; aucune erreur dans le journal du serveur local ; tous les clients voient le meme
 resultat final ; la vue recue par chaque siege ne contient jamais d'information cachee d'un autre siege (contrat de ViewFilter.gd).
 
 Prerequis : python -m pip install playwright websockets && python -m playwright install chromium firefox
-Usage (le serveur et le site sont lances par le script) :
+Usage :
     python tools/web_online_smoke.py --players 2                       # 2 humains, Chromium
     python tools/web_online_smoke.py --players 4 --bots 2              # 4 sieges : 2 humains + 2 IA
     python tools/web_online_smoke.py --players 6 --bots 3 --packs crash-landing
     python tools/web_online_smoke.py --scenario all                    # les scenarios de la liste SCENARIOS
+    python tools/web_online_smoke.py --url https://boss-monster.example/ --players 2
 Scenarios scriptes : rematch (N-B11 : nouveau salon apres la fin / apres un depart), drop (coupure de liaison puis onglet ferme en jeu), multi (2 salons en meme temps
 et joins refuses), closed (paquet ferme refuse par le serveur).
 Scenarios de parcours reel (a nommer avec --scenario ; absents de `all`, qui garde sa duree) :
@@ -46,7 +47,7 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 import web_serve  # noqa: E402
 from godot_exe import godot_exe  # noqa: E402
-from web_smoke import ALLOW, NO_AUDIO_ALLOW, pt  # noqa: E402
+from web_smoke import ALLOW, NO_AUDIO_ALLOW, pt, wait_for_game_boot  # noqa: E402
 
 SHOTS_DEFAULT = os.path.join(ROOT, "docs", "reference", "web", "online")
 URL = "http://127.0.0.1:%d/"
@@ -374,8 +375,7 @@ class Client:
 
     # -- navigateur --------------------------------------------------------------------------------------------
     def load(self):
-        self.page.goto(self.url)
-        self.page.wait_for_function("document.querySelector('canvas') && document.querySelector('canvas').width > 0", timeout=120000)
+        wait_for_game_boot(self.page, self.url)
         self.page.wait_for_timeout(5000)
         if self.page.evaluate("typeof AudioContext === 'undefined' && typeof webkitAudioContext === 'undefined'"):
             ALLOW.extend(NO_AUDIO_ALLOW)
@@ -634,12 +634,15 @@ SCENARIOS = {
 class Run:
     """Un navigateur Playwright et les clients (un contexte chacun) qu'il porte."""
 
-    def __init__(self, pw, stack, browser, shots, size, port):
+    def __init__(self, pw, stack, browser, shots, size, url):
         self.pw, self.stack, self.shots, self.size = pw, stack, shots, size
-        self.url = URL % port
+        self.url = url
         launch = {"firefox": pw.firefox, "chromium": pw.chromium}[browser]
         self.br = launch.launch(headless=True)
         self.clients = []
+
+    def server_errors(self):
+        return self.stack.server_errors() if self.stack is not None else []
 
     def spawn(self, n, tag="c", first=0):
         out = []
@@ -735,13 +738,14 @@ def play(cs, max_s, shots_every=0, label="g", hook=None):
             last_shot = time.time()
             for c in live():
                 c.shot("%s%03d" % (label, int(time.time() - t0)))
-        if all(c.final is not None or c.closed for c in live()):
-            return time.time() - t0, True
+        active = live()
+        if all(c.final is not None or c.closed for c in active):
+            return time.time() - t0, all(c.final is not None for c in active)
     return time.time() - t0, False
 
 
-def summarize(cs, dur, done, stack, log_mark, tolerate_illegal=False):
-    """Verdict d'une partie : meme resultat partout, aucune fuite de vue, console propre, journal serveur sans erreur."""
+def summarize(cs, dur, done, run, log_mark, tolerate_illegal=False):
+    """Verdict d'une partie : meme resultat, vues filtrees, console et journal local propres."""
     probs = []
     if not done:
         probs.append("partie non terminee")
@@ -763,7 +767,7 @@ def summarize(cs, dur, done, stack, log_mark, tolerate_illegal=False):
             bad.append("%d coups illegaux" % ill)
         if bad:
             probs.append("%s : erreurs serveur recues %s" % (c.name, bad[:2]))
-    errs = stack.server_errors()[log_mark:]
+    errs = run.server_errors()[log_mark:]
     if errs:
         probs.append("journal serveur : %s" % errs[:3])
     st = next((c.state for c in cs if c.state), None)
@@ -778,7 +782,7 @@ def summarize(cs, dur, done, stack, log_mark, tolerate_illegal=False):
 
 def run_scenario(run, name, spec, max_s=900, speed=None, shots_every=0):
     cs = run.spawn(spec["humans"], tag=name + "_")
-    log_mark = len(run.stack.server_errors())
+    log_mark = len(run.server_errors())
     t0 = time.time()
     code = open_room(cs, spec, speed)
     lp = lobby_check(cs, spec)
@@ -788,7 +792,7 @@ def run_scenario(run, name, spec, max_s=900, speed=None, shots_every=0):
     cs[0].wait(6)  # le bandeau du vainqueur arrive apres la derniere traversee du heros
     for c in cs:
         c.shot("final")
-    res = summarize(cs, dur, done, run.stack, log_mark)
+    res = summarize(cs, dur, done, run, log_mark)
     res["problems"] = lp + res["problems"]
     res["code"], res["setup_secs"] = code, round(time.time() - t0 - dur)
     for c in cs:
@@ -804,7 +808,7 @@ def one_game(run, cs, spec, max_s, speed=None, shots_every=0, again=False, label
     """Salon -> lobby -> partie -> verdict (une partie complete pour les clients cs, le premier est l'hote)."""
     for c in cs:
         c.reset_game()
-    mark = len(run.stack.server_errors())
+    mark = len(run.server_errors())
     t0 = time.time()
     code = open_room(cs, spec, speed, again)
     lp = lobby_check(cs, spec)
@@ -814,7 +818,7 @@ def one_game(run, cs, spec, max_s, speed=None, shots_every=0, again=False, label
     live_cs[0].wait(6)  # le bandeau du vainqueur arrive apres la derniere traversee du heros
     for c in live_cs:
         c.shot(label + "_final")
-    res = summarize(cs, dur, done, run.stack, mark, tolerate_illegal)
+    res = summarize(cs, dur, done, run, mark, tolerate_illegal)
     res["problems"] = lp + res["problems"]
     res["code"], res["setup_secs"] = code, round(time.time() - t0 - dur)
     print(label, json.dumps(res, ensure_ascii=False, default=str), flush=True)  # verdict garde meme si la partie suivante plante
@@ -879,7 +883,7 @@ def scn_multi(run, max_s, speed, shots_every):
     """Deux salons de 2 humains en meme temps + joins refuses : code inconnu, salon complet, partie deja lancee."""
     ra, rb, extra = run.spawn(2, tag="ma_"), run.spawn(2, tag="mb_", first=2), run.spawn(1, tag="mx_", first=4)[0]
     spec = dict(seats=2, humans=2)
-    mark = len(run.stack.server_errors())
+    mark = len(run.server_errors())
     t0 = time.time()
     code_a = open_room(ra, spec)
     code_b = open_room(rb, spec)
@@ -905,8 +909,8 @@ def scn_multi(run, max_s, speed, shots_every):
     dur, done = play(ra + rb, max_s, shots_every, "g")
     # chaque salon a son propre resultat : verdict par salon (les clients d'un salon n'ont vu que ses sieges, la vue est controlee a chaque trame)
     # `illegal` toleree : six navigateurs sur un poste, un clic repete avant l'arrivee de l'etat est refuse par le serveur
-    res = summarize(ra, dur, done, run.stack, mark, True)
-    resb = summarize(rb, dur, done, run.stack, mark, True)
+    res = summarize(ra, dur, done, run, mark, True)
+    resb = summarize(rb, dur, done, run, mark, True)
     res["problems"] = probs + res["problems"] + ["salon %s : %s" % (code_b, p) for p in resb["problems"]]
     fa = {json.dumps(c.final, sort_keys=True) for c in ra}
     fb = {json.dumps(c.final, sort_keys=True) for c in rb}
@@ -924,7 +928,7 @@ def scn_closed(run, max_s, speed, shots_every):
     c.rewrite_create(["iod"])
     c.load()
     c.to_menu()
-    mark = len(run.stack.server_errors())
+    mark = len(run.server_errors())
     c.profile(c.name, 2)
     c.create_room(2)
     c.wait(2)
@@ -936,7 +940,7 @@ def scn_closed(run, max_s, speed, shots_every):
     if c.joined:
         probs.append("un salon a ete cree malgre le paquet ferme : %s" % c.joined)
     probs += c.console_problems()
-    probs += ["journal serveur : %s" % e for e in run.stack.server_errors()[mark:][:3]]
+    probs += ["journal serveur : %s" % e for e in run.server_errors()[mark:][:3]]
     return dict(done=True, problems=probs, errors=c.errors)
 
 
@@ -972,7 +976,7 @@ def scn_hostpass(run, max_s, speed, shots_every):
     cs = run.spawn(3, tag="hp_")
     for c in cs:
         c.reset_game()
-    mark = len(run.stack.server_errors())
+    mark = len(run.server_errors())
     t0 = time.time()
     code = open_room(cs, dict(seats=3, humans=3), speed)
     probs = []
@@ -998,7 +1002,7 @@ def scn_hostpass(run, max_s, speed, shots_every):
     if live[0].state and not s0.get("bot"):
         probs.append("siege 0 laisse par l'hote : pas passe a l'IA (%s)" % s0)
     dur, _ = play(live, 40, shots_every, "g")  # quelques decisions suffisent : la partie n'est pas menee au bout
-    res = summarize(live, dur, True, run.stack, mark)
+    res = summarize(live, dur, True, run, mark)
     res["problems"] = probs + res["problems"]
     res["code"], res["secs_total"] = code, round(time.time() - t0)
     for c in live:
@@ -1063,6 +1067,7 @@ ON_DEMAND = {"leave3": scn_leave3, "hostpass": scn_hostpass, "background": scn_b
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--url", help="URL HTTP(S) du jeu deploye ; sans URL, demarre la pile locale")
     ap.add_argument("--players", type=int, help="nombre de sieges du salon (2-6) : partie ad hoc")
     ap.add_argument("--bots", type=int, default=0, help="sieges d'IA parmi --players (les autres sont des humains, un navigateur chacun)")
     ap.add_argument("--packs", default="", help="paquets (players-choice,hidden-heroes,next-level,crash-landing)")
@@ -1090,16 +1095,24 @@ def main():
         specs = {"p%d" % a.players: dict(seats=a.players, humans=a.players - a.bots, packs=packs, wiki=bool(packs) or a.players >= 5)}
     else:
         ap.error("--players ou --scenario")
+    if a.url:
+        local_scenarios = sorted(specs.keys() & {"drop", "background"})
+        if local_scenarios:
+            ap.error("ces scenarios exigent la pile locale : %s" % ", ".join(local_scenarios))
+        print("Pile deployee : controles navigateur, journal serveur a consulter sur l'hote.", flush=True)
     from playwright.sync_api import sync_playwright
     w, h = (int(v) for v in a.size.split("x"))
-    extra = ["--abandon-grace=15"] if "leave3" in specs else []  # sans cela un onglet ferme n'est declare parti qu'apres 120 s
-    stack = Stack(a.web_port, a.ws_port, a.turn_timeout, a.adventure_timeout, a.bot_delay, extra=extra, log_dir=a.shots)
-    stack.start()
+    url = a.url or URL % a.web_port
+    stack = None
+    if not a.url:
+        extra = ["--abandon-grace=15"] if "leave3" in specs else []  # sinon, grace de 120 s
+        stack = Stack(a.web_port, a.ws_port, a.turn_timeout, a.adventure_timeout, a.bot_delay, extra=extra, log_dir=a.shots)
+        stack.start()
     bad = 0
     try:
         with sync_playwright() as pw:
             for name, spec in specs.items():
-                run = Run(pw, stack, a.browser, a.shots, (w, h), a.web_port)
+                run = Run(pw, stack, a.browser, a.shots, (w, h), url)
                 try:
                     if callable(spec):
                         res = spec(run, a.max_secs, a.speed or None, a.shot_every)
@@ -1110,7 +1123,8 @@ def main():
                 print(name, json.dumps(res, indent=1, ensure_ascii=False, default=str))
                 bad += any(r.get("problems") for r in ([res] if "problems" in res else res.values()) if isinstance(r, dict))
     finally:
-        stack.stop()
+        if stack is not None:
+            stack.stop()
     print("OK" if not bad else "%d scenario(s) en echec" % bad)
     return 1 if bad else 0
 

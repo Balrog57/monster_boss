@@ -29,6 +29,7 @@ const SESSION_PATH := "user://online_session.cfg"
 const SESSION_KEY := "bossmonster_online_session" # cle de sessionStorage (export web)
 const EVICT_REASON := "siege repris ailleurs" # raison de la fermeture 1000 envoyee par Server.gd quand un autre onglet reprend le siege
 const REQUEST_TIMEOUT_S := 8.0
+const LEAVE_ACK_TIMEOUT_S := 2.0
 const PING_EVERY_S := 20.0
 ## Onglet de navigateur en arriere-plan : requestAnimationFrame / minuteurs sont suspendus ou ralentis. Une image qui arrive apres un
 ## trou aussi long (delta) declenche un ping immediat ; sans aucun paquet pendant PONG_TIMEOUT_S ensuite, la liaison est reputee morte
@@ -215,10 +216,10 @@ func _ensure_open() -> bool:
 			return false
 	return false
 
-func _arm_timeout() -> int:
+func _arm_timeout(seconds: float = REQUEST_TIMEOUT_S) -> int:
 	_call_id += 1
 	var id := _call_id
-	get_tree().create_timer(REQUEST_TIMEOUT_S).timeout.connect(func(): _reply.emit("timeout", {"id": id}))
+	get_tree().create_timer(seconds).timeout.connect(func(): _reply.emit("timeout", {"id": id}))
 	return id
 
 ## Envoie `msg` et attend la reponse `ok_kind` (ou une erreur). Renvoie le dictionnaire recu, {} si echec.
@@ -260,6 +261,8 @@ func _on_message(d: Dictionary) -> void:
 			_store_view(d)
 		"titled":
 			_reply.emit("titled", d)
+		"left":
+			_reply.emit("left", d)
 		"error":
 			last_error_code = str(d.get("code", ""))
 			var bad_token: bool = str(d.get("code", "")) in ["bad_token", "not_found", "version"]
@@ -436,19 +439,26 @@ func fetch_state() -> void:
 func start_match() -> void:
 	_send({"t": "start"})
 
-## Quitte la salle. `keep_open` : garde la liaison (retour a la liste publique, qui s'en sert tout de suite). Sinon la liaison est fermee, mais APRES le
-## depart de `leave` : un close() immediat jetait le message et le siege restait occupe (siege fantome) jusqu'a la fin du delai de grace du serveur.
+## Quitte la salle. Le retour a la liste publique peut reutiliser la liaison.
+## Pour la fermer, attendre la confirmation du serveur : il peut recevoir `leave` et la fermeture dans le meme poll.
 func leave_match(keep_open: bool = false) -> void:
-	_send({"t": "leave"})
-	_forget()
 	var ws := _ws
-	if keep_open or ws == null or not is_inside_tree():
-		if ws != null and not keep_open:
-			ws.close()
+	var code := match_id
+	var sent := _send({"t": "leave"})
+	_forget()
+	if keep_open or ws == null:
 		return
-	await get_tree().process_frame
-	await get_tree().process_frame # wslay envoie `leave` au poll de la prochaine image
-	if ws == _ws and ws != null and not _want_open:
+	if sent and code != "" and is_inside_tree():
+		var id := _arm_timeout(LEAVE_ACK_TIMEOUT_S)
+		while ws == _ws and not _want_open and id == _call_id:
+			var r: Array = await _reply
+			if r[0] == "closed" or (r[0] == "left" and r[1].get("code", "") == code):
+				break
+			if r[0] == "timeout" and r[1].get("id", -1) == id:
+				break
+		if id != _call_id: # une nouvelle demande reutilise cette liaison
+			return
+	if ws == _ws and not _want_open:
 		ws.close()
 
 func send_move(move: Dictionary) -> void:
