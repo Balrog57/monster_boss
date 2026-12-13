@@ -67,6 +67,13 @@ func _ready() -> void:
 	OS.add_logger(_log)
 	var t0 := Time.get_ticks_msec()
 	await _main()
+	# Les tests isolés peuvent finir au milieu d'une voix de boss.
+	await _teardown()
+	AudioManager.stop_all_loops()
+	AudioManager.stop_music()
+	for voice in AudioManager._voices:
+		voice.stop()
+	await get_tree().process_frame
 	OS.remove_logger(_log)
 	for e in _log.errors.slice(0, 15):
 		_fails.append("erreur runtime : " + e)
@@ -481,6 +488,8 @@ func _boss_pool_size(n: int) -> int:
 
 ## Geometrie du carrousel : carte centrale pleine taille au centre ; les autres plus petites, de part et d'autre, la plus proche devant.
 func _check_boss_layout() -> void:
+	_check(board._boss_card_rect(0).size.is_equal_approx(Vector2(399, 556.32)), "carrousel APK : centre à 114 %")
+	_check(board._boss_card_rect(1).size.is_equal_approx(Vector2(224, 312.32)), "carrousel APK : voisine à 64 %")
 	var bc: Array = board._boss_cards
 	var cards := _hand_cards()
 	for i in bc.size():
@@ -6057,6 +6066,21 @@ func _prioritized(order: Array, first: Array) -> Array:
 
 func _check_audio() -> void:
 	_tag = "[audio]"
+	if cfg["only"] == "audio":
+		# La campagne passe déjà par le titre et la flèche Retour.
+		var main = load("res://godot/scenes/Main.tscn").instantiate()
+		add_child(main)
+		await _wait(0.3)
+		main.show_title()
+		await get_tree().process_frame
+		main.show_options()
+		await get_tree().process_frame
+		var back := main.get_node("Back") as BaseButton
+		back.button_down.emit()
+		back.pressed.emit()
+		await _nav(main)
+		main.queue_free()
+		await get_tree().process_frame
 	var am = AudioManager
 	# 1. fichiers : les 42 SFX et les 2 musiques existent, et tout ce que la campagne a demande existe
 	_check(am.SFX_NAMES.size() == 42, "audio : %d SFX listes (42 attendus, Audio.cs)" % am.SFX_NAMES.size())
@@ -6096,10 +6120,11 @@ func _check_audio() -> void:
 		playing += 1 if (v as AudioStreamPlayer).playing else 0
 	_check(playing <= 10 and am.rec.slice(m_cap).has("dropped:ui_card_slide_general"), "audio : au plus 10 voix, le nouveau son est abandonne (%d en lecture)" % playing)
 	# 4. voix des boss (CardAssetService.cs:246-300, BossInfo.IsMale) : BMA001-005 masculins, BMA006-008 et KSA001-007 feminins dans les donnees APK
-	for id in ["BMA001", "BMA005", "TNL001"]:
-		_check(am.boss_voice(id, "victory") == "boss_male_victory", "audio : voix de %s" % id)
-	for id in ["BMA006", "BMA008", "KSA001", "KSA007"]:
-		_check(am.boss_voice(id, "death") == "boss_female_death", "audio : voix de %s" % id)
+	for id in ["BMA001", "BMA002", "BMA003", "BMA004", "BMA005", "BMA006", "BMA007", "BMA008",
+			"KSA001", "KSA002", "KSA003", "KSA004", "KSA005", "KSA006", "KSA007", "TNL001"]:
+		var voice := "female" if id.begins_with("KSA") or id in ["BMA006", "BMA007", "BMA008"] else "male"
+		for kind in ["intro", "hurt", "death", "victory"]:
+			_check(am.boss_voice(id, kind) == "boss_%s_%s" % [voice, kind], "audio : voix de %s, %s" % [id, kind])
 	# 5. baisse de la musique sous un sting (AudioService.cs:153-164, 209-225) : x0,5 puis retour lineaire en 2 s
 	am._duck_left = 0.0
 	am.play_sting("sting_levelup")
@@ -6123,6 +6148,19 @@ func _check_audio() -> void:
 	var G: Dictionary = gm.G
 	var me: Dictionary = G["players"][0]
 	var m: int = am.rec.size()
+	var saved_dungeon: Array = me.dungeon
+	for room_id in room_want:
+		# Chaque arrivée est indépendante du test de saturation à dix voix.
+		for player in am._voices:
+			player.stop()
+		await get_tree().process_frame
+		me.dungeon = [[{"id": room_id}]]
+		m = am.rec.size()
+		board._hero_arrive(0, 0)
+		_check(_audio_since(m) == ["sfx:char_hero_move", "sfx:" + room_want[room_id]],
+			"audio : arrivée dans %s, événements %s" % [room_id, _audio_since(m)])
+	me.dungeon = saved_dungeon
+	m = am.rec.size()
 	board.levelup_btn.button_down.emit() # TopRightPanelEntity.cs:155 (pas de son propre) -> GamePlayBaseScene.cs:779,1272 : zoom = ui_card_slide_up, pas le sting
 	await get_tree().process_frame
 	var ev := _audio_since(m)

@@ -172,6 +172,9 @@ func _ready() -> void:
 	load("res://godot/tests/goldens_ai.gd").new().run(_ok, self) # IA : cartes wiki jouees dans la bonne situation, construction immediate dans un nouvel emplacement
 
 	_t_card_destinations()
+	_t_interaction_windows()
+	_t_combined_treasures()
+	_t_reveal_owners()
 	print("GOLDENS passed=", _passed, " failed=", _failed.size())
 	if _failed.is_empty():
 		print("GOLDENS OK")
@@ -229,6 +232,63 @@ func _t_card_destinations() -> void:
 	RoomAbilities.on_build_room(G, 0, _room("BMA037", "trap", false, [1]))
 	_ok(G.players[0].hand == [recovered] and G.decks.roomDiscard == [trap],
 		"BMA037 Monstrous Monument : la seule salle Monster revient en main et le piège reste en défausse")
+
+func _t_interaction_windows() -> void:
+	var G := _spell_state()
+	var me: Dictionary = G.players[0]
+	G.activePlayer = 0
+	G.phase = "adventure"
+	me.entrance = [{"id": "BMA064"}, {"id": "BMA068"}]
+	G.betweenHeroes = true
+	_ok(SpellTargeting.spell_targets_for(G, me, 0, "BMA053").is_empty(),
+		"BMA053 : aucune cible entre deux héros malgré une entrée non vide")
+	G.erase("betweenHeroes")
+	_ok(SpellTargeting.spell_targets_for(G, me, 0, "BMA053") == [{"heroId": "BMA064"}],
+		"BMA053 : seul le héros désigné redevient ciblable")
+	const Replay = preload("res://godot/scripts/ApkParityTrace.gd")
+	var replay := Replay.new()
+	for id in ["BMA026", "BMA031"]:
+		replay._steps = [{"seq": 1, "detail": {"decision": "resolveTarget", "owner": {"card": id}}},
+			{"seq": 2, "detail": {"action": "spellBattleReady"}}, {"seq": 3, "detail": {"executed": true}}]
+		_ok(replay._trigger_response(2) and not replay._trigger_response(3),
+			"%s : la réponse au déclenchement reste ouverte jusqu’au pas de phase" % id)
+	G.triggerBattle = true
+	var context := ApkAI._ctx(G, 0, [], RandomNumberGenerator.new())
+	for id in ["BMA027", "BMA039"]:
+		_ok(context.battle and ApkAI._room_check(context, id, 0) == null,
+			"%s : l’IA ne propose pas la salle pendant la réponse à une capacité" % id)
+
+func _t_combined_treasures() -> void:
+	for hero: Dictionary in CardDB.heroes:
+		var icons: Array = hero.get("treasures", [])
+		if icons.size() != 2:
+			continue
+		var G := _spell_state()
+		G.players[0].boss = {"treasures": [icons[0]]}
+		G.players[1].boss = {"treasures": [icons[1]]}
+		var tied := BossEngine.lure_target(G.players, [0, 1], icons[0], hero, G)
+		G.players[1].boss.treasures.append(icons[0])
+		var winner := BossEngine.lure_target(G.players, [0, 1], icons[0], hero, G)
+		_ok(tied == -1 and winner == 1, "%s : égalité entre les deux types puis leurre au cumul" % hero.id)
+
+func _t_reveal_owners() -> void:
+	const Replay = preload("res://godot/scripts/ApkParityTrace.gd")
+	var replay := Replay.new()
+	replay.run = Replay.ApkMatch.new()
+	replay.run.G = {"revealQueue": [
+		{"kind": "room", "room": {"id": "BMA037", "_oid": 41}},
+		{"kind": "room", "room": {"id": "BMA022", "_oid": 57}}]}
+	var target := {"kind": "decision", "detail": {"decision": "resolveTarget", "targetId": 1,
+		"owner": {"card": "BMA037", "id": 42}}}
+	replay._steps = [{"kind": "action", "detail": {"action": "buildRoom", "room": {"card": "BMA037", "id": 42}}}, target]
+	_ok(not replay._has_reveal_target_before_next_phase(0), "BMA037 : la pose 42 ne retarde pas la révélation 41")
+	target.detail.owner = {"card": "BMA022", "id": 57}
+	_ok(replay._has_reveal_target_before_next_phase(0), "BMA022 : autre propriétaire encore en attente après la seconde pose")
+	target.detail.owner = {"card": "BMA037", "id": 41}
+	_ok(replay._has_reveal_target_before_next_phase(0), "BMA037 : la cible tardive de la première copie reste identifiable")
+	replay._steps.insert(1, {"kind": "phase"})
+	_ok(not replay._has_reveal_target_before_next_phase(0), "BMA037 : une cible de la phase suivante ne bloque pas la révélation")
+	replay.run.free()
 
 func _ok(cond: bool, label: String) -> void:
 	if _print_checks:

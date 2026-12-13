@@ -510,7 +510,8 @@ static func _ctx(G: Dictionary, pid: int, moves: Array, rng: RandomNumberGenerat
 	var p: Dictionary = G["players"][pid]
 	var view := _view(p)
 	return {"G": G, "p": p, "pid": pid, "ph": phase(G), "rng": rng, "dbm": dbm, "view": view, "ds": _dungeon_size(view), "ah": active_hero(G),
-		"battle": not (G.get("stack", []) as Array).is_empty(), "moves": moves}
+		# Une capacité déclenchée peut encore recevoir des réponses après la résolution du sort.
+		"battle": G.get("triggerBattle", false) or not (G.get("stack", []) as Array).is_empty(), "moves": moves}
 
 ## Les `Shuffle()` de l'IA tirent dans le generateur PARTAGE de la partie (RandomProvider.cs:43-62, G["dbm"]), pas dans WaveServices.Random (`rng`). Une evaluation
 ## travaille sur une COPIE (une sonde ne consomme rien, et rend le tirage qu'aurait rendu l'evaluation definitive) ; l'appelant qui valide l'evaluation la rapporte avec

@@ -388,6 +388,8 @@ static func get_spell_target_options(type: String, G: Dictionary, me: Dictionary
 ## (GameBoard.ChooseNextActiveHero, sauf Boss.ForceSkipAdventure) et le garde jusqu'a la fin de son passage : c'est le heros de G.adventure ou, dans la fenetre
 ## qui precede (Godot fusionne les fenetres APK a/b), le premier heros libre de l'entree du joueur actif. Seul son proprietaire le voit dans SA file.
 static func active_entrance_hero(G: Dictionary, me: Dictionary, pid: int) -> Variant:
+	if G.get("betweenHeroes", false):
+		return null
 	var adv: Dictionary = G.get("adventure", {})
 	if not adv.is_empty():
 		return adv.get("hero") if int(adv.get("playerId", -1)) == pid and not hero_dead_in_window(G, adv.get("hero")) else null

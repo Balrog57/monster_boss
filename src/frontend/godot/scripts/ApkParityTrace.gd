@@ -28,6 +28,7 @@ class ApkMatch extends Match:
 	var snaps: Dictionary = {}
 	var measure_ai := false
 	var before_build_reveal: Dictionary = {}
+	var before_turn_end: Dictionary = {}
 
 	func _start_turn() -> void:
 		if hold_start:
@@ -50,6 +51,10 @@ class ApkMatch extends Match:
 	func _init_adventure_phase() -> void:
 		_snap("bait")
 		super._init_adventure_phase()
+
+	# L'oracle consulte aussi les sièges sans héros avant de terminer le tour.
+	func _adventure_window_has_actions() -> bool:
+		return measure_ai or super._adventure_window_has_actions()
 
 	func _build_reveal_queue() -> Array:
 		if measure_ai and G.get("phase") == "build":
@@ -77,6 +82,8 @@ class ApkMatch extends Match:
 
 	func _check_end_or_next_turn() -> void:
 		release_death()
+		if measure_ai and G.get("phase") == "adventure":
+			before_turn_end = G.duplicate(true)
 		super._check_end_or_next_turn()
 
 	func release_start() -> void:
@@ -656,7 +663,7 @@ func _on_phase(s: Dictionary, i := 0) -> void:
 			# Une capacite de salle peut aussi partir d'un autre siege avant ce NextStep (Zombie Prison, s226-p4@1559).
 			if s["activeHero"] == null and s["activePlayer"] != null:
 				var ap := int(s["activePlayer"]) - 1
-				if _window_has_action(i):
+				if _ai_on or _window_has_action(i):
 					_idle_pid = ap
 				elif str(run.G.get("phase", "")) == "adventure" and run.active_player() == ap and _adventure_idle(ap):
 					_auto_resolve(s)
@@ -679,7 +686,7 @@ func _has_reveal_target_before_next_phase(from_index: int) -> bool:
 			var room: Dictionary = item.get("room", {})
 			var owner_id := str(room.get("id", ""))
 			if not owner_id.is_empty():
-				reveal_owners[owner_id] = true
+				reveal_owners.get_or_add(owner_id, []).append(int(room.get("_oid", -1)))
 	if reveal_owners.is_empty():
 		return false
 	for k in range(from_index, _steps.size()):
@@ -687,16 +694,23 @@ func _has_reveal_target_before_next_phase(from_index: int) -> bool:
 		if k > from_index and str(step.get("kind", "")) == "phase":
 			break
 		var detail: Dictionary = step.get("detail", {}) if step.get("detail") is Dictionary else {}
-		# Une nouvelle pose de la même carte appartient à un autre exemplaire.
-		# Sa cible ne doit pas retarder la révélation de la salle précédente.
+		# Sans identifiant d'exemplaire, une nouvelle pose borne uniquement
+		# la recherche pour cette carte. Les autres propriétaires restent en file.
 		if str(step.get("kind", "")) == "action" and str(detail.get("action", "")) == "buildRoom":
 			var next_room: Dictionary = detail.get("room", {})
-			if reveal_owners.has(str(next_room.get("card", ""))):
-				break
-		if str(step.get("kind", "")) == "decision" and str(detail.get("decision", "")) == "resolveTarget" \
-			and int(detail.get("targetId", 0)) == 1 \
-			and reveal_owners.has(str((detail.get("owner", {}) as Dictionary).get("card", ""))):
-			return true
+			var code := str(next_room.get("card", ""))
+			if reveal_owners.has(code):
+				var previous: Array = reveal_owners[code]
+				previous.erase(int(next_room.get("id", -1)))
+				while previous.has(-1):
+					previous.erase(-1)
+				if not next_room.has("id") or reveal_owners[code].is_empty():
+					reveal_owners.erase(code)
+		if step.get("kind") == "decision" and detail.get("decision") == "resolveTarget" and int(detail.get("targetId", 0)) == 1:
+			var owner: Dictionary = detail.get("owner", {})
+			var ids: Array = reveal_owners.get(str(owner.get("card", "")), [])
+			if not ids.is_empty() and (not owner.has("id") or ids.has(-1) or ids.has(int(owner.id))):
+				return true
 	return false
 
 
@@ -2032,8 +2046,33 @@ func _ai_norm_targets(t: Array, oracle: bool) -> String:
 	return ";".join(keys.map(func(k): return "%s=%s" % [k, str(out[k])]))
 
 
+## Une pioche déclenchée est déjà appliquée dans Match. L'oracle ouvre encore
+## un tour de réponses à la capacité, sans sort à contrer. Ne pas remonter
+## au-delà de la dernière transaction, même si plusieurs sièges ont passé.
+func _trigger_response(seq: int) -> bool:
+	for i in range(mini(seq, _steps.size()) - 1, -1, -1):
+		var step: Dictionary = _steps[i]
+		if int(step.seq) > seq:
+			continue
+		var d: Dictionary = step.detail if step.detail is Dictionary else {}
+		if d.get("action") == "spellBattleReady":
+			continue
+		return d.get("decision") == "resolveTarget" and d.get("owner", {}).get("card") in ["BMA026", "BMA031"]
+	return false
+
+
 func _ai_measure_choice(rec: Dictionary) -> void:
-	var G: Dictionary = run.G
+	var live := run.G
+	var h := hash(live)
+	var G: Dictionary = live
+	var turn := int(rec.turn) + 1
+	# Dernière fenêtre avant la révélation ou avant le décompte de fin de tour.
+	if rec.phase == "BuildPhase_a" and rec.get("activePlayer") == null and run.before_build_reveal.get("turn") == turn and (
+			live.phase == "adventure" or (live.get("revealEffectsPending", false) and not live.get("revealEffectsReady", false))):
+		G = run.before_build_reveal.duplicate(true)
+	elif rec.phase in ["AdventurePhase_b", "AdventurePhase_c"] and run.before_turn_end.get("turn") == turn and (
+			live.turn > turn or live.get("gameOver") != null):
+		G = run.before_turn_end.duplicate(true)
 	var pid := int(rec["player"]) - 1
 	var s := {"seq": int(rec["afterSeq"]), "turn": int(rec["turn"]), "phase": str(rec["phase"])}
 	var stack: Array = G.get("stack", [])
@@ -2041,7 +2080,8 @@ func _ai_measure_choice(rec: Dictionary) -> void:
 	if not (G["players"] as Dictionary).has(pid) or not (G.get("pendingChoice", {}) as Dictionary).is_empty() or G.get("gameOver") != null:
 		_ai_unavail("ability:%s" % ("pendingChoice" if not (G.get("pendingChoice", {}) as Dictionary).is_empty() else ("over" if G.get("gameOver") != null else "player")))
 		return
-	if bool(rec["spellBattle"]) == stack.is_empty():
+	var trigger := bool(rec.spellBattle) and stack.is_empty() and _trigger_response(int(rec.afterSeq))
+	if bool(rec["spellBattle"]) == stack.is_empty() and not trigger:
 		_ai_unavail("ability:battle:%s:%s" % [str(rec["phase"]), "stack" if not stack.is_empty() else "nostack"])
 		return
 	if str(G.get("phase", "")) != ("build" if str(rec["phase"]) == "BuildPhase_a" else "adventure") or maxi(0, int(G.get("turn", 0)) - 1) != int(rec["turn"]):
@@ -2049,19 +2089,18 @@ func _ai_measure_choice(rec: Dictionary) -> void:
 		if int(rec["chosen"]) >= 0 and str(rec["phase"]) == "BuildPhase_a" and str(G.get("phase", "")) == "adventure":
 			_ai_nosel[pid] = true # Godot a deja ferme la phase BUILD : ApkAI.abilities ne peut pas recalculer les cibles preregles de cette capacite
 		return
-	var h := hash(G)
 	var rng_state := run.rng.state
 	var scratch := RandomNumberGenerator.new()
 	scratch.seed = 12345
-	var live := run.G
-	# Le dernier passage BUILD retourne les salles côté Godot avant le NextStep
-	# BuildPhase_b de l'oracle. Les appels d'IA intermédiaires voient encore les poses cachées.
-	if str(rec["phase"]) == "BuildPhase_a" and rec.get("activePlayer") == null \
-			and bool(live.get("revealEffectsPending", false)) and not bool(live.get("revealEffectsReady", false)) \
-			and run.before_build_reveal.get("turn") == live.get("turn"):
-		G = run.before_build_reveal.duplicate(true)
-		run.G = G
-	var moves: Array = run._stack_response_moves(G["players"][pid], pid, stack.size()) if not stack.is_empty() else run.legal_moves(pid)
+	# AdventurePhase_c après la sortie du héros précède la désignation du suivant.
+	if stack.is_empty() and rec.phase == "AdventurePhase_c" and G.get("afterHero", false) and G.get("adventure", {}).is_empty():
+		G = G.duplicate(true)
+		G["betweenHeroes"] = true
+	if trigger:
+		G = G.duplicate(true)
+		G["triggerBattle"] = true
+	run.G = G
+	var moves: Array = run._stack_response_moves(G["players"][pid], pid, stack.size()) if trigger or not stack.is_empty() else run.legal_moves(pid)
 	run.G = live
 	if rec.get("activePlayer") != null and int(rec["activePlayer"]) != int(rec["player"]): # IsPlayerBuildTurn : seul le joueur actif de l'oracle construit (Godot a deja passe au suivant apres un DONE)
 		moves = moves.filter(func(m): return str((m as Dictionary).get("type", "")) != "buildRoom")
@@ -2083,17 +2122,6 @@ func _ai_measure_choice(rec: Dictionary) -> void:
 	var u_o := {}
 	for u in (rec["usable"] as Array):
 		u_o[int((u as Dictionary)["id"])] = str((u as Dictionary)["card"])
-	# Teleportation (ActiveHeroInDungeon : Hero.IsActiveHero) depend de la fenetre APK, que Godot fusionne (un humain n'a que la fusion) : si l'oracle est deja au joueur
-	# actif suivant (le notre n'a plus de heros : Godot a enchaine), ou dans AdventurePhase_c APRES la fin d'un heros (aucun heros actif) alors que Godot est deja
-	# dans la fenetre « heros suivant designe » (AdventurePhase_b APK), la carte n'est pas comparable : retiree des DEUX ensembles et comptee a part.
-	if stack.is_empty() and str(rec["phase"]) != "BuildPhase_a" and (
-			(rec.get("activePlayer") != null and int(rec["activePlayer"]) - 1 != run.active_player())
-			or (str(rec["phase"]) == "AdventurePhase_c" and bool(G.get("afterHero", false)) and (G.get("adventure", {}) as Dictionary).is_empty())):
-		for k in u_o.keys() + u_g.keys():
-			if (u_o.get(k, u_g.get(k)) as String) == "BMA053":
-				u_o.erase(k)
-				u_g.erase(k)
-				_ai_unavail("usableSet:BMA053:window")
 	var u_og: Array = u_o.keys()
 	u_og.sort()
 	var u_gg: Array = u_g.keys()

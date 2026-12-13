@@ -94,9 +94,10 @@ const BOSS_SPRITE_SCALE := 1.0          # APK : sprite du boss a sa taille nativ
 ## marge droite 720 + X + 211 depuis le bord droit 1680 moins 100 (ProportionalMarginOffset 300 x (1920/1440 - 1)), cadre a x 720 ; Y relatif au cadre (y 52 en haut, 498 en bas), origine au centre.
 const BOSS_OFFSET := {"bma001": Vector2(110, 260), "bma002": Vector2(53, 320), "bma003": Vector2(55, 306), "bma004": Vector2(75, 306), "bma005": Vector2(55, 306), "bma006": Vector2(100, 285), "bma007": Vector2(60, 289), "bma008": Vector2(50, 306), "ksa001": Vector2(0, 306), "ksa002": Vector2(50, 291), "ksa003": Vector2(55, 291), "ksa004": Vector2(30, 291), "ksa005": Vector2(-40, 291), "ksa006": Vector2(55, 296), "ksa007": Vector2(50, 316)}
 const BOSS_SPRITE_MAX_W := 300.0         # largeur de l'estrade : un sprite plus large (KSA005, 333 px) est reduit pour ne pas deborder
-const BOSS_CARD := Vector2(362, 506)     # carrousel du choix du boss (apk_boss00) : carte centrale ; les voisines sont reduites et se chevauchent
-const BOSS_SIDE_SCALE := [1.0, 0.58, 0.55, 0.52, 0.5, 0.48]
-const BOSS_SIDE_X := [0.0, 272.0, 342.0, 378.0, 396.0, 406.0]
+# CarrouselHorizontalComponent.InitializeValues : échelles absolues sur la carte de 350 × 488.
+const BOSS_CARD := Vector2(350, 488) * 1.14
+const BOSS_SIDE_SCALE := [1.0, 0.64 / 1.14, 0.61 / 1.14, 0.58 / 1.14]
+const BOSS_SIDE_X := [0.0, 266.0, 342.0, 380.0]
 const BOSS_CENTER_Y := 562.0
 const TARGET_Z := 60                     # salles / heros / boss ciblables : passent devant le voile du mode ciblage (z 40)
 const GOLD := Color(0.95, 0.78, 0.3)
