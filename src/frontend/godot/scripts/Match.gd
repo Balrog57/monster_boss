@@ -1799,6 +1799,28 @@ func _resolve_reveal_effect_queue() -> bool:
 	return false
 
 ## Rejoue les cibles carte de ResolveTargets, enregistrées avant le NextStep, sur le choix du level-up.
+## Cherche le siège ou la pile Hellcow contenant l'exemplaire oracle, même s'il est recouvert.
+func _recorded_levelup_option(choice: Dictionary, target_oid: int) -> int:
+	if target_oid < 0:
+		return -1
+	var options: Array = choice.get("options", [])
+	for oi in options.size():
+		var option: Dictionary = options[oi]
+		var card: Dictionary = option.get("card", {}) if option.get("card") is Dictionary else {}
+		if int(card.get("_oid", -1)) == target_oid:
+			return oi
+		if choice.get("type") != "rearrange-dungeon":
+			continue
+		var target_pid := int(option.get("targetPlayerId", -1))
+		var dungeon: Array = (G.get("players", {}) as Dictionary).get(target_pid, {}).get("dungeon", [])
+		var slot := int(option.get("roomIndex", -1))
+		var piles := dungeon if choice.get("step") == "dungeon" else ([dungeon[slot]] if slot >= 0 and slot < dungeon.size() else [])
+		for pile in piles:
+			for room in pile:
+				if int((room as Dictionary).get("_oid", -1)) == target_oid:
+					return oi
+	return -1
+
 func _apply_recorded_levelup_card_targets(choice: Variant, pid: int, owner_oid: int) -> Variant:
 	if not choice is Dictionary or owner_oid < 0:
 		return choice
@@ -1807,29 +1829,33 @@ func _apply_recorded_levelup_card_targets(choice: Variant, pid: int, owner_oid: 
 		var event: Dictionary = event_value
 		if int(event.get("targetId", 0)) != 1:
 			continue
-		for target_value in event.get("chosen", []):
+		var recorded: Array = event.get("chosen", [])
+		# Une cible explicitement vide de Seducia représente une annulation de l'IA.
+		var cancelled: bool = event.has("chosen") and recorded.is_empty() and choice is Dictionary \
+			and bool(choice.get("aiCancel", false)) and bool(G.get("aiMayCancel", false))
+		if cancelled:
+			recorded = [{}]
+		for target_value in recorded:
 			var target: Dictionary = target_value if target_value is Dictionary else {}
-			var options: Array = choice.get("options", []) if choice is Dictionary else []
-			var selected := -1
-			for oi in options.size():
-				var option: Dictionary = options[oi]
-				var card: Dictionary = option.get("card", {}) if option.get("card") is Dictionary else {}
-				if target.has("id") and int(card.get("_oid", -1)) == int(target["id"]):
-					selected = oi
+			var more := true
+			while more and choice is Dictionary and not (choice as Dictionary).is_empty():
+				var selected := _recorded_levelup_option(choice, int(target.get("id", -1)))
+				if selected < 0 and not cancelled:
 					break
-			if selected < 0:
-				continue
-			G["pendingChoice"] = choice
-			var was_replay := _replay
-			_replay = true
-			_resolve_choice(pid, selected)
-			_replay = was_replay
-			choice = G.get("pendingChoice", {})
-			if (choice as Dictionary).is_empty():
-				var queued: Array = G.get("choiceQueue", [])
-				if not queued.is_empty():
-					choice = queued.pop_front()
-					G["choiceQueue"] = queued
+				# Le siège est déterminé par la première salle, que le choix d'ordre doit encore consommer.
+				more = choice.get("type") == "rearrange-dungeon" and choice.get("step") == "dungeon" and not cancelled
+				G["pendingChoice"] = choice
+				var was_replay := _replay
+				_replay = true
+				_resolve_choice(pid, selected)
+				_replay = was_replay
+				choice = G.get("pendingChoice", {})
+				if (choice as Dictionary).is_empty():
+					var queued: Array = G.get("choiceQueue", [])
+					if not queued.is_empty():
+						choice = queued.pop_front()
+						G["choiceQueue"] = queued
+				more = more and choice.get("type") == "rearrange-dungeon" and choice.get("step") == "order"
 	return null if choice is Dictionary and choice.is_empty() else choice
 
 ## Emplacements dont la salle est encore face cachee (PendingToBeBuilt), par joueur : {str(pid): [index Godot]}.

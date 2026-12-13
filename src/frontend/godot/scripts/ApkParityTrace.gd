@@ -687,6 +687,12 @@ func _has_reveal_target_before_next_phase(from_index: int) -> bool:
 		if k > from_index and str(step.get("kind", "")) == "phase":
 			break
 		var detail: Dictionary = step.get("detail", {}) if step.get("detail") is Dictionary else {}
+		# Une nouvelle pose de la même carte appartient à un autre exemplaire.
+		# Sa cible ne doit pas retarder la révélation de la salle précédente.
+		if str(step.get("kind", "")) == "action" and str(detail.get("action", "")) == "buildRoom":
+			var next_room: Dictionary = detail.get("room", {})
+			if reveal_owners.has(str(next_room.get("card", ""))):
+				break
 		if str(step.get("kind", "")) == "decision" and str(detail.get("decision", "")) == "resolveTarget" \
 			and int(detail.get("targetId", 0)) == 1 \
 			and reveal_owners.has(str((detail.get("owner", {}) as Dictionary).get("card", ""))):
