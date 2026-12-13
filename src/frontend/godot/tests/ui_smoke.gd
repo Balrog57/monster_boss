@@ -2446,10 +2446,23 @@ func _check_stack_hold() -> void:
 		_check((G.get("stack", []) as Array).is_empty() and board._stack_ui == null, "pile : la carte est encore affichee a 8 s (effet jamais applique)")
 		_cov("stack_hold")
 
+## Le dernier pas de l'IA peut rendre la main sans jouer de coup ni emettre state_changed.
+func _check_ai_refresh() -> void:
+	_tag = "[ai-refresh]"
+	await _new_game()
+	board.set_process(false)
+	_check(board.pass_shown(), "PASS attendu avant le pilotage")
+	gm._ai_pending = true
+	board.refresh()
+	_check(not board.pass_shown(), "PASS actif pendant le pilotage")
+	board._process(0.016)
+	_check(not gm.ai_pending() and board.pass_shown(), "PASS absent apres le dernier pas IA sans coup")
+	_cov("ai_refresh")
+
 ## Sort a plusieurs cibles : le choix s'ouvre AVANT l'entree dans la fenetre de sort, la barre de 6 s ne demarre qu'une fois le choix fait (GameBoard.cs:1317-1332, AbilityTransaction.cs:165-216,
 ## GamePlayBaseScene.cs:631-652 ; film g2_t6) ; une seule cible : pas de choix, barre au lacher. Soul Harvest (BMA052) avec 2 ames, puis avec 1.
 func _check_spell_choice_then_bar() -> void:
-	for souls_n in [2, 1]:
+	for souls_n in [3, 2, 1]:
 		_tag = "[spell-choice %d ame%s]" % [souls_n, "s" if souls_n > 1 else ""]
 		await _new_game()
 		board.set_process(false)
@@ -2474,16 +2487,21 @@ func _check_spell_choice_then_bar() -> void:
 			_check(board._popup_kind == "target" and board._popup != null, "choix de cible non ouvert au lacher (popup '%s')" % board._popup_kind)
 			var band := board._popup.get_node_or_null("Band") as Control
 			var cards: Array = board._popup.get_children().filter(func(c): return c is CardUI)
-			if not _check(band != null and cards.size() == 2, "Soul Harvest doit proposer deux cartes de heros"):
+			if not _check(band != null and cards.size() == souls_n, "Soul Harvest doit proposer chaque ame"):
 				continue
 			_check(cards[0].card_dict.get("id") == CardDB.heroes[0].get("id") and cards[1].card_dict.get("id") == CardDB.heroes[1].get("id"), "Soul Harvest montre les mauvaises cartes")
 			_check(band.scale.y < 1.0 and not cards[0].visible and not cards[1].visible, "le bandeau doit s'ouvrir avant l'arrivee des cibles")
-			await _wait(0.3)
+			_check(board._popup.has_node("SpellPreview"), "Soul Harvest absent pendant le ciblage")
+			_check(not board._fan_cards.any(func(c): return c.hand_index == idx and c.visible), "Soul Harvest affiche en double")
+			await _wait(0.65)
+			_check(is_zero_approx(band.scale.y), "Soul Harvest : bandeau avant le delai du film g2_t6")
+			await _wait(0.45)
+			_check(band.scale.y > 0.0, "Soul Harvest : ouverture tardive du bandeau")
 			_check(not cards[0].visible and not cards[1].visible, "les cibles apparaissent pendant l'ouverture du bandeau")
 			var confirm := board._popup.get_node("CardsContinue") as Button
 			_check(confirm.disabled, "le bouton du selecteur est actif avant l'arrivee des cibles")
 			await _wait(0.9)
-			_check(cards[0].visible and cards[1].visible and is_equal_approx(band.scale.y, 1.0), "les deux cibles n'ont pas rejoint le bandeau")
+			_check(cards.all(func(c): return c.visible) and is_equal_approx(band.scale.y, 1.0), "les cibles n'ont pas rejoint le bandeau")
 			board._process(0.5)
 			_check(st.is_empty() and not board._win_bar_on and not board._win_bar.visible, "choix ouvert : la pile doit etre vide et la barre absente (pile %d, barre %s)" % [st.size(), board._win_bar_on])
 			for i in 14: # 7 s de choix ouvert : rien ne demarre
@@ -2496,6 +2514,9 @@ func _check_spell_choice_then_bar() -> void:
 			var confirm_at := confirm.get_global_rect().get_center()
 			await _mouse(confirm_at, true, false)
 			await _mouse(confirm_at, false, false)
+			# _process est pilote manuellement. La duree reelle des clics Web
+			# precede la confirmation et ne fait pas partie des 6 s simulees.
+			board._last_process_us = 0
 			board._process(0.0)
 		else:
 			_check(board._popup_kind == "" and board._tgt.is_empty(), "une seule cible : aucun choix attendu (popup '%s')" % board._popup_kind)
@@ -5795,6 +5816,7 @@ func _extra_checks() -> void:
 	await _check_gameover_delay()
 	await _check_hero_crossing_fades()
 	await _check_flip_over_old()
+	await _check_ai_refresh()
 	await _check_spell_choice_then_bar()
 	await _check_freeze_stack_timing()
 	await _check_gameover_hidden()

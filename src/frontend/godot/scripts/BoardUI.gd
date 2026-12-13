@@ -1492,7 +1492,9 @@ func _refresh_flush() -> void:
 		refresh()
 
 func refresh() -> void:
-	_refresh_queued = false
+	# Pendant le pilotage, legal_moves est vide. Le dernier pas peut ne
+	# jouer aucun coup : garder le rafraichissement qui rendra PASS visible.
+	_refresh_queued = game_manager != null and game_manager.ai_pending()
 	if game_manager == null or game_manager.G.is_empty():
 		return
 
@@ -2636,6 +2638,8 @@ func _refresh_hand(G: Dictionary, p: Dictionary, phase: String, my_moves: Array)
 	for i in hand.size():
 		var card_dict: Dictionary = hand[i]
 		var card_ui = _spawn_card(card_dict, i, sz)
+		if _popup != null and int(_popup.get_meta("preview_hand", -1)) == i:
+			card_ui.hide()
 		if hide_idx.has(i):
 			card_ui.visible = false
 			card_ui.set_meta("draw_id", hide_idx[i])
@@ -3936,6 +3940,10 @@ func _moves_of(moves: Array, mtype: String) -> Array:
 
 func _popup_close() -> void:
 	if _popup != null and is_instance_valid(_popup):
+		if _popup.has_meta("preview_hand"):
+			for cu in _fan_cards:
+				if is_instance_valid(cu) and cu.hand_index == _popup.get_meta("preview_hand"):
+					cu.show()
 		remove_child(_popup)
 		_popup.queue_free()
 	_popup = null
@@ -4014,11 +4022,22 @@ func _popup_list(kind: String, title: String, entries: Array, cancel_cb: Callabl
 ## `pick` > 1 : N cartes d'un coup (CardSelectorComponent.UpdateSelectedCards, cs:116-139 : une N+1e carte remplace la plus ancienne) ; CONTINUE appelle `pick_cb(indices)`
 ## (indices des items, dans l'ordre de selection). `swap` : RearrangeSelectorComponent (cs:19-47), deux cartes choisies = elles s'echangent, CONTINUE toujours present,
 ## `pick_cb(ordre)` recoit l'ordre final des items de gauche a droite. Un appui relache hors du bandeau annule quand le choix est annulable (MiddleCarouselShowComponent.cs:74).
-func _popup_cards(kind: String, title: String, items: Array, skip_cb: Callable = Callable(), pick := 1, pick_cb: Callable = Callable(), swap := false) -> void:
+func _popup_cards(kind: String, title: String, items: Array, skip_cb: Callable = Callable(), pick := 1, pick_cb: Callable = Callable(), swap := false, preview := {}) -> void:
 	var pop := _popup_begin(kind, 0.0)
 	var band := _carousel_band(pop)
 	var globe := _img(pop, UI_DIR + "top_globe.webp", Vector2(PLAY_CX - 440, 150)) # levelup_14 : bulle x 510..1430
 	var animate := kind == "target" and not skip_animations
+	# g2_t6, 13,0–14,8 s : le sort reste visible pendant le choix.
+	# La pile logique et sa barre attendent encore la confirmation.
+	var lead := 0.0
+	if animate and not preview.is_empty():
+		lead = 0.8
+		var face := UiKit.zoom_card(preview, Vector2(175, 244), false, 0.0)
+		face.name = "SpellPreview"
+		face.position = Vector2(535, 280) - face.size / 2.0
+		face.z_index = 11 # g2_t6 : devant la bulle et la premiere cible
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pop.add_child(face)
 	var fs := 26 if title.length() <= 44 else 21
 	var wrapped := ""
 	var line := ""
@@ -4042,14 +4061,14 @@ func _popup_cards(kind: String, title: String, items: Array, skip_cb: Callable =
 	btn.name = "CardsContinue"
 	if animate: # CarouselSelectorEntity et CarouselSelectorShowComponent : fondu du selecteur de 0,1 s, puis 0,5 s avant les cartes
 		band.scale.y = 0.0
-		band.create_tween().tween_property(band, "scale:y", 1.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		band.create_tween().tween_property(band, "scale:y", 1.0, 0.5).set_delay(lead).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		globe.hide()
 		tl.hide()
 		btn.disabled = true
 		pop.create_tween().tween_callback(func():
 			globe.show()
 			tl.show()
-			btn.disabled = false).set_delay(0.6)
+			btn.disabled = false).set_delay(lead + 0.6)
 	var update := func():
 		var sel: Array = st["sel"]
 		for k in cards.size():
@@ -4058,7 +4077,7 @@ func _popup_cards(kind: String, title: String, items: Array, skip_cb: Callable =
 			cu.z_index = 10 if on else 0
 			cu.set_border(CardBorder.Style.YELLOW_GLOW if on else CardBorder.Style.NONE, not skip_animations)
 		var ready: bool = swap or sel.size() == pick
-		btn.visible = ready or skip_cb.is_valid()
+		btn.visible = ready or (skip_cb.is_valid() and preview.is_empty())
 		btn.text = "CONTINUE" if ready else "SKIP"
 		_style_confirm(ready, btn) # losange pour CONTINUE, pierre pour SKIP
 		if not ready:
@@ -4084,7 +4103,7 @@ func _popup_cards(kind: String, title: String, items: Array, skip_cb: Callable =
 			cu.create_tween().tween_callback(func():
 				cu.show()
 				CardUI.lerp_vers(cu, "position", destination)
-				_play_sfx("ui_card_slide_general")).set_delay(0.6 + _carousel_card_delay(i, n))
+				_play_sfx("ui_card_slide_general")).set_delay(lead + 0.6 + _carousel_card_delay(i, n))
 		var idx := i
 		cu.card_clicked.connect(func(_d):
 			var sel: Array = st["sel"]
@@ -4203,7 +4222,7 @@ func _target_list(title: String, hint: String, entries: Array, cancel_cb: Callab
 		if items.is_empty():
 			_popup_list("target", title, entries, cancel_cb)
 		else:
-			_popup_cards("target", title, items, cancel_cb)
+			_popup_cards("target", title, items, cancel_cb, 1, Callable(), false, source.get("preview", {}))
 		return
 	_popup_close()
 	_target_end()
@@ -4888,7 +4907,10 @@ func _play_hand_menu(card: Dictionary, cands: Array) -> void:
 	var hint: String = str((SpellTargeting.SPELL_TARGETS.get(str(card.get("id", "")), {}) as Dictionary).get("label", ""))
 	var old_title := "%s - %s" % [str(card.get("name", "")), hint] if hint != "" else str(card.get("name", ""))
 	var spell_title := _source_title(str(card.get("id", "")), old_title) # TargetResolverBaseSceneBehavior.cs:132 : description de la carte jouee
-	_target_list(spell_title, hint if spell_title == old_title else spell_title, entries, func(): _popup_close())
+	var source := {"preview": card} if card.get("id") == "BMA052" else {}
+	_target_list(spell_title, hint if spell_title == old_title else spell_title, entries, func(): _popup_close(), source)
+	if _popup != null and _popup.has_node("SpellPreview"):
+		_popup.set_meta("preview_hand", hand_idx_of(cands[0]))
 
 ## Description anglaise d'une cible de sort (listes de SpellTargeting ; extensions : leurs propres describe_target).
 func _target_label(m: Dictionary, card: Dictionary) -> String:

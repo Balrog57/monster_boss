@@ -38,6 +38,19 @@ var _priv_lines := 0 # lignes de journal privees verifiees
 var _mb_tagged := 0 # minibosses face caches verifies
 
 func _ready() -> void:
+	# Recette des extensions en mode livré, sans ouvrir les paquets incomplets.
+	if "--shipped-packs" in OS.get_cmdline_user_args():
+		if _expect(_start_server(), "serveur : port indisponible"):
+			await _scenario_closed_sets()
+			for pack in CardDB.SHIPPED_SETS:
+				if pack != "base" and _fails.is_empty():
+					print("ONLINE pack=", pack)
+					seed(4242)
+					CardDB._rng.seed = 4242
+					await _scenario_full_game(pack)
+			server.stop()
+		_report()
+		return
 	CardDB.ship_all = true # le filtrage de vue couvre aussi les paquets fermes (CardDB.SHIPPED_SETS) ; le reseau tourne ensuite en mode livre
 	_check_filter_unit()
 	CardDB.ship_all = false
@@ -45,6 +58,9 @@ func _ready() -> void:
 	_check_hardening()
 	if _fails.is_empty():
 		await _run_network()
+	_report()
+
+func _report() -> void:
 	if _fails.is_empty():
 		print("ONLINE OK")
 		get_tree().quit(0)
@@ -445,12 +461,12 @@ func _run_network() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(OnlineClient.SESSION_PATH))
 	server.stop()
 
-func _scenario_full_game() -> void:
+func _scenario_full_game(pack := "players-choice") -> void:
 	var c0 := _client("Alice")
 	var c1 := _client("Bob")
 	var lobbies: Array = []
 	c0.lobby_changed.connect(func(info): lobbies.append(info))
-	if not _expect(await c0.create_lobby(2, ["players-choice"]), "create_lobby a echoue"):
+	if not _expect(await c0.create_lobby(2, [pack]), "create_lobby a echoue"):
 		return
 	var code := c0.match_id
 	_expect(code.length() == 4 and code == code.to_lower() and code.strip_edges().length() == 4 and not code.contains("0"), "code salon de 4 caracteres minuscules a-z 1-9 : %s" % code)
@@ -502,6 +518,7 @@ func _scenario_full_game() -> void:
 	var d0 := Driver.new(c0, gm0)
 	var d1 := Driver.new(c1, gm1)
 	var room = server.get_room(code)
+	_expect(room.sets == [pack], "paquet du salon inattendu")
 	var t0 := Time.get_ticks_msec()
 	var dropped := false
 	var sampled := 0
