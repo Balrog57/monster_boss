@@ -11,6 +11,7 @@ func run(ok: Callable, h: Node) -> void:
 	host = h
 	_t_closed_sets_shut()
 	_t_hero_rules_keyed_by_kind()
+	_t_every_hero_lure()
 	_t_new_match_decks()
 	_t_items_revealed_each_turn()
 	_t_passive_levelups()
@@ -99,6 +100,41 @@ func _t_closed_sets_shut() -> void:
 	CardDB.ship_all = was
 
 # --- BMH / regles de heros par type de condition --------------------------------------------------------
+
+## Chaque impression doit rester en ville à égalité puis suivre son propre critère.
+## Le siège 1 gagne pour éviter de valider un choix par défaut du premier siège.
+func _t_every_hero_lure() -> void:
+	for h: Dictionary in CardDB.heroes:
+		var id := str(h["id"])
+		var a := _player(0, "BMA001")
+		var b := _player(1, "BMA002")
+		a.boss.treasures = []
+		b.boss.treasures = []
+		var G := _G([a, b])
+		var treasure := int(h.get("treasure", 0))
+		var tied := BossEngine.lure_target(G.players, [0, 1], treasure, h, G)
+		match id:
+			"BMA080", "BMH080", "RMB104", "TNL097":
+				a.souls.append({"souls": 1})
+			"KSA014":
+				a.wounds.append({"wounds": 1})
+			"KSA015":
+				b.hand.append({"id": "BMA009"})
+			"TNL114":
+				a.wounds.append({"wounds": 1})
+			"CRL017":
+				b.wounds.append({"wounds": 1})
+			"CRL028":
+				G.kingVote = {0: 1, 1: 1}
+			"RMB121":
+				b.boss.treasures = [2, 3]
+			_:
+				b.boss.treasures = [treasure]
+		var winner := BossEngine.lure_target(G.players, [0, 1], treasure, h, G)
+		b.eliminated = true
+		var after := BossEngine.lure_target(G.players, [0, 1], treasure, h, G)
+		_ok.call(tied == -1 and winner == 1 and after != 1,
+			"%s : leurre %s, égalité en ville, siège 1 puis exclusion du siège éliminé" % [id, CardDB.hero_lure(h)])
 
 ## BMH0xx remplace BMA0xx (ReplacesCardNumber) ; LuredByFewerSouls / LuredByWounds / LuredByTreasures se lisent sur la carte, pas sur l'id.
 func _t_hero_rules_keyed_by_kind() -> void:

@@ -807,6 +807,11 @@ func _sync_build(target: int, s: Dictionary) -> void:
 			return
 		# Godot a deja depasse la cible (l'oracle repete parfois le meme joueur apres une fenetre de sorts).
 		var order: Array = run.G.get("buildOrder", [])
+		# _advance_build a déjà consommé le dernier constructeur. Pendant
+		# la révélation différée, activePlayer désigne encore ce siège.
+		# Les UseAbility de fin de phase sont rejoués par _ai_flush_choices.
+		if int(run.G.get("buildIndex", 0)) >= order.size():
+			return
 		if target >= 0 and order.find(target) >= 0 and order.find(target) <= order.find(cur):
 			return
 		stats["forcedPass"] += 1

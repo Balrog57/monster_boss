@@ -5,8 +5,10 @@ extends Node
 
 var _failed: Array = []
 var _passed := 0
+var _print_checks := "--checks" in OS.get_cmdline_user_args()
 
 func _ready() -> void:
+	_t_replay_after_last_builder()
 	_t_tie_break_souls_minus_wounds()
 	_t_tie_break_highest_boss_xp()
 	_t_base_decks_exclude_not_in_game_cards()
@@ -169,6 +171,7 @@ func _ready() -> void:
 	load("res://godot/tests/goldens_stepai.gd").new().run(_ok, self) # pilotage IA par images : memes coups qu en synchrone
 	load("res://godot/tests/goldens_ai.gd").new().run(_ok, self) # IA : cartes wiki jouees dans la bonne situation, construction immediate dans un nouvel emplacement
 
+	_t_card_destinations()
 	print("GOLDENS passed=", _passed, " failed=", _failed.size())
 	if _failed.is_empty():
 		print("GOLDENS OK")
@@ -185,7 +188,51 @@ func _pass_all(m) -> void:
 			return
 		m.apply_move(m.active_player(), {"type": "pass", "args": []})
 
+func _t_replay_after_last_builder() -> void:
+	const Replay = preload("res://godot/scripts/ApkParityTrace.gd")
+	var replay := Replay.new()
+	replay.run = Replay.ApkMatch.new()
+	replay.run.G = {"phase": "build", "turn": 5, "buildOrder": [0, 1], "buildIndex": 2,
+		"activePlayer": 1, "revealEffectsPending": true}
+	replay._sync_build(-1, {"seq": 145, "turn": 4, "phase": "BuildPhase_a"})
+	_ok(replay.stats.forcedPass == 0 and replay.run.G.buildIndex == 2,
+		"Rejeu : aucune passe supplémentaire pendant la révélation différée")
+	replay.run.free()
+
+func _t_card_destinations() -> void:
+	var monster := _room("BMA016", "monster", false, [1])
+	var G := _spell_state([[monster]])
+	var me: Dictionary = G.players[0]
+	SpellEffects.cast_spell(G, 0, {"id": "BMA047"}, {"roomIndex": 0})
+	_ok(monster.get("dealDamage") == 3 and BossEngine.room_damage_with_modifiers(G, me, 0, {}) == 4,
+		"BMA047 Giant Size : +3 dégâts sur la salle Monster choisie")
+	var first := {"id": "BMA056", "name": "Cleric"}
+	var second := {"id": "BMA064", "name": "Fighter"}
+	G.town = [first, second]
+	me.entrance = []
+	_ok(SpellEffects.cast_spell(G, 0, {"id": "BMA051"}, {"townIndex": 1})
+		and G.town == [first] and me.entrance == [second],
+		"BMA051 Princess in Peril : seul le héros choisi rejoint l'entrée du lanceur")
+	_ok(not SpellEffects.cast_spell(G, 0, {"id": "BMA051"}, {"townIndex": 1})
+		and G.town == [first] and me.entrance == [second],
+		"BMA051 : la cible disparue ne déplace aucun autre héros")
+	me.souls = [CardDB.soul_entry(first)]
+	me.hand = []
+	G.decks.spells = [{"id": "S1"}, {"id": "S2"}, {"id": "S3"}]
+	_ok(SpellEffects.cast_spell(G, 0, {"id": "BMA052"}, {"soulIndex": 0})
+		and me.souls.is_empty() and me.hand.size() == 2 and G.decks.spells.size() == 1,
+		"BMA052 Soul Harvest : une âme ordinaire retirée et deux sorts piochés")
+	G = _ability_G("BMA037")
+	var trap := _room("BMA028", "trap", false, [1])
+	var recovered := _room("BMA016", "monster", false, [1])
+	G.decks.roomDiscard = [trap, recovered]
+	RoomAbilities.on_build_room(G, 0, _room("BMA037", "trap", false, [1]))
+	_ok(G.players[0].hand == [recovered] and G.decks.roomDiscard == [trap],
+		"BMA037 Monstrous Monument : la seule salle Monster revient en main et le piège reste en défausse")
+
 func _ok(cond: bool, label: String) -> void:
+	if _print_checks:
+		print("CHECK ", JSON.stringify([cond, label]))
 	if cond:
 		_passed += 1
 	else:
