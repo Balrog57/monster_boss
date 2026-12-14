@@ -1691,10 +1691,10 @@ func _refresh_overlay(G: Dictionary, phase: String) -> void:
 	_confirm_btn.visible = (boss_pick and _boss_ready and _boss_solo(G)) or (discard and discard_pick.size() == 2) # fin de partie : GameOverBanner (bouton OK)
 	_confirm_btn.text = "PLAY BOSS MONSTER!" if boss_pick else "CONTINUE"
 	# APK : PLAY BOSS MONSTER! est une grande pierre au centre du bas de l'ecran (apk game_01_boss), CONTINUE reste plus petit.
-	_confirm_btn.custom_minimum_size = Vector2(400, 92) if boss_pick else Vector2(220, 54)
+	_confirm_btn.custom_minimum_size = Vector2(400, 103) if boss_pick else Vector2(220, 54)
 	_confirm_btn.size = _confirm_btn.custom_minimum_size
 	_confirm_btn.add_theme_font_size_override("font_size", 28 if boss_pick else 24)
-	_confirm_btn.position = Vector2(PLAY_CX - 200, 923) if boss_pick else Vector2(PLAY_CX - 110, 730)
+	_confirm_btn.position = Vector2(740.8, 920.5) if boss_pick else Vector2(PLAY_CX - 110, 730)
 	_style_confirm(discard)
 	_style_boss_label(boss_pick)
 	if boss_pick:
@@ -1749,7 +1749,13 @@ func _style_confirm(diamond: bool, btn: Button = null) -> void:
 		btn.position = Vector2(Vp.rx(1540.0), 410) # CarouselSelectorEntity.cs:26-31 : bord droit - 250
 	else:
 		for n in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
-			btn.remove_theme_stylebox_override(n)
+			if btn != _confirm_btn:
+				btn.remove_theme_stylebox_override(n)
+				continue
+			# RandomBossSelectionScene.cs:86-94, pierre centrée en (0,49 W, 0,9 H).
+			var stone := StyleBoxTexture.new()
+			stone.texture = _tex(UI_DIR + ("bt_apply_effects_pressed.webp" if n in ["pressed", "hover_pressed"] else "bt_apply_effects.webp"))
+			btn.add_theme_stylebox_override(n, stone)
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			btn.remove_theme_color_override(c)
 
@@ -1764,8 +1770,10 @@ func _style_boss_label(on: bool) -> void:
 		box.add_theme_constant_override("separation", 0)
 		box.set_anchors_preset(Control.PRESET_FULL_RECT)
 		_confirm_btn.add_child(box)
-		_lbl(box, "PLAY ", 28, Color.WHITE, Vector2.ZERO, 0.0, _fb)
-		_lbl(box, "BOSS MONSTER!", 28, GOLD, Vector2.ZERO, 0.0, _fb)
+		box.offset_top = 5.0
+		box.offset_bottom = 5.0
+		_lbl(box, "PLAY ", 30, Color.WHITE, Vector2.ZERO, 0.0, _fb)
+		_lbl(box, "BOSS MONSTER!", 30, GOLD, Vector2.ZERO, 0.0, _fb)
 	box.visible = on
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		if on:
@@ -1826,12 +1834,12 @@ func _track_levelup(G: Dictionary) -> void:
 ## LevelUpBanner de l'APK (DungeonFrameEntity.CreateLevelUpAnimationTask) : le portrait du boss (xxx_hr) entre par la droite du couloir
 ## avec la plaque « <BOSS> HAS ACTIVATED / LEVEL UP!! » ; 0,5 s d'entree, 1 s d'arret, 0,5 s de sortie. Decoupe au couloir (couches
 ## DungeonTop / BottomScissor). Pied du portrait = LANE_Y + 436 (haut : cadre a 52 + 446) / 456 (bas) (DungeonFrameEntity.cs:232,386, frame levelup_10 : bas 952), bord
-## droit final 1708 (hors du decoupage a 1707), plaque x gauche final 985 ; ils arrivent de 895 px (X_DISPLACEMENT) a droite, plaque de 700 -> -740
+## droit final 1708 (hors du decoupage a 1707), plaque x gauche final 968 ; ils arrivent de 895 px (X_DISPLACEMENT) a droite, plaque de 700 -> -740
 ## relatifs au portrait (LevelUpBanner.cs:35-37,150-165). Les 4 quarts de bg_lu_shine_cuarto (LevelUpBanner.cs:60-72) tournent derriere le portrait (voir plus bas).
-func _show_levelup(pid: int, boss: Dictionary) -> void:
+func _show_levelup(pid: int, boss: Dictionary) -> Tween:
 	var idx := 1 if pid == view_pid else (0 if pid == foe_pid else -1)
 	if idx < 0:
-		return
+		return null
 	AudioManager.play_sting("sting_levelup") # LevelUpBanner.cs:122 (PlayWithMusicFade) a l'entree de la banniere, DungeonFrameEntity.cs:478-487
 	var clip := Control.new()
 	clip.name = "LevelUpBanner"
@@ -1880,11 +1888,13 @@ func _show_levelup(pid: int, boss: Dictionary) -> void:
 			q.rotation = float(qi) * 1.570796
 		shine.position = boss_node.position + boss_node.size
 		var spin := shine.create_tween()
-		spin.tween_property(shine, "rotation", -0.2 * 6.0, 6.0) # lineaire : la banniere vit 3,4 s
+		spin.tween_property(shine, "rotation", -0.2 * 6.0, 6.0) # lineaire : la banniere vit 2,1 s
 		var blink := shine.create_tween().set_loops()
 		blink.tween_property(shine, "modulate:a", 1.0, 0.8)
 		blink.tween_property(shine, "modulate:a", 0.7, 0.8)
-	var p_in := 985.0 + Vp.shift_right() - clip.position.x
+	# LevelUpBanner.cs : la plaque se déplace dans le repère du portrait.
+	# Les deux mouvements ont des durées différentes, y compris au retour.
+	var p_in := bx - 895.0 - 740.0
 	var p_out := p_in + 2335.0 # 895 + 700 + 740 : de -740 a 700 relatifs au portrait, qui recule de 895
 	panel.position = Vector2(p_out, bottom - 200.0)
 	var tw := clip.create_tween().set_parallel(true)
@@ -1892,15 +1902,18 @@ func _show_levelup(pid: int, boss: Dictionary) -> void:
 		tw.tween_property(boss_node, "position:x", bx - 895.0 - tex.get_size().x, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		if shine != null: # les reflets suivent le portrait
 			tw.tween_property(shine, "position:x", bx - 895.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.tween_property(panel, "position:x", p_in, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(t: float):
+		panel.position.x = p_in + 895.0 * pow(maxf(0.0, 1.0 - t / 0.5), 3) + 1440.0 * pow(1.0 - t / 0.6, 3), 0.0, 0.6, 0.6)
 	tw.chain().tween_interval(1.0)
-	tw.chain().tween_property(panel, "position:x", p_out, 0.33).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.chain().tween_method(func(t: float):
+		panel.position.x = p_in + 895.0 * pow(t / 0.5, 3) + 1440.0 * pow(minf(1.0, t / 0.33), 3), 0.0, 0.5, 0.5)
 	if boss_node != null:
 		tw.tween_property(boss_node, "position:x", bx - tex.get_size().x, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 		if shine != null:
 			tw.tween_property(shine, "position:x", bx, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.chain().tween_callback(func():
 		clip.queue_free())
+	return tw
 
 func _refresh_town(G: Dictionary) -> void:
 	if _flow_busy() or _town_hold: # DoNextStepAndRefresh : CreateRefreshHandTask (pioche, attend l'arrivee) puis topLeftPanel.Refresh ; au leurre, la ville attend la fin du retournement des salles (cs:838-860)
@@ -6009,7 +6022,7 @@ func _show_draw(cards: Array) -> void:
 		holder.set_meta("fx", fx)
 		var tw := holder.create_tween()
 		tw.tween_property(holder, "position:x", cx - back.size.x / 2.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT) # CubicEase sans mode = EaseOut (:156 ; EasingFunctionBase.cs:8)
-		tw.tween_callback(func(): _play_sfx("res://assets/audio/sfx/ui_card_slide_up.wav")) # FlipCardBehavior.cs:113
+		tw.tween_callback(func(): AudioManager.play_sfx("ui_card_slide_up", n)) # FlipCardBehavior.cs:113
 		tw.tween_property(holder, "scale:x", 0.0, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN) # FlipCardBehavior 0,5 s (CardEntity.cs:72), pivot en pi / 2
 		tw.tween_callback(func():
 			back.visible = false

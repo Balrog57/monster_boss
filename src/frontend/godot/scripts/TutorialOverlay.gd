@@ -163,6 +163,7 @@ var _disc_t := 0.0           # delai avant DiscardTwoCards (0,9 s)
 var _hold_t := 0.0
 var _stable := {}
 var _lvl_done := false
+var _lvl_playing := false
 var _frozen: Control         # carte piochee figee pendant la scene p19_a (rendue au vol a la fin ou a la sortie)
 var _finished := false
 var _p24 := false           # la scene p24 a verrouille le zoom de la salle (OnRoomDetailShow, GamePlayTutScene.cs:325-337)
@@ -357,7 +358,7 @@ func _clocks(dt: float) -> void:
 # ---------------------------------------------------------------------------------------------------------------------
 
 func _poll() -> void:
-	if _finished or _scene != null or board._modal_open():
+	if _finished or _lvl_playing or _scene != null or board._modal_open():
 		return
 	var G := _G()
 	if G.is_empty():
@@ -484,7 +485,11 @@ func _poll() -> void:
 		_adv(25)
 		return
 	# 8. Premier LEVEL UP du boss humain (TutorialLevelUpScene, cs:361-370)
+	# DungeonFrameEntity.Refresh précède le bandeau. Sur la pose simultanée
+	# du tutoriel, le retournement et le retour à l'échelle prennent 0,5 + 0,3 s.
 	if not _done.has("lvl") and bool(p0.get("leveledUp", false)) and idle:
+		if not board.skip_animations and not _since("level_reveal", true, BoardUI.REVEAL_S):
+			return
 		_done["lvl"] = true
 		_levelup()
 
@@ -538,9 +543,9 @@ func gate(kind: String, arg = null):
 			return _blank
 		"run":
 			_poll()
-			return _scene == null and not _holding()
+			return _scene == null and not _lvl_playing and not _holding()
 		"input":
-			return _scene == null
+			return _scene == null and not _lvl_playing
 		"carousel":
 			return _done.has("intro1") and _scene == null
 		"zoom_scale":
@@ -799,6 +804,16 @@ func _adv(n: int) -> void:
 ## TutorialLevelUpScene : le boss et le bouton LEVEL UP attaches ; p30 bulle long (VirtualWidth x 0,5, 400) main (LimitedLeftEdge + 150, 640) ;
 ## p31 bulle long (LeftEdge + 500, 580) mains (LimitedRightEdge - 395, 950) et (LimitedRightEdge - 550, 780).
 func _levelup() -> void:
+	# GamePlayBaseScene.CreateRefreshControlsTask lance les deux donjons en
+	# parallèle. Seul le joueur attend TutorialLevelUpScene avant son bandeau.
+	var other: Tween = null
+	if not board.skip_animations and _p(1).get("leveledUp", false) and not board._lvl_seen.get(1, false):
+		other = board._show_levelup(1, _p(1)["boss"])
+		if other != null:
+			board._lvl_seen[1] = true
+			other.pause()
+			# t49 et t50 à 1920 px, bord gauche du portrait vers 1610 px.
+			other.custom_step(0.195)
 	_begin([board.levelup_btn.get_global_rect()], [board._lane[1]["sprite"]]) # le boss (BossCharacter) et le bouton LEVEL UP seuls sont attaches, comme p26
 	var lb := _balloon("long", Vector2(960, 400))
 	await _text_step(lb, {"text": TEXT["page30"][0], "hands": [{"pos": Vector2(Vp.limited_left_edge() + 150.0, 640)}]})
@@ -806,6 +821,15 @@ func _levelup() -> void:
 	lb = _balloon("long", Vector2(Vp.left_edge() + 500.0, 580))
 	await _text_step(lb, {"text": TEXT["page31"][0], "hands": [{"pos": Vector2(Vp.limited_right_edge() - 395.0, 950)}, {"pos": Vector2(Vp.limited_right_edge() - 550.0, 780)}]})
 	_end()
+	if other != null and other.is_valid():
+		other.play()
+	if not board.skip_animations and not board._lvl_seen.get(0, false):
+		var banner: Tween = board._show_levelup(0, _p(0)["boss"])
+		if banner != null:
+			board._lvl_seen[0] = true
+			_lvl_playing = true
+			await banner.finished
+			_lvl_playing = false
 	_lvl_done = true # banniere LEVEL UP puis choix de niveau autorises ; la garde ne tombe (_poll) qu'a la fin de la fenetre restreinte, pour que les etapes restantes tournent
 
 # ---------------------------------------------------------------------------------------------------------------------

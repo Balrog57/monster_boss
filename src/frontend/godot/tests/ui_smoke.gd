@@ -73,6 +73,10 @@ func _ready() -> void:
 	AudioManager.stop_music()
 	for voice in AudioManager._voices:
 		voice.stop()
+		voice.stream = null
+	AudioManager._music.stream = null
+	# Laisser le serveur audio libérer les lectures avant de fermer l’arbre.
+	await get_tree().create_timer(0.1, true, false, true).timeout
 	await get_tree().process_frame
 	OS.remove_logger(_log)
 	for e in _log.errors.slice(0, 15):
@@ -1771,6 +1775,8 @@ func _check_boss_carousel() -> void:
 	var backs := bc.filter(func(c): return (c as CardUI).texture_rect.texture == back_tex).size()
 	_check(backs == bc.size() - 1 and (bc[board._boss_sel] as CardUI).texture_rect.texture != back_tex, "carrousel : seule la carte du boss tire est face visible (%d dos)" % backs)
 	_check(board._confirm_btn.visible and board._confirm_btn.text == "PLAY BOSS MONSTER!" and board._confirm_btn.size.x >= 390.0, "carrousel : bouton PLAY BOSS MONSTER! absent")
+	_check(board._confirm_btn.size.is_equal_approx(Vector2(400, 103)) and board._confirm_btn.position.is_equal_approx(Vector2(740.8, 920.5)), "carrousel : geometrie du bouton %s a %s" % [board._confirm_btn.size, board._confirm_btn.position])
+	_check(board._confirm_btn.get_theme_stylebox("normal").texture.resource_path.ends_with("/bt_apply_effects.webp"), "carrousel : pierre de confirmation")
 	_check(board._dim.visible and board._dim.size == Vector2(1920, 1080), "carrousel : tout l'ecran doit s'assombrir (panneaux et plaque compris)")
 	_check(board.foe_name_label.text == "", "carrousel : le boss adverse est visible")
 	_check(board._carousel_text.text.contains(str((bc[board._boss_sel] as CardUI).card_dict.get("name", "")).to_upper()), "carrousel : nom du boss absent (%s)" % board._carousel_text.text)
@@ -1839,7 +1845,8 @@ func _check_boss_flip() -> void:
 	add_child(board)
 	board.skip_animations = false
 	board.set_process(false) # l'IA ne joue pas pendant ce test
-	Engine.time_scale = ANIM_TIME_SCALE
+	# Mesurer la rotation à vitesse réelle pour ne pas sauter de crans sous charge.
+	Engine.time_scale = 1.0
 	board.setup(gm, func(): quit_calls += 1)
 	await _wait(0.1)
 	var bc: Array = board._boss_cards.duplicate()
@@ -1863,6 +1870,7 @@ func _check_boss_flip() -> void:
 		await get_tree().process_frame
 		frames += 1
 	_check(board._boss_ready, "sequence : la rotation ne s'est jamais arretee")
+	Engine.time_scale = ANIM_TIME_SCALE
 	_check(sels.size() >= 8, "sequence : la rotation n'a parcouru que %d cartes" % sels.size())
 	_check(gm.G["players"][0].get("boss") == null, "sequence : un appui pendant la rotation a valide le boss")
 	await _wait(0.4)
@@ -3912,6 +3920,10 @@ func _check_audio_parity() -> void:
 	m0 = AudioManager.rec.size()
 	board._play_hero_crossing_animation({"pid": board.view_pid, "hero": {"id": "x", "name": "X", "hp": 4}, "killed": true, "deathIndex": 0, "path": [], "initialHp": 4})
 	_check(AudioManager.rec.slice(m0).has("sfx:char_hero_intro"), "heros mort : char_hero_intro doit jouer, vu %s" % str(AudioManager.rec.slice(m0)))
+	var deal_delta := -4.436975 if OS.has_feature("web") else 0.0
+	_check(absf(AudioManager._effect_db(5) - AudioManager._effect_db(1) - deal_delta) < 0.001, "audio : gain des cinq retournements")
+	_check(is_equal_approx(AudioManager._effect_db(2), AudioManager._effect_db(1)), "audio : le double retournement doit garder son niveau")
+	_cov("audio_parity")
 
 ## Parcours des menus (S10) : CANCEL de QUIT GAME? = un seul select (a l'appui) puis retour muet a la pause (ConfirmationBoxScene.cs:116-124 ; ModalSceneService.cs:60-72) ;
 ## CARD GALLERY depile la pause (ModalSceneService.cs:52-57) ; une transition refuse tout ordre jusqu'a la fin du fondu (ScreenContextManager.cs:233-236).
@@ -6098,6 +6110,10 @@ func _check_audio() -> void:
 	for n in am.SFX_NAMES:
 		_check(am._cache.has(am.SFX_DIR + n + ".wav") and am._cache[am.SFX_DIR + n + ".wav"] != null, "audio : %s non precharge (LoadingScene.cs:54-56)" % n)
 	# 2. volumes et voix
+	var target_db := -3.0103 if OS.has_feature("web") else 0.0
+	for voice in am._voices:
+		_check(absf(voice.volume_db - target_db) < 0.01 and voice.bus == &"SFX", "audio : gain des effets mono")
+	_check(is_zero_approx(am._music.volume_db), "audio : gain du lecteur stereo")
 	_check(is_equal_approx(am.music_volume, 1.0), "audio : volume musique %s (APK : 1.0, GameSettings.cs:36 / Game.cs:98)" % am.music_volume)
 	_check(am._voices.size() == 10 and am.VOICES == 10, "audio : %d voix (10 attendues, AudioService.cs:97)" % am._voices.size())
 	# 3. table salle -> son (CardAssetService.cs:328-360 + RoomCategory des donnees APK)
@@ -6453,6 +6469,7 @@ func _check_tut_levelup() -> void:
 	gm = GameManager.new()
 	add_child(gm)
 	gm.start_tutorial()
+	gm.apply_move(0, {"type": "pickBoss", "args": ["BMA003"]})
 	board = load("res://godot/scenes/Board.tscn").instantiate()
 	board.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(board)
@@ -6465,10 +6482,25 @@ func _check_tut_levelup() -> void:
 	for k in TutorialScript.STEPS:
 		ov._done[k] = true
 	gm.G["turn"] = 1
-	ov._levelup()
+	board.skip_animations = false
+	for pid in [0, 1]:
+		gm.G["players"][pid]["leveledUp"] = true
+	ov._done.erase("lvl")
+	ov._poll()
+	ov._clocks(0.75)
+	ov._poll()
+	_check(ov._scene == null, "tutoriel : le LEVEL UP interrompt le retournement")
+	ov._clocks(0.1)
+	ov._poll()
+	_check(ov._scene != null, "tutoriel : bandeau absent apres la revelation")
 	await _tut_pump(ov, 0.1)
 	var seen: Array = await _tut_scene(ov)
 	_check(seen == _tut_step_texts("lvl"), "tutoriel : textes du LEVEL UP %s" % str(seen))
+	_check(ov._lvl_playing and not ov.gate("choice") and not ov.gate("run"), "tutoriel : choix avant la sortie des portraits")
+	await _wait(1.75)
+	_check(ov._lvl_playing and not ov.gate("choice"), "tutoriel : choix pendant le retour du bandeau")
+	await _wait(0.55)
+	_check(ov.gate("choice") and board._lvl_seen.get(0, false) and board._lvl_seen.get(1, false), "tutoriel : double niveau non termine")
 	_check(is_instance_valid(ov) and not ov._finished and ov._lvl_done, "tutoriel : le LEVEL UP au tour 1 termine la surcouche (les etapes restantes ne tourneraient plus)")
 	if is_instance_valid(ov):
 		_check(board.tutorial_gate.is_valid() and ov._restricted() and ov.gate("levelup") == true, "tutoriel : garde absente apres le LEVEL UP au tour 1")

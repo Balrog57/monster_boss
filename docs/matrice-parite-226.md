@@ -1,6 +1,61 @@
-# Parité Godot et APK 2.2.6 au 13 décembre 2026
+# Parité Godot et APK 2.2.6 au 14 décembre 2026
 
 Branche `codex/parite-226-20261213`, départ `17ee43ce`, Godot 4.7.2. La parité reste partielle. Les écarts voulus sont conservés dans le menu et le réseau. Rules occupe la place de la boutique et le multijoueur passe par un salon.
+
+## Contrôle du 14 décembre
+
+La certification reste ouverte. Les preuves du jour sont dans `parite-14.zip`. Les parties par paquet et les 27 traces de la campagne précédente conservent leur date et leur portée. Aucun nouveau paquet activé. La livraison demandée après cet audit ne vaut pas certification.
+
+### Correctifs de livraison du 14 décembre
+
+- Lors de la distribution, les cinq retournements simultanés sont limités à trois voix équivalentes dans Chromium. Sur la sortie réelle à 5,4254 s de `sendmix39.wav`, le gain estimé est de +6,47 dB contre +5,75 dans la prise Android. L’écart passe de 4,50 à 0,72 dB. Sur 500 ms, le niveau RMS atteint −13,41 dBFS contre −12,44 dans l’APK. La proportion au-dessus de 0,98 passe de 2,319 % à 0,15 % sur le Web. Le double retournement de construction reste à +2,70 dB contre +2,94 dans l’APK. Les chiffres ci-dessous décrivent la campagne antérieure à cette limitation.
+- Le test de rotation échantillonne à vitesse réelle. Deux passages consécutifs du scénario `boss_flip` ont réussi pendant la campagne, dont un sous charge. Le nettoyage libère les flux après arrêt. Les sept scénarios isolés passent sans avertissement à la fermeture, dont les 19 étapes sans saut et le contrôle de gain `audio_parity`.
+- L’image serveur installe libfontconfig1 pour le démarrage headless. Les contrôles de publication sont séparés du relevé de parité.
+
+
+### King Croak au quatrième tour
+
+Contrôle | Résultat et preuve | Limite
+---|---|---
+Pose simultanée | Specter’s Sanctum, Goblin Armory puis Jackpot Stash après le premier tour guidé. Le jeu Android, Chromium et les deux sondes .NET arrivent à cinq salles de chaque côté. Voir `b15-full.png`, `v2/step176.png`, événements 88 et 90 de `forced2.json`. | Les sondes imposent les trois poses à la suite des gestes du tutoriel. Le choix du joueur dans Android reste indépendant.
+Dialogue et bandeaux | Le portrait de Seducia reste partiellement visible pendant les deux pages. Le panneau se déplace maintenant avec le portrait, de +700 à −740 en coordonnées locales. Le retour dure 330 ms pour la plaque et 500 ms pour le portrait. Les deux sorties doivent finir avant que le sélecteur s’ouvre. Voir `LevelUpBanner.cs` lignes 142 à 161, `GamePlayBaseScene.cs` lignes 975 à 987, `tut_levelup.log` et `board.png`. | L’avancement de 195 ms du portrait adverse à la suspension est estimé sur t49 et t50. Le cadrage varie entre les prises.
+Choix de la salle | L’assemblage DBMGame.dll 2.2.6 demande une salle parmi huit, dans l’ordre 019, 013, 013, 014, 020, 014, 026, 026 du paquet BMA. `RoomInDeck.TryToAutoresolve` renvoie faux. La cible suivante, le boss, se résout automatiquement. Même ordre dans le sélecteur Web. | L’oracle exécute la logique avec une interaction scriptée. Il ne rend pas les scènes Android.
+Deux issues dans la logique | Dans `forced2.json`, le choix de l’IA pour le siège humain donne BMA019 et une pose en case 0 à l’étape 103. Dans `liger.json`, la dernière BMA026 passe dans la main à l’étape 102 et y reste en Aventure à l’étape 105. La sélection manuelle de Liger’s Den dans Chromium produit cette main de quatre cartes, voir `v2/step198.png`. | Les fichiers `TutorialHumanBrain.cs` et `LigerTutorialHumanBrain.cs` de l’archive sont les deux variantes de la sonde temporaire. Le rejeu standard reste inchangé.
+Écart Android | Le film `level.mp4` montre les deux bandeaux vers 34 s puis le leurre et l’Aventure sans sélecteur visible. Même ville, trois cartes en main et mêmes héros aux entrées sur `b21-full.png` et `b22-full.png`, à 14 min 03 s d’intervalle. La pause répond encore. | Deux observations concordantes avec la prise du 13. Le point exact de blocage de l’interface Android reste inconnu. Retirer le choix contredirait le résolveur mesuré. Le sélecteur reste donc disponible.
+
+### Comparaison du son en sortie
+
+Prises stéréo à 48 kHz du processus HD-Player et du service audio de Chromium. Le canal Android, initialement muet, a été rétabli par l’utilisateur. Les prises muettes sont exclues. Pour isoler chaque application, [ProcTap](https://github.com/m96-chan/ProcTap) (MIT) offre une interface Python directe. [ApplicationLoopback.NET](https://github.com/Yellow-Dog-Man/ApplicationLoopback.NET) (MIT) et [ProcessLoopbackCapture](https://github.com/Naseband/ProcessLoopbackCapture) (Unlicense) auraient demandé un programme .NET ou C++ supplémentaire. Aucun de ces outils dans l’application livrée.
+
+Le script `mix.py` de l’archive réduit chaque signal en mono à 12 kHz et cherche les extraits par corrélation. Les valeurs sont des gains estimés en dB par projection sur la source décodée, avec une référence commune par son. Pour la musique, médiane des fenêtres de 1 s de corrélation au moins égale à 0,95. Les CSV contiennent aussi des détections faibles ou redondantes. Les comparer uniquement aux gestes connus. Les horloges des WAV et du film ne sont pas synchronisées.
+
+Événement | APK | Chromium avant | Chromium corrigé
+---|---:|---:|---:
+Musique du donjon, première construction | −3,10 | −3,04 | −3,04
+Clic de confirmation | −3,05 | −0,08 | −3,07
+Retournement simultané des deux salles | +2,94 | +5,96 | +2,92
+Intervalle clic → retournement | 232 ms | 293 ms | 299 ms
+Retournement des cinq cartes après défausse | +5,75 | non mesuré | +10,25
+
+Les captures de construction sont `apk2` à 23,128 s, `web3` à 4,012 s et `vmix40` à 18,475 s. Les comparaisons de défausse utilisent `apk1` et `vmix40`. Les 42 effets mono reçoivent −3,01 dB par lecteur Web, y compris les boucles. Un premier essai sur le bus atténuait également la musique dans la prise et a été écarté. Les curseurs, les fichiers et le mixage natif sont inchangés.
+
+Sur 500 ms à partir du retournement, le signal complet de la première construction donne −17,26 dBFS RMS sur Android, −14,29 avant et −16,03 après correction sur le Web. Pour les cinq cartes, la sortie atteint −12,44 contre −10,05 dBFS RMS. La proportion des échantillons dépassant 0,98 en valeur absolue est de 0,30 % contre 2,32 %. Voir `sortie.csv`. Les notes de musique superposées diffèrent selon la durée des gestes.
+
+Le cumul des cinq retournements reste différent. Les gains mesurés dépendent du décalage entre les voix et de la saturation. Le clic et le double retournement sont proches en niveau, avec 67 ms d’écart entre les intervalles. La latence jusqu’aux haut-parleurs et le volume perçu ne sont pas mesurés.
+
+### Timing mesuré au niveau supérieur
+
+Dans `apklevel.csv`, le retournement à 0,9305 s précède le son de Seducia à 1,7664 s de 836 ms. Dans `weblevel.csv`, le même intervalle était de 19 ms. Après l’attente du retournement et du retour à l’échelle de la salle, `finalmix175.csv` donne 9,2541 puis 10,0354 s, soit **781 ms**. L’écart passe de −817 à −55 ms sur ces prises. Les durées de lecture des dialogues diffèrent et sont exclues.
+
+Le gain estimé du signal de Seducia est de −3,08 dB sur Android et −3,52 dB dans Chromium. Pour King Croak, on mesure −3,12 à 30,1173 s et −3,41 à 28,6448 s. Les deux sons sont identifiables séparément. La planche `last.png` reprend les étapes 178 à 187 du dernier export. Le double bandeau précède le sélecteur. La prise `final/step191.png` montre les quatre cartes en Aventure. Le journal `final.log` se termine sans problème de console. Les intervalles sont calculés dans chaque enregistrement et restent sensibles aux pertes de trames audio sous charge.
+
+### Rendu et contrôles
+
+Le bouton Play Boss Monster utilise désormais la pierre de confirmation et son état pressé à 400 × 103, centré à 49 % de la largeur et 90 % de la hauteur. Sur le rectangle x 740 à 1141 et y 920 à 1024, l’écart RVB moyen passe de 39,96 à 26,95 sur 255. L’encre du texte occupe x 766 à 1113 et y 965 à 979 dans Chromium contre x 767 à 1112 et y 963 à 980 sous Android. Voir `button.txt`. La police et le filtrage restent visibles dans les différences.
+
+Les deux sorties sont maintenant capturées en 1 920 × 1 080. Le fichier `pixels.csv` donne les résultats natifs puis les comparaisons après la même réduction à 640 × 360. Sur les trois poses initiales, les écarts RVB natifs sont de 4,38, 4,42 et 5,87 sur 255. La zone du portrait de Seducia donne encore 13,04. Les valeurs du 13 décembre mélangeaient une capture Web à 640 × 360 et une réduction de la capture Android. Les différences dues au protocole de mesure ne constituent pas une correction du jeu.
+
+Goldens donne 2 725 succès. Les tests isolés `boss_carousel`, `boss_flip`, `tut_levelup`, `tutorial`, `audio`, `audio_parity` et `apk_anims` passent. La couverture déclarée de `audio_parity` est vide. Le contrôle `tutorial` confirme 19 étapes sans saut. Des avertissements intermittents à la fermeture concernent deux ressources encore utilisées. Le dernier passage détaillé se termine proprement dans `tut-verbose.log`. Un essai de `boss_flip` sous charge n’a compté que sept cartes. Le dernier passage a réussi.
 
 ## Parcours et référence
 
@@ -11,10 +66,10 @@ Soul Harvest, après confirmation | Essai Chromium avec trois âmes, temps entre
 Défausse après le sort | À 960 × 540, les traits dorés occupent les lignes 148 et 348 dans la capture APK à 83 s et dans Chromium. Le clic sur la pile ouvre puis ferme le carrousel. Voir `after83.png` et `pile-players-choice/open.png`, `closed.png`. | Les quatre salles du test sont moins nombreuses que les cartes du film. Le temps de déploiement complet reste à comparer avec le même contenu.
 Rejeu | 6 scénarios de base, 6 avec les paquets APK et 12 de base élargis. 2 941 contrôles concordants, zéro refus, initialisation identique pour les 24 traces. | Le rejeu suit les décisions enregistrées. Les décisions différées et passives restent détaillées dans les journaux.
 IA | 24 870 mesures concordantes, dont 10 908 ensembles de coups utilisables. Les 27 traces couvrent tous les appels de capacité consignés. | Zéro mesure indisponible sur ce corpus. Les autres graines ne sont pas couvertes.
-Tutoriel | 3/3 graines, 37/37 contrôles rejoués et 9/9 directs par graine. Les 19 étapes UI passent sans saut. APK 2.2.6 sous BlueStacks et Godot dans Chromium suivis jusqu’au LEVEL UP de King Croak. | Une seule trace distincte pour les trois graines. Après le LEVEL UP, Chromium propose Liger’s Den. Dans les prises APK t52 et post, le plateau affiche déjà Adventure Phase et reste au même état. Cause non établie.
+Tutoriel | 3/3 graines, 37/37 contrôles rejoués et 9/9 directs par graine. Les 19 étapes UI passent sans saut. APK 2.2.6 sous BlueStacks et Godot dans Chromium suivis jusqu’au LEVEL UP de King Croak. | Une seule trace distincte pour les trois graines. Après le LEVEL UP, Chromium propose Liger’s Den. Dans les prises APK t52 et post, le plateau affiche déjà Adventure Phase et reste au même état. Le 14 décembre, l’oracle confirme huit choix et le film confirme l’absence de sélecteur. Voir le contrôle du quatrième tour.
 Solo Chromium | Export temporaire instrumenté en lecture seule, clics et glissés Playwright, vitesse rapide. Après correction du bouton PASS, fin au tour 7, siège 1 à 10 âmes, écran de défaite, zéro erreur console. | Un premier essai s'est bloqué au tour 2. Avant correction, pause et reprise ont permis de finir un autre essai au tour 8. Le test `ai_refresh` échouait avant correction et passe après. La retouche finale de l’aperçu a été vérifiée séparément.
 Salon Chromium | `web_online_smoke.py`, scénario p2, deux profils. 78 s de préparation puis 315 s de jeu, tour 7, siège 0 vainqueur, aucun problème signalé. | Export après le patch de rejeu, avant les retouches de plateau. Les décisions non pilotées peuvent expirer et être reprises par le serveur. Les parties par extension sont détaillées séparément.
-Sons | 42 WAV et 2 MP3 contrôlés directement dans l’APK. Hachages SHA-256 identiques pour les 44 fichiers. Tests des appels, des six catégories de salles, des 15 boss APK et des limites du mélangeur. | La capture Android ne contient pas de piste sonore. Latence de sortie, volume perçu et superposition réelle entre les deux appareils non mesurés.
+Sons | 42 WAV et 2 MP3 contrôlés directement dans l’APK. Hachages SHA-256 identiques pour les 44 fichiers. Tests des appels, des six catégories de salles, des 15 boss APK et des limites du mélangeur. | Prises de sortie réelles ajoutées le 14 décembre. Le cumul de cinq retournements diffère encore. Voir le relevé sonore.
 Rendu et animations | Échelle et positions du carrousel corrigées. Les tests de glisser, de défausse, de survol, de ville et de particules passent. Les contrôles visuels incluent les étapes du tutoriel et Soul Harvest. | Les écarts de couleur et de temps restent mesurables. Voir le relevé ci-dessous.
 
 Les tests isolés pouvaient quitter en pleine lecture de la musique et d’une voix. Le nettoyage final arrête les lectures. Les relances de `boss_carousel`, `boss_flip`, `spell_drop_parity` et `audio` se terminent sans avertissement. La campagne `extras` a réussi en 313,8 s avant les derniers ajouts de tests audio et de nettoyage. Les ajouts ont été vérifiés séparément.

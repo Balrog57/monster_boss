@@ -22,7 +22,10 @@ RUN curl -fsSL -o /tmp/godot.zip https://github.com/godotengine/godot/releases/d
 # --- Stage 2 : exécution, utilisateur non-root
 FROM debian:bookworm-slim@sha256:7ff6ba31527b9e336162fa061746c366c4b2032f4d2cff2078bea43f78efe3f8
 COPY --from=fetch /godot /usr/local/bin/godot
-RUN useradd --create-home --uid 10001 godot
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libfontconfig1 \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --create-home --uid 10001 godot
 USER godot
 ENV HOME=/home/godot
 WORKDIR /app

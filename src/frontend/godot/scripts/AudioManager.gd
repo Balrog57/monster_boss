@@ -42,6 +42,12 @@ var _unlocked := not OS.has_feature("web")
 var rec_enabled := false
 var rec: Array = []
 
+# Chromium, premiere construction : les effets mono sont 3 dB trop forts
+# par rapport a la musique stereo. Garder les bus et le volume utilisateur intacts.
+func _configure_effect(p: AudioStreamPlayer) -> void:
+	p.bus = "SFX"
+	p.volume_db = _effect_db(1)
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
@@ -54,7 +60,7 @@ func _ready() -> void:
 	add_child(_music)
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
-		p.bus = "SFX"
+		_configure_effect(p)
 		add_child(p)
 		_voices.append(p)
 	for n in SFX_NAMES:
@@ -164,12 +170,19 @@ func stop_music() -> void:
 	_music.stop()
 
 ## `name` = nom APK sans extension ("ui_button_select"); un chemin res:// est accepte (basename).
-func play_sfx(name: String) -> void:
+func play_sfx(name: String, simultaneous := 1) -> void:
 	name = name.get_file().get_basename()
 	_rec("sfx:" + name)
-	_play(name)
+	_play(name, simultaneous)
 
-func _play(name: String) -> void:
+# Les retournements de la distribution démarrent sur le même échantillon Web.
+# Limiter la somme cohérente à trois voix équivalentes (prise apk1, 17,67 s).
+func _effect_db(simultaneous: int) -> float:
+	if not OS.has_feature("web"):
+		return 0.0
+	return -3.0103 + linear_to_db(3.0 / maxf(3.0, simultaneous))
+
+func _play(name: String, simultaneous := 1) -> void:
 	var s := _stream(SFX_DIR + name + ".wav")
 	if s == null:
 		return
@@ -183,6 +196,7 @@ func _play(name: String) -> void:
 		return
 	for p in _voices:
 		if not p.playing:
+			p.volume_db = _effect_db(simultaneous)
 			p.stream = s
 			p.play()
 			return
@@ -211,7 +225,7 @@ func play_loop(name: String) -> void:
 	_rec("loop+:" + name)
 	if not _loops.has(name):
 		var p := AudioStreamPlayer.new()
-		p.bus = "SFX"
+		_configure_effect(p)
 		var s := _stream(SFX_DIR + name + ".wav")
 		if s is AudioStreamWAV:
 			s = (s as AudioStreamWAV).duplicate() # la copie boucle, le son en cache reste un one-shot
