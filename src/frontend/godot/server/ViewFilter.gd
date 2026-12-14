@@ -17,7 +17,7 @@ const FILTERED_KEYS := ["decks", "players", "bossPicks", "pendingChoice", "choic
 ## aseTarget (sort que l'IA All-Seeing Eye annule, AI.remember), aiMayCancel (harnais d'oracle), iodFlame / rmbReplay / lincolnReveal (drapeaux internes au moteur, poses puis effaces dans un meme coup) : aucun lecteur cote client.
 const DROPPED_KEYS := ["_deathRoom", "revealQueue", "forcedBuilds", "forcedRandom", "aiTargetsAllBosses", "apkSeats", "aiTargetsAnyRoomType", "aiMayCancel", "iodFlame", "rmbReplay", "lincolnReveal",
 	"dbm", "bossOrder", "humanBoss", "aiBossOrder", "aiBossSeats", "aseTarget",
-	"apkTraceMode", "apkTraceResolveTargets", "deferRevealEffects", "revealEffectsReady", "revealTargetCursor", "revealTargetsPrepared", "revealEffectsPending"] # champs de trace et de transaction internes : jamais emis
+	"betweenHeroes", "triggerBattle", "apkTraceMode", "apkTraceResolveTargets", "deferRevealEffects", "revealEffectsReady", "revealTargetCursor", "revealTargetsPrepared", "revealEffectsPending"] # champs de trace et de transaction internes : jamais emis
 const SECRET_PILES := ["rooms", "spells", "heroes", "epics", "items"]
 ## Cles de joueur publiques (coins, rmbBoss, tnlBoss... : tout ce qui est pose devant le joueur). Liste blanche aussi :
 ## une cle de joueur inconnue n'est pas emise aux adversaires (le siege lui-meme voit tout son joueur).

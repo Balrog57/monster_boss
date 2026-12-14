@@ -2920,11 +2920,20 @@ func _check_end_or_next_turn() -> void:
 	# Vérification épuisement des héros
 	var decks: Dictionary = G["decks"]
 	var no_more_heroes: bool = (decks.get("heroes", []) as Array).is_empty() and (decks.get("epics", []) as Array).is_empty() and (G.get("town", []) as Array).is_empty()
-	# GameBoard.CheckEndOfGame (APK) ne connait pas la fin « heros epuises » (elle vient du livret) : inactive tant que seuls des paquets APK sont en jeu.
+	# GameBoard.CheckEndOfGame (APK) ne connait pas la fin « heros epuises » (elle vient du livret) : conserver cette règle en rejeu et tant que les pioches permettent de progresser.
 	var apk_only: bool = G.has("sets") # (un etat construit a la main, sans « sets » : regle historique)
 	for s in G.get("sets", []):
 		apk_only = apk_only and s in APK_SETS
-	no_more_heroes = no_more_heroes and not apk_only
+	if apk_only and no_more_heroes:
+		# Exception de jouabilité hors rejeu. Graine 2017662297 : les survivants
+		# passent indéfiniment quand il n’y a plus ni héros ni salles à piocher.
+		no_more_heroes = not _replay and not G.get("apkTraceMode", false) \
+			and G.has("luredThisTurn") and (G["luredThisTurn"] as Dictionary).is_empty() \
+			and decks.has("rooms") and (decks["rooms"] as Array).is_empty() and (decks.get("roomDiscard", []) as Array).is_empty()
+		for pid in alive_pids:
+			if not (G["players"][pid].get("entrance", []) as Array).is_empty():
+				no_more_heroes = false
+				break
 	# Crash Landing. SOURCE : docs/rules/rules.md (= rules_crash_landing.pdf), « Changes to Victory Conditions » : dans la partie a 5-6 joueurs, elle se termine
 	# quand les pioches de heros ordinaires ET epiques sont epuisees, « Heroes can still be in Town when the game ends » : a 5-6 joueurs c'est
 	# _check_end_big_game (sans garde). Ici, 2-4 joueurs avec CRL (le livret n'y prevoit que « Hero stack depleted [...] and any remaining Heroes can't be distributed anymore ») :

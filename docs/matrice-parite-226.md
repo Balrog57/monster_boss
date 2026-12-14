@@ -13,6 +13,14 @@ La certification reste ouverte. Les preuves du jour sont dans `parite-14.zip`. L
 - L’image serveur installe libfontconfig1 pour le démarrage headless. Les contrôles de publication sont séparés du relevé de parité.
 
 
+### Régressions vérifiées pendant la publication
+
+- Sur le serveur de jeu, deux profils Chromium ont terminé la partie de contrôle de la révision `e613df75` en 879 s, tour 7, siège 0 vainqueur. Les deux clients donnent le même résultat, sans coup illégal. Ce contrôle précède les derniers changements de fin de partie.
+- La relance locale donne 2 730 contrôles de règles réussis et ONLINE OK à deux, cinq et six joueurs. La CI a signalé deux indicateurs du rejeu non classés. `betweenHeroes` et `triggerBattle` sont désormais explicitement exclus des vues réseau. Les données de rejeu restent locales.
+- La graine 2017662297 avec quatre joueurs de base atteignait 4 000 pas au tour 1 465 sans résultat. La nouvelle régression se termine en 1 112 pas au tour 20, siège 2 vainqueur. Le scénario rejoint les suites permanentes.
+- **Écart volontaire avec le jeu Android.** Hors rejeu uniquement, pour les paquets APK, le départage existant s’applique après un tour sans leurre si la ville, les entrées des survivants, les pioches de héros et la pioche et défausse de salles sont vides. Les cinq contrôles ciblés couvrent le départage, le rejeu strict, une entrée occupée, un leurre et une salle récupérable. La simple disparition du dernier héros ne suffit pas.
+- La bibliothèque de polices est installée aussi dans l’image de construction Web. Le second export Docker est exempt des erreurs de chargement rencontrées pendant le premier import.
+
 ### King Croak au quatrième tour
 
 Contrôle | Résultat et preuve | Limite

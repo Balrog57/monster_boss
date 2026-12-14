@@ -37,6 +37,7 @@ SUITES = [
     ("soak Unlimited Lives", T + "Soak.tscn", "SOAK OK", ["--", "--sets=unlimited-wiki,machinations-wiki,hard-wiki", "--runs=3"]),
     ("soak all packs", T + "Soak.tscn", "SOAK OK", ["--", f"--sets={SOAK_ALL}", "--runs=3", "--ship-all"]),
     # Parties qui bouclaient sans fin (graines fixes) : Tomb of Terrors reprenant sa propre carte (le soak choisissait l'option 0), puis Respawn + Arcane Crypt.
+    ("soak base sans heros ni salles", T + "Soak.tscn", "SOAK OK", ["--", "--sets=base", "--players=4", "--runs=1", "--seed=2017662297"]),
     ("soak graines bloquees", T + "Soak.tscn", "SOAK OK", ["--", f"--sets={SOAK_ALL}", "--players=4", "--runs=1", "--seed=1266755014", "--ship-all"]),
     ("soak graine Respawn + Arcane Crypt", T + "Soak.tscn", "SOAK OK", ["--", f"--sets={SOAK_ALL}", "--players=2", "--runs=1", "--seed=3204597387", "--ship-all"]),
     # Crash Landing a 6 : une phase de construction riche en sorts (5 passes par sort) epuisait la garde fixe de Match._drive_ai.
