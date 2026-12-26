@@ -255,7 +255,7 @@ func _fill_grid() -> void:
 	for k in tiles.size():
 		var d: Dictionary = tiles[k][0]
 		var t_rect := TextureRect.new()
-		t_rect.texture = UiKit.tex(CardDB.card_image(str(tiles[k][1]), str(TABS[tab][2])))
+		t_rect.texture = CardData.face_texture(CardDB.card_image(str(tiles[k][1]), str(TABS[tab][2])))
 		t_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t_rect.stretch_mode = TextureRect.STRETCH_SCALE
 		t_rect.position = Vector2(35.0 + PITCH.x * float(k / 2), 14.8 + PITCH.y * float(k % 2)) # carte centree dans la case de 410 (centre y 210 mesure sur la frame APK)

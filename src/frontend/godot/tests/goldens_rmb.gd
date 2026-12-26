@@ -1070,11 +1070,19 @@ func _t_rooms_build_effects() -> void:
 	var G8 := _G([p8, _player(1, "BMA002")])
 	_fill(G8, "spells", 3, "spell")
 	var c8 = RoomAbilities.on_build_room(G8, 0, lb)
-	_ok.call(c8 != null and bool(c8["optional"]), "RMB036 Loot Box : paiement facultatif")
-	TnlAbilities.resolve_pick(G8, 0, c8, 0)
+	_ok.call(c8 == null, "RMB036 Loot Box : paiement obligatoire sans demande de confirmation")
 	_ok.call(_coins(G8, 0) == 0 and _hand(G8, 0).size() == 2, "RMB036 : 2 Coins payes, 2 sorts")
 	var p8b := _player(0, "BMA001", [_room("RMB036")], 1)
 	var G8b := _G([p8b, _player(1, "BMA002")])
+	p8b["hand"] = [_room("RMB036")]
+	_ok.call(not BossEngine.can_build_room(p8b, G8b, 0, 0), "Loot Box interdite a une piece")
+	p8b["coins"] = 2
+	_ok.call(BossEngine.can_build_room(p8b, G8b, 0, 0), "Loot Box autorisee a deux pieces")
+	var placed := _top(G8b, 0, 0)
+	placed["faceDown"] = true
+	_ok.call(not BossEngine.can_build_room(p8b, G8b, 0, 0) and not Minibosses.pay_coin(G8b, 0, 1) and _coins(G8b, 0) == 2, "Loot Box : deux pieces reservees pendant la pose cachee")
+	placed.erase("faceDown")
+	p8b["coins"] = 1
 	_fill(G8b, "spells", 3, "spell")
 	_ok.call(RoomAbilities.on_build_room(G8b, 0, _top(G8b, 0, 0)) == null, "RMB036 : sans 2 Coins, rien")
 	# RMB037 Crystal Ballroom : jusqu'a 3 Coins poses dessus, un sort par Coin, -1 par Coin
@@ -1222,6 +1230,7 @@ func _t_rooms_destroy_for_coins() -> void:
 	_ok.call(_act(G2, 0, 0) == null and _coins(G2, 0) == 3, "RMB053 The Keystone : 1 Coin par salle restante (3)")
 	# RMB013 Spectral Bomb : se detruit, un adversaire defausse un sort au hasard
 	var bomb := _room("RMB013")
+	_ok.call((bomb["treasures"] as Array).map(func(t): return int(t)) == [1, 1], "Spectral Bomb : deux symboles Clerc (livret RMB p. 14)")
 	var p3 := _player(0, "BMA001", [bomb], 0)
 	var p3o := _player(1, "BMA002")
 	p3o["hand"] = [_spl("S1"), _plain("RR")]
@@ -2248,7 +2257,7 @@ func _t_rmb_card_stats() -> void:
 	# boss : [XP, tresors]
 	var bosses := {"RMB001": [365, [1]], "RMB002": [205, [1]], "RMB003": [860, [1]], "RMB004": [255, [2]], "RMB005": [760, [2]], "RMB006": [760, [2]], "RMB007": [535, [3]], "RMB008": [630, [3]], "RMB009": [935, [3]], "RMB010": [300, [4]], "RMB011": [780, [4]], "RMB012": [980, [4]]}
 	# salles : [type, avancee, degats, tresors, exemplaires]
-	var rooms := {"RMB013": ["trap", false, 1, [1], 1], "RMB014": ["monster", false, 1, [1], 2], "RMB015": ["trap", false, 2, [1], 2], "RMB016": ["trap", false, 2, [1], 2], "RMB017": ["monster", false, 1, [1], 2], "RMB018": ["monster", false, 2, [1], 2], "RMB019": ["monster", true, 3, [1], 1], "RMB020": ["monster", true, 3, [1], 2], "RMB021": ["trap", true, 3, [1], 1], "RMB022": ["monster", false, 1, [2], 1], "RMB023": ["monster", false, 1, [2], 2], "RMB024": ["monster", false, 1, [2], 2], "RMB025": ["monster", false, 3, [2], 2], "RMB026": ["monster", false, 2, [2], 2], "RMB027": ["monster", false, 2, [2], 2], "RMB028": ["monster", true, 4, [2], 1], "RMB029": ["monster", true, 2, [2], 2], "RMB030": ["monster", true, 4, [2], 1], "RMB031": ["trap", false, 1, [3], 1], "RMB032": ["trap", false, 1, [3], 2], "RMB033": ["trap", false, 2, [3], 2], "RMB034": ["trap", false, 2, [3], 2], "RMB035": ["trap", false, 2, [3], 2], "RMB036": ["trap", false, 1, [3], 2], "RMB037": ["trap", true, 3, [3], 1], "RMB038": ["monster", true, 2, [3], 2], "RMB039": ["monster", true, 2, [3], 1], "RMB040": ["trap", false, 1, [4], 1], "RMB041": ["trap", false, 1, [4], 2], "RMB042": ["trap", false, 2, [4], 2], "RMB043": ["trap", false, 2, [4], 2], "RMB044": ["trap", false, 2, [4], 2], "RMB045": ["trap", false, 2, [4], 2], "RMB046": ["trap", true, 4, [4], 1], "RMB047": ["trap", true, 3, [4], 2], "RMB048": ["trap", true, 2, [4], 1], "RMB049": ["monster", false, 1, [2, 3], 2], "RMB050": ["trap", false, 1, [2, 4], 2], "RMB051": ["trap", false, 1, [3, 4], 2], "RMB052": ["monster", false, 1, [1, 2], 2], "RMB053": ["trap", false, 1, [1, 4], 2], "RMB054": ["trap", false, 1, [1, 3], 2]}
+	var rooms := {"RMB013": ["trap", false, 1, [1, 1], 1], "RMB014": ["monster", false, 1, [1], 2], "RMB015": ["trap", false, 2, [1], 2], "RMB016": ["trap", false, 2, [1], 2], "RMB017": ["monster", false, 1, [1], 2], "RMB018": ["monster", false, 2, [1], 2], "RMB019": ["monster", true, 3, [1], 1], "RMB020": ["monster", true, 3, [1], 2], "RMB021": ["trap", true, 3, [1], 1], "RMB022": ["monster", false, 1, [2], 1], "RMB023": ["monster", false, 1, [2], 2], "RMB024": ["monster", false, 1, [2], 2], "RMB025": ["monster", false, 3, [2], 2], "RMB026": ["monster", false, 2, [2], 2], "RMB027": ["monster", false, 2, [2], 2], "RMB028": ["monster", true, 4, [2], 1], "RMB029": ["monster", true, 2, [2], 2], "RMB030": ["monster", true, 4, [2], 1], "RMB031": ["trap", false, 1, [3], 1], "RMB032": ["trap", false, 1, [3], 2], "RMB033": ["trap", false, 2, [3], 2], "RMB034": ["trap", false, 2, [3], 2], "RMB035": ["trap", false, 2, [3], 2], "RMB036": ["trap", false, 1, [3], 2], "RMB037": ["trap", true, 3, [3], 1], "RMB038": ["monster", true, 2, [3], 2], "RMB039": ["monster", true, 2, [3], 1], "RMB040": ["trap", false, 1, [4], 1], "RMB041": ["trap", false, 1, [4], 2], "RMB042": ["trap", false, 2, [4], 2], "RMB043": ["trap", false, 2, [4], 2], "RMB044": ["trap", false, 2, [4], 2], "RMB045": ["trap", false, 2, [4], 2], "RMB046": ["trap", true, 4, [4], 1], "RMB047": ["trap", true, 3, [4], 2], "RMB048": ["trap", true, 2, [4], 1], "RMB049": ["monster", false, 1, [2, 3], 2], "RMB050": ["trap", false, 1, [2, 4], 2], "RMB051": ["trap", false, 1, [3, 4], 2], "RMB052": ["monster", false, 1, [1, 2], 2], "RMB053": ["trap", false, 1, [1, 4], 2], "RMB054": ["trap", false, 1, [1, 3], 2]}
 	# sorts : [categorie, exemplaires]
 	var spells := {"RMB065": [4, 2], "RMB066": [1, 2], "RMB067": [1, 2], "RMB068": [4, 2], "RMB069": [4, 2], "RMB070": [3, 2], "RMB071": [4, 2], "RMB072": [4, 2], "RMB073": [4, 2], "RMB074": [1, 2], "RMB075": [4, 2], "RMB076": [1, 2], "RMB077": [4, 2], "RMB078": [1, 2], "RMB079": [4, 2]}
 	# heros : [classe, tresor, PV, epique, ames, blessures]

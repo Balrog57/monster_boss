@@ -25,7 +25,7 @@ const VERSION_MSG := "Game updated.\nPlease reload the page." # OnlineClient.las
 const WAIT_LINK_GRACE_S := 10.0     # salle d'attente : liaison coupee depuis ce delai = « NETWORK ERROR » et retour (WaitingRoomBaseScene.OnDisconnect) ; une coupure breve est toleree
 const PUBLIC_REFRESH_S := 5.0       # liste publique : le serveur pousse chaque changement, on redemande quand meme toutes les 5 s
 const PUBLIC_UNREACHABLE_S := 3.0   # liaison absente depuis ce delai : « UNABLE TO REACH THE SERVER »
-const PACK_ABBR := {"tools": "THK", "players-choice": "PC", "hidden-heroes": "HH", "next-level": "TNL", "crash-landing": "CRL", "minibosses": "RMB", "iod": "IOD"}
+const PACK_ABBR := {"tools": "THK", "players-choice": "PC", "hidden-heroes": "HH", "next-level": "TNL", "crash-landing": "CRL", "minibosses": "RMB", "iod": "IOD", "players-choice-wiki": "PCW"}
 const BIG_GAME_MSG := "5 or 6 players need Crash Landing (not with Player's Choice)" # (police arcadepix : pas d'accents, d'ou pas le texte de Match.setup_error)
 const CLOSED_SET_MSG := "This expansion is not available online" # bad_setup alors que le controle local est passe : le serveur ne propose pas un paquet demande (client perime)
 
@@ -437,7 +437,7 @@ func _update_thumb() -> void:
 func _pack_text(sets: Array) -> String:
 	var out: Array = []
 	for s in sets:
-		if not str(s).ends_with("-wiki"): # paquets internes des cases wiki (tools-wiki...) : deja couverts par leur paquet
+		if PACK_ABBR.has(s) or not str(s).ends_with("-wiki"): # paquets internes des cases wiki (tools-wiki...) : deja couverts par leur paquet
 			out.append(PACK_ABBR.get(str(s), str(s).left(3).to_upper()))
 	return " ".join(out) if not out.is_empty() else "BASE"
 

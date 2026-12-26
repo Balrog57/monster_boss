@@ -4,6 +4,9 @@ Regle du proprietaire : le texte imprime de la carte et le livret officiel l'emp
 
 ## Comportements tranches
 
+- **Spectral Bomb** porte deux icônes Clerc sur la carte de la page imprimée 14 du livret Minibosses (page PDF 16). Les deux icônes comptent pour le leurre.
+- **Loot Box** coûte deux pièces, comme indiqué sur sa face à la page imprimée 5 (page PDF 7). La pose réserve les pièces jusqu’à la révélation. Reprendre la salle libère cette réserve. La révélation paie les deux pièces et déclenche la pioche de deux sorts.
+
 - **RMB049 Personnel Office** : « Once per turn gain (c) when an opponent plays or promotes a Miniboss. » Lecture : « plays » = pose le miniboss, pas sa revelation. `Minibosses.gd:329` (apply_build), la revelation ne declenche plus rien.
 - **RMB012 Kirax** : « once per turn you may pay (c)(c) to add one of any treasure type to any player's dungeon ». Aucune duree imprimee : l'icone est permanente (stockee dans `bonusTreasures`, comme Mirrax). `RmbAbilities.gd:685`.
 - **RMB008 Oculus** : « draw a Spell when a Hero dies in a room with a Miniboss ». N'importe quel donjon, chaque proprietaire d'Oculus pioche. `Minibosses.gd:628`.

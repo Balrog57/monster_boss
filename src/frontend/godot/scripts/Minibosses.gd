@@ -63,6 +63,16 @@ static func mark_used(G: Dictionary, pid: int, key: String) -> void:
 static func coins(p: Dictionary) -> int:
 	return int(p.get("coins", 0))
 
+## Les 2 pieces d'une Loot Box sont engagees des la pose. L'annulation libere
+## la reserve sans devoiler le type de salle aux adversaires avant revelation.
+static func spendable_coins(p: Dictionary) -> int:
+	var available := coins(p)
+	for stack in p.get("dungeon", []):
+		var room = BossEngine.active_room(stack)
+		if room != null and room.get("id") == "RMB036" and room.get("faceDown", false):
+			available -= 2
+	return maxi(available, 0)
+
 ## Gagne n Coins (Paddywhack niveau 2 : une fois par tour, un Coin de plus quand on en gagne un ou plusieurs).
 static func gain_coin(G: Dictionary, pid: int, n: int, label: String) -> void:
 	if n <= 0:
@@ -85,7 +95,7 @@ static func gain_coin(G: Dictionary, pid: int, n: int, label: String) -> void:
 
 static func pay_coin(G: Dictionary, pid: int, n: int) -> bool:
 	var p := _player(G, pid)
-	if p.is_empty() or coins(p) < n:
+	if p.is_empty() or spendable_coins(p) < n:
 		return false
 	p["coins"] = coins(p) - n
 	return true

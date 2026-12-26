@@ -141,6 +141,17 @@ def run_capture():
     subprocess.run(cmd, timeout=3600, stdin=subprocess.DEVNULL)
 
 
+WEB_SHOTS = {
+    "apk_orig2/00_launch.png": "01_title",
+    "apk_orig/menu_main_single_multiplayer_options_store.png": "02_menu",
+    "apk_orig2/04_back_options.png": "03_options",
+    "apk_orig2/03_settings.png": "08b_settings_fast",
+    "apk_orig/menu_player_count_carousel_4_left_2_center_3_right.png": "16_players",
+    "apk_orig/discard_hand_7cards.png": "19_discard",
+    "apk_orig/menu_paused_resume_card_gallery_settings_quit_game.png": "22b_pause",
+}
+
+
 def main():
     args = sys.argv[1:]
     check, no_png = "--check" in args, "--no-png" in args or "--check" in args
@@ -148,9 +159,16 @@ def main():
     if "--capture" in args:
         run_capture()
     cfg = json.load(open(PAIRS, encoding="utf8"))
+    web = "--web-smoke" in args
+    if web:
+        if "--freeze" in args or "--tighten" in args:
+            raise SystemExit("Les seuils restent ceux des captures de reference.")
+        by_apk = {p["apk"]: p for p in cfg["pairs"]}
+        cfg["pairs"] = [dict(by_apk[apk], godot=shot) for apk, shot in WEB_SHOTS.items()]
+        cfg["godot_dir"] = "web/smoke"
     kinds = cfg.get("kinds", {})
     god_dir = os.path.join(REF, next((a[12:] for a in args if a.startswith("--godot-dir=")), cfg.get("godot_dir", "godot_screens")))
-    tag = next((a[6:] for a in args if a.startswith("--tag=")), "image_diff")
+    tag = next((a[6:] for a in args if a.startswith("--tag=")), "web_smoke" if web else "image_diff")
     rows, skipped, missing = [], [], []
     for p in cfg["pairs"]:
         if only and only not in p["apk"]:
@@ -159,7 +177,7 @@ def main():
             skipped.append(p)
             continue
         ap = os.path.join(REF, p["apk"])
-        gp = os.path.join(god_dir, "godot_%s.png" % p["godot"])
+        gp = os.path.join(god_dir, ("%s.png" if web else "godot_%s.png") % p["godot"])
         if not os.path.exists(gp) or not os.path.exists(ap):
             missing.append(p)
             continue
@@ -184,7 +202,7 @@ def main():
             q, l = r["res"], r["lim"]
             w.writerow([r["p"]["apk"], r["p"]["godot"], r["p"].get("kind", ""), "%.3f" % q["mean"], "%.2f" % q["pct"], "%.2f" % q["cell"], "" if q["chrome"] is None else "%.2f" % q["chrome"], "%.4f" % q["ssim"], l.get("max_mean", ""), l.get("max_cell", ""), l.get("max_chrome", ""), "; ".join("%s %s" % (n, dv) for n, _, _, dv in q["probes"]), " ".join(r["fails"])])
     n_apk = len(cfg["pairs"])
-    md = ["# Ecart image APK / Godot (phase 5)", "",
+    md = ["# Ecart image APK / navigateur" if web else "# Ecart image APK / Godot (phase 5)", "",
           "%d frames APK : %d appariees (%d mesurees, %d capture manquante), %d non comparables." % (n_apk, len(rows) + len(missing), len(rows), len(missing), len(skipped)), "",
           "| # | frame APK | capture Godot | kind | moyenne | % > 16 | pire cellule | chrome | SSIM | seuil (moy/%/cell/chrome) | echec |", "|---|---|---|---|---:|---:|---:|---:|---:|---|---|"]
     for i, r in enumerate(rows, 1):
@@ -192,7 +210,8 @@ def main():
         md.append("| %d | %s | %s | %s | %.2f | %.1f | %.1f | %s | %.3f | %s | %s |" % (i, r["p"]["apk"], r["p"]["godot"], r["p"].get("kind", ""), q["mean"], q["pct"], q["cell"],
                   "-" if q["chrome"] is None else "%.2f" % q["chrome"], q["ssim"], "/".join(str(l.get(k, "-")) for k in ("max_mean", "max_pct", "max_cell", "max_chrome")), " ".join(r["fails"]) or "ok"))
     if missing:
-        md += ["", "## Captures Godot manquantes", ""] + ["- %s -> godot_%s.png" % (p["apk"], p["godot"]) for p in missing]
+        prefix = "" if web else "godot_"
+        md += ["", "## Captures manquantes", ""] + ["- %s -> %s%s.png" % (p["apk"], prefix, p["godot"]) for p in missing]
     reasons = {}
     for p in skipped:
         reasons.setdefault(p.get("reason", "?"), []).append(p["apk"])

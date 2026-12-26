@@ -1,9 +1,9 @@
 extends Node
-## Coverage — verifie que chaque carte se type correctement et que son image se resout.
-## Lancé par res://godot/tests/Coverage.tscn (headless, autoloads requis).
+## Coverage â€” verifie que chaque carte se type correctement et que son image se resout.
+## LancÃ© par res://godot/tests/Coverage.tscn (headless, autoloads requis).
 
 func _ready() -> void:
-	CardDB.ship_all = true # integrite de cards.json et des images : tous les paquets, fermes compris (CardDB.SHIPPED_SETS)
+	CardDB.ship_all = false
 	var total := 0
 	var typed := 0
 	var tex_path := 0
@@ -40,6 +40,10 @@ func _ready() -> void:
 				no_tex.append(id)
 
 	print("COVERAGE total=", total)
+	if total != 327:
+		print("ECHEC catalogue livre : 327 cartes attendues")
+		get_tree().quit(1)
+		return
 	print("COVERAGE typed_correctly=", typed, " bad=", bad_type.size())
 	print("COVERAGE texture_path=", tex_path, " texture_loaded=", tex_loaded)
 
@@ -58,7 +62,7 @@ func _ready() -> void:
 		return
 	var tiles := _expansion_tiles()
 	if not tiles.is_empty():
-		print("ECHEC tuiles « SELECT EXPANSIONS » : ", tiles)
+		print("ECHEC tuiles Â« SELECT EXPANSIONS Â» : ", tiles)
 		get_tree().quit(1)
 		return
 	var bad_flags := _implemented_flags()
@@ -68,7 +72,7 @@ func _ready() -> void:
 		return
 
 	# Un echantillon par type, choisi parmi les cartes qui ont reellement un fichier image.
-	var probe := ["BMA001", "BMA009", "BMA040", "CRL017", "CRL024", "THK001", "RMB055"]
+	var probe := ["BMA001", "BMA009", "BMA040", "CRL017", "CRL024", "THK001", "KSA013"]
 	var missing: Array = []
 	for id in probe:
 		var card = CardDB.get_card_data(id)
@@ -105,13 +109,13 @@ func _in_game_faces() -> Array:
 
 # --- tuiles de l'ecran SELECT EXPANSIONS (Main.gd) ------------------------------------------------------------------------------------
 
-## Les paquets du wiki annoncent leur contenu (« 13 bosses, 43 rooms, ... ») : les nombres doivent etre ceux de cards.json. Renvoie les ecarts.
+## Les paquets du wiki annoncent leur contenu (Â« 13 bosses, 43 rooms, ... Â») : les nombres doivent etre ceux de cards.json. Renvoie les ecarts.
 func _expansion_tiles() -> Array:
 	var errors: Array = []
 	var consts: Dictionary = (load("res://godot/scripts/Main.gd") as GDScript).get_script_constant_map()
-	var wiki: Array = consts["EXT_PACKS"]
+	var wiki: Array = consts["EXT_PACKS"].filter(CardDB.is_shipped)
 	var re := RegEx.new()
-	re.compile("(\\d+) (bosses|rooms|spells|heroes|minibosses|items)")
+	re.compile("(\\d+) (bosses|rooms|spells?|(?:epic )?hero(?:es)?|minibosses|items)")
 	var seen: Array = []
 	for d in consts["APK_DECKS"]:
 		var id := str((d as Dictionary)["id"])
@@ -125,7 +129,9 @@ func _expansion_tiles() -> Array:
 					counts[key] += 1
 		var announced := {}
 		for m in re.search_all(str((d as Dictionary).get("info", ""))):
-			announced[m.get_string(2)] = int(m.get_string(1))
+			var category := m.get_string(2).trim_prefix("epic ")
+			var plural := {"spell": "spells", "hero": "heroes"}
+			announced[plural.get(category, category)] = int(m.get_string(1))
 		for key in counts:
 			if int(announced.get(key, 0)) != int(counts[key]):
 				errors.append("%s : %s annonce %d, cards.json en a %d" % [id, key, int(announced.get(key, 0)), int(counts[key])])
@@ -136,7 +142,7 @@ func _expansion_tiles() -> Array:
 
 # --- drapeaux `implemented` -----------------------------------------------------------------------------------------------------------------
 
-## Memes regles que tools/sync_implemented.py : une carte est « implementee » si son id (ou la commande de son level-up / de son heros) apparait entre guillemets
+## Memes regles que tools/sync_implemented.py : une carte est Â« implementee Â» si son id (ou la commande de son level-up / de son heros) apparait entre guillemets
 ## dans un script du moteur, ou si son texte ne porte aucune capacite. Renvoie les cartes dont le drapeau ment (absent ou faux/vrai a tort) ;
 ## affiche les cartes sans implementation (objets / salles Tools of Hero Kind : jouees par ThkAbilities derriere la case wiki ; l'APK ne les fait pas agir).
 func _implemented_flags() -> Array:

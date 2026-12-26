@@ -1700,9 +1700,9 @@ func _refresh_overlay(G: Dictionary, phase: String) -> void:
 	if boss_pick:
 		_carousel_text.position = Vector2(356, 125) # calé sur tut_16 : texte « YOU ARE » a x 665, y 134 (centre 960 : RandomBossSelectionScene.cs:76)
 		_carousel_text.size = Vector2(1200, 90)
-		_set_carousel_text("YOU ARE [color=#f0c040]%s[/color]" % (_boss_name if _boss_ready else "..."), 42) # RandomBossSelectionScene.cs:76 : bg_txt (960 ; 150) echelle 2 = arcadepix 21 x 2 (mesure tut_16)
+		_set_carousel_text("YOU ARE [color=#cdb15f]%s[/color]" % (_boss_name if _boss_ready else "..."), 42) # RandomBossSelectionScene.cs:76 : bg_txt (960 ; 150) echelle 2 = arcadepix 21 x 2 (mesure tut_16)
 	elif discard:
-		_set_carousel_text("SELECT [color=#f0c040]2[/color] CARDS TO DISCARD", 21)
+		_set_carousel_text("SELECT [color=#cdb15f]2 CARDS[/color] TO DISCARD", 21) # GamePlayBaseScene.cs:1338, CustomColors.cs:16
 		_carousel_text.position = Vector2(STACK_CX + 2 - 465, 204) # APK : texte centre en x 962, y 215
 		_carousel_text.size = Vector2(931, 50)
 
@@ -1773,7 +1773,7 @@ func _style_boss_label(on: bool) -> void:
 		box.offset_top = 5.0
 		box.offset_bottom = 5.0
 		_lbl(box, "PLAY ", 30, Color.WHITE, Vector2.ZERO, 0.0, _fb)
-		_lbl(box, "BOSS MONSTER!", 30, GOLD, Vector2.ZERO, 0.0, _fb)
+		_lbl(box, "BOSS MONSTER!", 30, Color("cdb15f"), Vector2.ZERO, 0.0, _fb)
 	box.visible = on
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		if on:
@@ -3466,16 +3466,18 @@ func _refresh_sidebar(G: Dictionary, p: Dictionary, foe: Dictionary) -> void:
 	var fb = foe.get("boss")
 	_fade_text(foe_name_label, _truncate(_ui_name(foe_pid, fb), 10).to_upper() if fb != null and not blank else "") # BossDetailHeaderControl.cs:CreateRefreshTask : fondu du nom et du sous-titre
 	_fade_text(foe_sub_label, _truncate(str(fb.get("subtitle", "")), 25) if fb != null and not blank else "")
-	_fade_text(foe_wounds_label, "x%d" % CardDB.total_wounds(foe))
+	# APK tut_11..15 : la premiere bulle precede le Refresh du panneau adverse.
+	var before_reveal := blank and bool(_tg("before_boss_reveal", null, false))
+	_fade_text(foe_wounds_label, "" if before_reveal else "x%d" % CardDB.total_wounds(foe))
 	_fade_text(foe_souls_label, "x%d" % CardDB.total_souls(foe, game_manager.G))
-	_foe_treasure_bg.modulate = UiKit.boss_treasure_color(fb) # treasuresBackPanelAtlas.TintColor (OneOpponentDetail.cs:203-206,218)
+	_foe_treasure_bg.modulate = Color.WHITE if blank else UiKit.boss_treasure_color(fb)
 	_fill_treasures(foe_treasures_box, BossEngine.treasure_counts(foe, game_manager.G),
 		[[4, Vector2(9, 7), 2.0], [3, Vector2(109, 7), 2.0], [2, Vector2(9, 41), 6.0], [1, Vector2(109, 41), 2.0], [5, Vector2(40, 8), 0.0]], "icon_treasure_%s", 4)
 
 	# Pioches
 	var decks: Dictionary = G.get("decks", {})
 	_fade_text(room_deck_label, "x0" if blank else "x%d" % (foe.get("hand", []) as Array).filter(func(c): return bool((c as Dictionary).get("isRoom", false))).size()) # OneOpponentDetail.cs:212 : RoomsInHand / SpellsInHand de l'adversaire
-	_fade_text(spell_deck_label, "x0" if blank else "x%d" % (foe.get("hand", []) as Array).filter(func(c): return not bool((c as Dictionary).get("isRoom", false))).size())
+	_fade_text(spell_deck_label, ("" if before_reveal else "x0") if blank else "x%d" % (foe.get("hand", []) as Array).filter(func(c): return not bool((c as Dictionary).get("isRoom", false))).size())
 	deck_info_label.text = ""
 	foe_coins_label.text = ""
 	if Minibosses.active(G): # Rise of the Minibosses : le Hoard de chaque joueur
@@ -3741,8 +3743,10 @@ func _hero_arrive(pid: int, room: int) -> void:
 	var rd = BossEngine.active_room(dgn[room]) if room >= 0 and room < dgn.size() else null
 	_play_sfx(AudioManager.room_sfx(str((rd as Dictionary).get("id", "")) if rd != null else ""))
 
-## Heros des extensions du wiki (TNL, CRL) sans personnage dans l'APK : pion du personnage APK le plus proche (choix du proprietaire).
+## Heros wiki sans personnage dedie dans l'APK. Les classes de RMB080 a RMB113 suivent BMA056 a BMA089.
 const HERO_PAWN_ALIAS := {
+	"ksa015": "ksa014", "rmb114": "bmh086", "rmb115": "bmh087", "rmb116": "bmh089",
+	"rmb117": "bma090", "rmb118": "bma091", "rmb119": "bma092", "rmb120": "bma093", "rmb121": "bmh081",
 	"crl017": "bma063", "crl018": "bmh065", "crl019": "bma071", "crl020": "bma066", "crl021": "bmh092", "crl022": "bma082",
 	"crl023": "bmh079", "crl024": "ksa016", "crl025": "bmh083", "crl026": "ksa017", "crl027": "bma093", "crl028": "bma083",
 	"tnl073": "bma058", "tnl074": "bma059", "tnl075": "bma081", "tnl076": "bma075", "tnl077": "bmh073", "tnl078": "bma060",
@@ -3759,6 +3763,10 @@ const HERO_PAWN_ALIAS := {
 ## de heros et se place comme elle (HERO_IN_SLOT : centre sur la salle) ; le personnage est un peu au-dessus du centre.
 func _hero_sprite(hero: Dictionary) -> Texture2D:
 	var hid := str(hero.get("id", "")).to_lower()
+	if hid.begins_with("rmb"):
+		var number := hid.substr(3).to_int()
+		if number >= 80 and number <= 113:
+			hid = "bma%03d" % (number - 24)
 	var t := _tex("res://assets/ui/characters/heroes/%s_character.webp" % HERO_PAWN_ALIAS.get(hid, hid))
 	if t == null: # heros du wiki sans sprite APK : l'icone de sa classe
 		t = _tex("res://assets/ui/icons/icon_%s.webp" % str({1: "cleric", 2: "fighter", 3: "mage", 4: "thief"}.get(int(hero.get("treasure", 0)), "")))

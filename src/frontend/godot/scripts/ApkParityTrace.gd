@@ -318,7 +318,11 @@ func replay(trace: Dictionary) -> Dictionary:
 					var resolved_seq := int(next["seq"])
 					run.G["forcedRandom"] = _losses.filter(func(e): return int(e[1]) == resolved_seq).map(func(e): return e[0])
 					break
-		run.release_death()
+		# Golem Factory et Brainsucker Hive piochent au NextStep. Les appels
+		# resolveTarget intercalés ne font pas avancer la phase et l'IA
+		# consulte encore la main avant pioche (notamment Dracolich Lair).
+		if s["kind"] != "decision" or not run.held_death.all(func(e): return e[1].get("id") in ["BMA016", "BMA021"]):
+			run.release_death()
 		run.G["forcedRandom"] = forced_random
 		if str(s["kind"]) == "phase":
 			_release_held()
@@ -2046,8 +2050,9 @@ func _ai_norm_targets(t: Array, oracle: bool) -> String:
 	return ";".join(keys.map(func(k): return "%s=%s" % [k, str(out[k])]))
 
 
-## Une pioche déclenchée est déjà appliquée dans Match. L'oracle ouvre encore
-## un tour de réponses à la capacité, sans sort à contrer. Ne pas remonter
+## Une pioche déclenchée ou une annulation par Counterspell est déjà appliquée
+## dans Match. L'oracle demande encore les réponses sans sort à contrer.
+## Le test exige spellBattle côté APK et une pile vide côté Godot. Ne pas remonter
 ## au-delà de la dernière transaction, même si plusieurs sièges ont passé.
 func _trigger_response(seq: int) -> bool:
 	for i in range(mini(seq, _steps.size()) - 1, -1, -1):
@@ -2057,7 +2062,7 @@ func _trigger_response(seq: int) -> bool:
 		var d: Dictionary = step.detail if step.detail is Dictionary else {}
 		if d.get("action") == "spellBattleReady":
 			continue
-		return d.get("decision") == "resolveTarget" and d.get("owner", {}).get("card") in ["BMA026", "BMA031"]
+		return d.get("decision") == "resolveTarget" and d.get("owner", {}).get("card") in ["BMA026", "BMA031", "BMA043"]
 	return false
 
 

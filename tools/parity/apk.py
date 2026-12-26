@@ -580,7 +580,10 @@ def main():
     ap.add_argument("--waves", type=int, nargs="+", default=[1, 2, 3], help="--tutorial : graines de WaveServices.Random de l'oracle")
     ap.add_argument("--tut-turns", type=int, default=4, help="--tutorial : nombre de tours joues")
     ap.add_argument("--ai-agreement", action="store_true", help="lot 1.2 : accord de l'IA Godot (AI.gd) avec l'IA oracle, par type de coup (report.json `aiAgreement`)")
+    ap.add_argument("--strict-ai", action="store_true", help="refuser toute divergence sur les mesures IA comparables")
     a = ap.parse_args()
+    if a.strict_ai and (a.tutorial or a.no_init_parity):
+        ap.error("--strict-ai exige la comparaison des parties avec initialisation")
     if a.tutorial:
         return tutorial_main(a)
     if a.skip_gen:
@@ -588,7 +591,8 @@ def main():
     else:
         names = generate(a.seeds, a.players, a.decks)
 
-    ai = a.ai_agreement
+    strict_ai = a.strict_ai
+    ai = a.ai_agreement or strict_ai
     godot_errors = run_godot(ai)
     if not a.no_init_parity:
         run_init_parity()
@@ -671,6 +675,13 @@ def main():
     us = report["aiAgreement"]["types"]["usableSet"] if ai else None
     if us and us["agree"] != us["n"]:
         print(f"ECHEC usableSet: {us['n'] - us['agree']} ecart(s) de legalite sur {us['n']} (voir la ventilation par carte ci-dessus)")
+    if strict_ai:
+        metrics = report["aiAgreement"]
+        differences = {k: v["n"] - v["agree"] for k, v in metrics["types"].items() if v["agree"] != v["n"]}
+        if (not traces or not us or not us["n"] or differences or metrics["mutations"] or metrics["unavailable"]
+                or godot_errors or unmapped or report["spellTargetUnmatched"]):
+            print(f"ECHEC controle strict IA, ecarts par mesure : {differences}")
+            return 1
     return 1 if bad or (us and us["agree"] != us["n"]) or (ip and ip["ok"] != ip["traces"]) else 0
 
 

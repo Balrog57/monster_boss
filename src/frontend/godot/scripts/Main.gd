@@ -6,15 +6,15 @@ extends Control
 ## IN-APP STORE supprime -> RULES ; tout est gratuit et debloque.
 ## WORLDWIDE (hors APK) : liste des salons publics du serveur, sans comptes ; CREATE PUBLIC GAME = NEW GAME avec le mode « public ».
 
-## Extensions du wiki hors APK (proposees d'emblee, `use_extensions`). Seuls les paquets de CardDB.SHIPPED_SETS sont proposes (tuiles et _active_sets) : minibosses et iod restent ici, fermes.
-const EXT_PACKS := ["next-level", "minibosses", "crash-landing", "iod"]
+## Extensions du wiki hors APK (proposees d'emblee, `use_extensions`). Seuls les paquets de CardDB.SHIPPED_SETS sont proposes (tuiles et _active_sets).
+const EXT_PACKS := ["next-level", "minibosses", "crash-landing", "iod", "players-choice-wiki"]
 ## Paquet de l'APK dont les cartes ne se jouent QUE derriere la case wiki (Tools of Hero-Kind : l'APK ne les joue pas) : grise sans la case.
 const WIKI_GATED := ["tools"]
 ## Paquets de l'APK (ExpansionScene) : le jeu de base est toujours present, les autres se combinent librement.
-## Boutique supprimee : tout est debloque. ToolsHeroKind reste « COMING SOON » comme dans l'APK (CardDB.SHIPPED_SETS ne le livre pas ; `soon_when_closed` garde sa tuile).
+## Boutique supprimee. Tools utilise les effets du wiki.
 const APK_DECKS := [
 	{"id": "power-up", "name": "POWER-UP PACK", "info": "", "playable": false, "coming_soon": true, "art": "power_up_pack_front"}, # LocalMarket.cs:108-117 : bande COMING SOON, jamais selectionnable (le paquet n'existe pas dans l'APK)
-	{"id": "tools", "name": "TOOLS OF HERO KIND", "info": "20 item cards", "playable": true, "soon_when_closed": true, "art": "tools_of_hero_front", "desc": "Adds 20 Item cards. One Item is revealed each turn: Heroes carry Power-Ups, and killing them earns the Reward. The APK leaves the Items inert: they are only played with the wiki expansions option checked."},
+	{"id": "tools", "name": "TOOLS OF HERO KIND", "info": "20 item cards", "playable": true, "soon_when_closed": true, "art": "tools_of_hero_front", "desc": "Adds 20 Item cards. One Item is revealed each turn: Heroes carry Power-Ups, and killing them earns the Reward. Includes 4 Rooms and 1 Spell."},
 	{"id": "players-choice", "name": "THE PLAYER'S CHOICE", "info": "7 bosses, 3 epic heroes, 1 spell", "playable": true, "art": "the_players_choice_front",
 		"details": ["7; NEW BOSSES", "3; NEW HEROS", "1; NEW SPELL"], # LocalMarket.cs:130-137 (Details, Info, DetailsExpanded)
 		"desc": "An 11-card digital mini-expansion that includes seven new Bosses, three challenging Epic Heroes, and a game-changing Spell. These hard-to-find cards were only printed once, so we're bringing them back in digital form for your enjoyment!"},
@@ -27,11 +27,12 @@ const APK_DECKS := [
 	# Extension du wiki hors APK, selectionnable seule (en plus de la bascule « Extensions du wiki » qui active tous les paquets wiki).
 	{"id": "crash-landing", "name": "CRASH LANDING", "info": "3 bosses, 13 rooms, 5 spells, 12 heroes - wiki", "playable": true, "art": "crash_landing_front",
 		"details": ["33; NEW CARDS", "5-6; PLAYERS"],
-		"desc": "3 bosses, 13 rooms, 5 spells and 12 heroes. Unlocks 5 and 6 player games (only with the base game, Hidden Heroes and The Next Level): nobody is eliminated, and the game ends at 10 souls or when both hero decks run out."},
+		"desc": "3 bosses, 13 rooms, 5 spells and 12 heroes. Unlocks 5 and 6 player games with compatible expansions: nobody is eliminated, and the game ends at 10 souls or when both hero decks run out."},
 	# Extension du wiki hors APK (livret « Rise of the Minibosses » + guide officieux) : minibosses (niveaux 1-3), Coins, paquet de heros RMB, 3 Coins au depart.
-	{"id": "minibosses", "name": "MINIBOSSES", "info": "12 bosses, 42 rooms, 15 spells, 42 heroes, 10 minibosses - wiki", "playable": true},
+	{"id": "minibosses", "name": "MINIBOSSES", "info": "12 bosses, 42 rooms, 15 spells, 42 heroes, 10 minibosses - wiki", "playable": true, "details": ["10; MINIBOSSES", "12; BOSSES"]},
 	# Mini-extension du wiki hors APK (2017) : 24 Objets + 5 Boss, jouee par IodAbilities (meme mecanique d'Objets que Tools of Hero-Kind). Sans Crash Landing, les Objets Explorer et Banseer Bivan sont ecartes.
-	{"id": "iod", "name": "IMPLEMENTS OF DESTRUCTION", "info": "5 bosses, 24 items - wiki", "playable": true},
+	{"id": "iod", "name": "IMPLEMENTS OF DESTRUCTION", "info": "5 bosses, 24 items - wiki", "playable": true, "details": ["5; BOSSES", "24; ITEMS"]},
+	{"id": "players-choice-wiki", "name": "PLAYER'S CHOICE WIKI", "info": "4 rooms, 1 spell, 1 epic hero", "playable": true, "details": ["4; ROOMS", "1; SPELL", "1; EPIC HERO"], "desc": "Six extra cards from the wiki. Select The Player's Choice separately for the original 11 digital cards."},
 ]
 
 const GameManager = preload("res://godot/scripts/GameManager.gd")
@@ -170,8 +171,6 @@ func _active_sets() -> Array:
 	var sets: Array = apk_decks.filter(func(d): return CardDB.is_shipped(str(d)) and (use_extensions or not (EXT_PACKS.has(d) or WIKI_GATED.has(d))))
 	if sets.has("tools") and CardDB.is_shipped(ThkAbilities.SET_ID):
 		sets.append(ThkAbilities.SET_ID) # case wiki cochee : les Objets et les salles THK se jouent (ThkAbilities)
-	if sets.has("players-choice") and use_extensions and CardDB.is_shipped(PcwAbilities.SET_ID):
-		sets.append(PcwAbilities.SET_ID) # case wiki cochee : les 6 cartes KSA que l'APK ne joue pas (PcwAbilities)
 	if use_extensions:
 		for v in Variants.IDS:
 			if variants.has(v):
@@ -472,8 +471,6 @@ func show_solo_count(mode: String = "solo", keep: bool = false) -> void:
 	_apk_screen(func(): _count_back(mode))
 	_band("HOW MANY PLAYERS?")
 	players = mini(players, Match.max_players(_active_sets())) # 5-6 : seulement si Crash Landing est coche
-	if use_extensions and Match.max_players(_active_sets()) < 5: # case wiki cochee, Crash Landing pas encore : on dit ou se debloquent 5-6 joueurs (sans la case wiki, ecran inchange)
-		add_child(_note_box("Hint56", "5-6 players: tick Crash Landing in SELECT EXPANSIONS", GOLD, Color.WHITE, Vector2(560, 925), Vector2(800, 52)))
 	dyn_root = Control.new()
 	add_child(dyn_root)
 	_draw_fans()
@@ -754,6 +751,8 @@ func show_setup(num_players: int, mode: String = "solo") -> void:
 	dyn_root = Control.new()
 	add_child(dyn_root)
 	_tiles_live = true
+	if use_extensions and num_players <= 4:
+		add_child(_note_box("Hint56", "For 5-6 players, select Crash Landing and go back.", GOLD, Color.WHITE, Vector2(560, 892), Vector2(800, 52)))
 	_draw_tiles()
 	_draw_variants()
 	_ok_btn(func():
@@ -840,7 +839,7 @@ func _draw_tile(d: Dictionary, pos: Vector2) -> void:
 			art.material = _gray_mat() # CardMaterial Amount 0 (PurchaseItemButton.cs:78) ; opacite 0,75
 			art.modulate.a = 0.75
 		holder.add_child(art)
-	else: # extension du wiki fermee (minibosses, iod) : pas d'illustration, le nom tient lieu de couverture
+	else: # extension du wiki sans couverture : pas d'illustration, le nom tient lieu de couverture
 		holder.add_child(_lbl(str(d["name"]), 26, GOLD, Vector2(14, 20), Vector2(257, 280), FONT_A))
 	if soon:
 		holder.add_child(_tex("expansions/coming_soon_band.webp", Vector2(w, h) / 2.0 + Vector2(-136.5, -83.0 + 38.5), Vector2(273, 167))) # bande a +40 sous le centre (PurchaseItemButton.cs:73), x 0,963 comme le fond

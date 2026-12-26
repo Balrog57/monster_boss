@@ -1,6 +1,77 @@
-# Parité Godot et APK 2.2.6 au 14 décembre 2026
+# Parité Godot et APK 2.2.6 au 26 décembre 2026
 
-Branche `codex/parite-226-20261213`, départ `17ee43ce`, Godot 4.7.2. La parité reste partielle. Les écarts voulus sont conservés dans le menu et le réseau. Rules occupe la place de la boutique et le multijoueur passe par un salon.
+## Version livrée avec 327 cartes
+
+La référence est l’APK 2.2.6, version Android 131298. Godot 4.7.2 utilise Rules à la place de la boutique, les salons Web pour le multijoueur et six compléments facultatifs. Rise of the Minibosses et Implements of Destruction ont été retirées en entier, soit 150 cartes. Les anciennes règles restent vérifiables avec les données de test hors distribution. Les 97 images provisoires et leur générateur ont été supprimés.
+
+| Vérification | Critère et résultat |
+|---|---|
+| Catalogue | 327 cartes implémentées et 327 textures chargées, aucune image provisoire. Le serveur refuse les identifiants des deux paquets retirés, y compris à deux joueurs. |
+| Régression | 26 suites Godot réussies sur 26. Les sept sélections réseau hors base, dont Tools avec et sans effets wiki, atteignent une fin de partie. Les anciens scénarios de règles chargent leur propre archive locale, exclue des images Docker et de l’export Web. |
+| Chromium en 1920 × 1080 | 149 comparaisons sur 149 réussies après les corrections. Aucune image attendue manquante. Les 114 autres vues Android restent hors mesure pour les raisons détaillées plus bas. |
+| Jeu de base | Graines 1 à 7 à deux, trois et quatre joueurs. Les 21 parties ont atteint leur terme. Les 2 758 contrôles d’état et les 21 initialisations concordent avec le code de l’APK. |
+| IA | Le contrôle `--strict-ai` donne 25 232 mesures concordantes, dont 11 170 ensembles de coups utilisables et autant d’ensembles retenus par l’IA. Aucune requête indisponible, aucune mutation par le test. La mesure distingue les décisions de cible de la pioche du pas suivant et prend en compte les réponses après Counterspell. |
+| Tutoriel | Trois relectures de quatre tours par l’oracle et 19 étapes du parcours d’interface sans saut. La première bulle laisse vides les compteurs adverses de blessures et de sorts jusqu’à la révélation du boss. |
+| Menus Android rejoués | Mesure en 1920 × 1080 contre Chromium. Écarts moyens sur 255 pour le titre 0,92, le menu 1,56, les options 1,42, la vitesse rapide 1,50 et le nombre de joueurs 2,28. Les cinq mesures passent les seuils existants. La zone Rules est exclue du menu principal. |
+| Animation de l’introduction | La première bulle donne 3,04 sur 255. Pour la seconde, cinq captures successives face à la même image Web donnent 6,35, 3,27, 3,93, 4,13 et 5,36. Deux dépassent le plafond de 4,5. Les deux moteurs utilisent sept poses à huit images par seconde, selon `TutorialIntroScene.CreateKingCroack` et `TutorialOverlay.KING_REGIONS`. La phase de l’animation reste libre. |
+
+Cette attestation porte sur les cas mesurés. Les comparaisons utilisent les masques de contenu et les tolérances de `tools/parity/frame_pairs.json`. Les animations peuvent différer selon l’instant de capture, notamment le mouvement du personnage dans la seconde bulle du tutoriel. Les 739 décisions implicites et les 3 932 décisions passives comptabilisées séparément par le harnais ne sont pas certifiées individuellement. Les extensions wiki et les salons Web sont testés selon leurs propres règles.
+
+SHA-256 de l’APK fourni `78592b483d8c7c4b8aaba1095f855226344565fb3d1b112a48113c2e90852ffd`. Les [commandes de vérification](../tools/parity/README.md) utilisent les fichiers locaux de référence.
+
+Les relevés ci-dessous décrivent les versions antérieures, avant retrait des deux extensions. Leurs nombres de cartes et de paquets sont historiques.
+
+## Historique de l’export local à 477 cartes
+
+Le jeu se lance avec `python tools/web_serve.py --rooms` après export. La page et le serveur de salons sont limités à la boucle locale. Le test de démarrage a reçu HTTP 200 sur la page, puis HTTP 101 pour le relais WebSocket. Après interruption, les deux ports étaient libérés.
+
+| Domaine | Résultat du dernier contrôle |
+|---|---|
+| Menus et plateau en 1920 × 1080 | Les 149 paires mesurées respectent les seuils en natif et dans Chromium. Aucune capture attendue ne manque. La scène de test Web a produit 130 captures, dont certaines servent à plusieurs références Android. Relance avec `python tools/parity/web_capture.py`. |
+| Règles et IA de base | 12 parties supplémentaires contre le code de l’APK, graines 4 à 7 à deux, trois et quatre joueurs. Les 1 606 contrôles d’état et les 6 309 ensembles de choix IA comparables concordent. Le harnais écarte 431 décisions implicites. |
+| Cartes | 2 728 assertions réussies. Les 477 cartes se chargent. Le livret de Minibosses a fourni onze illustrations. Parmi les 304 cartes vérifiées par le contrôle des extensions, 207 ont une illustration et 97 une face provisoire. |
+| Minibosses | Spectral Bomb attire deux clercs. Loot Box nécessite deux pièces disponibles, réservées jusqu’à la révélation puis dépensées pour piocher deux sorts. Une annulation libère la réserve. |
+| Interface | Galerie, extensions, menus et 19 étapes du tutoriel sans saut validés après les corrections. |
+| Réseau Godot | Parties terminées à deux, cinq et six joueurs et neuf parties supplémentaires avec les sélections d’extensions testées séparément. |
+| Salon Chromium sur l’export jouable | Deux clients avec Tools, Minibosses, Implements of Destruction et Player’s Choice Wiki. Résultat commun au tour 4, siège 1 vainqueur. Les clients ont reçu 147 et 143 états. Le serveur a refusé quatre demandes `adventureNext` du premier client avec le délai d’aventure réduit à une seconde. Le test tolère jusqu’à cinq refus et n’a signalé aucune divergence. |
+
+La scène de comparaison du début de l’aventure conserve le voleur et le fou en ville comme sur la capture Android. La partie jouée avec la graine du test attire les deux héros. Sa capture distincte `adventure_phase_banner_live` attend l’apparition du bandeau et documente la transition. Elle ne sert pas au calcul de l’écart entre les deux plateaux.
+
+Les 114 images sans équivalent dans la matrice se répartissent entre 58 situations où les cartes diffèrent, 51 transitions ou instants d’animation, trois aperçus de cartes et deux écrans liés à la boutique ou au déverrouillage des extensions. La comparaison par seuils ne garantit ni une identité pixel par pixel ni l’égalité de toutes les durées.
+
+## Premier contrôle local du 26 décembre 2026
+
+Sur la base de `ef83e8ce`, les menus proposent huit extensions ou compléments en plus du jeu de base. Tools active aussi les effets du wiki. Les six cartes wiki de Player’s Choice ont une tuile indépendante afin que la sélection d’origine conserve ses onze cartes. Power-Up Pack reste grisé. Les mentions « fermé » des relevés précédents décrivent les anciennes versions.
+
+| Vérification | Résultat et portée |
+|---|---|
+| Oracle de l’APK 2.2.6 | Six parties de base à deux et trois joueurs, 686 contrôles d’état concordants, trois relectures du tutoriel sur quatre tours. Le harnais signale 183 décisions ignorées, notamment des choix de cible implicites. |
+| Règles et catalogue | 2 724 assertions réussies. Les 477 cartes ont un type et une texture chargeable. Sur les 304 illustrations d’extension contrôlées par `verify_assets.py`, 107 de Minibosses et une d’Implements of Destruction restent provisoires. |
+| Interface Godot | Suite complète réussie en 425,2 secondes, dont 19 étapes du tutoriel sans saut. La dernière capture native respecte les seuils sur 149 paires. Parmi les 263 images Android, 114 restent sans comparaison. |
+| Salons Godot | Parties terminées à deux, cinq et six joueurs. Neuf parties supplémentaires, une par identifiant hors base, dont Tools avec et sans effets wiki. |
+| Chromium | Parcours solo, redimensionnement et salon à deux clients avec Tools, Minibosses, Implements of Destruction et Player’s Choice Wiki. Vainqueur identique au tour 8, 94 états par client. Le serveur peut jouer une décision expirée. Le refus de Player’s Choice Wiki à cinq joueurs avec Crash Landing est vérifié séparément. |
+
+Le serveur de test ignore désormais les fichiers gzip antérieurs à l’export. Le premier essai Chromium du jour chargeait une ancienne version. Les résultats retenus viennent des relances. Le salon a été joué avant les dernières retouches des pions, des couleurs et de l’aide. Le parcours solo a été rejoué après ces retouches.
+
+### Comparaison directe Android et Chromium
+
+En 1920 × 1080, les cinq menus passent les seuils existants. La comparaison du menu principal exclut le rectangle où Rules remplace la boutique. L’aide pour cinq et six joueurs se trouve désormais sur la sélection des extensions. La vitesse normale reste la valeur par défaut. Pour comparer les réglages, le test sélectionne FAST comme sur Android puis revient à la vitesse normale.
+
+| Écran | Écart moyen sur 255 en jeu libre | Écart moyen sur 255 à état contrôlé |
+|---|---:|---:|
+| Titre | 0,93 | |
+| Menu principal | 1,56 | |
+| Options | 1,84 | |
+| Réglages rapides | 1,50 | |
+| Nombre de joueurs | 2,28 | |
+| Défausse | 17,79 hors seuil | 3,78 conforme |
+| Pause | 8,41 hors seuil | 1,73 conforme |
+
+Le parcours libre affiche King Croak contre Robobo. Les décors changent avec les boss. Une copie de test exportée avec la scène de capture a repris les états de référence de `capture_screens.gd` avec Draculord contre King Croak, graine 424242 et animations sautées. Les seuils et masques de `frame_pairs.json` sont inchangés. Cette vérification porte sur deux images fixes. Elle ne certifie ni toutes les combinaisons de boss ni la synchronisation des animations dans un navigateur.
+
+La consigne de défausse colore « 2 CARDS » en entier et la sélection du boss utilise le même or `#cdb15f` que `CustomColors.cs`. Pixel Lincoln et les héros de Rise of the Minibosses utilisent des pions du jeu fourni de classe analogue. Le contrôle `pawn_scale` vérifie la présence et la surface visible de chaque personnage.
+
+Les preuves locales se trouvent sous `docs/reference/web/` dans `final226v2` pour le solo, `controlled226` pour le plateau à état contrôlé, `salon226b` pour le salon et `evidence226` pour les journaux et empreintes. L’APK porte l’empreinte SHA-256 `78592B483D8C7C4B8AABA1095F855226344565FB3D1B112A48113C2E90852FFD`.
 
 ## Contrôle du 14 décembre
 

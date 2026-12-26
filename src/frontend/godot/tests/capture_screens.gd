@@ -33,6 +33,8 @@ func _zrect() -> String: # cadre du zoom en cours (repere F) : pile = carte du d
 	var r: Rect2 = c.get_global_transform() * Rect2(Vector2.ZERO, c.size)
 	return "ZRECT x%d..%d y%d..%d (%dx%d)" % [r.position.x, r.end.x, r.position.y, r.end.y, r.size.x, r.size.y]
 
+var _web_images := {}
+
 func _shot(name: String) -> void:
 	print("SHOT ", name, " ", _zrect())
 	await _frames(3)
@@ -42,14 +44,26 @@ func _shot(name: String) -> void:
 		size_warned = true
 		push_error("capture : fenetre %s au lieu de --resolution %s (le systeme a borne la taille ?)" % [img.get_size(), want_size])
 		print("SIZE MISMATCH: ", img.get_size(), " != ", want_size)
-	DirAccess.make_dir_recursive_absolute(out_dir)
-	img.save_png("%s/godot_%s.png" % [out_dir, name])
+	if OS.has_feature("web"):
+		# Differer la compression entre les trois instants du meme mouvement
+		# pour ne pas avancer l'horloge du leurre pendant l'encodage PNG.
+		_web_images[name] = img
+		if name not in ["reveal_rooms_flipped_faceup_after_done", "bait_phase_heroes_flying_to_dungeons"]:
+			for key in _web_images:
+				var data := Marshalls.raw_to_base64((_web_images[key] as Image).save_png_to_buffer())
+				for offset in range(0, data.length(), 49152):
+					print("BM_PNG ", data.substr(offset, 49152))
+				print("BM_END ", key)
+			_web_images.clear()
+	else:
+		DirAccess.make_dir_recursive_absolute(out_dir)
+		img.save_png("%s/godot_%s.png" % [out_dir, name])
 	n_shots += 1
 	print("Captured: ", name)
 
 func _ready() -> void:
 	MainScript.skip_loading = true # le titre direct ; _loading_shots montre la LoadingScene
-	CardDB.ship_all = true # captures de tous les paquets, fermes compris (CardDB.SHIPPED_SETS)
+	CardDB.ship_all = false
 	out_dir = ProjectSettings.globalize_path(OUT_DIR)
 	var ca := OS.get_cmdline_args()
 	var ri := ca.find("--resolution")
@@ -64,6 +78,26 @@ func _ready() -> void:
 			only = a.substr(7)
 	AudioServer.set_bus_mute(0, true)
 	await _wait(0.3)
+	if only == "book":
+		CardDB.ship_all = true
+		var ids := CardData.BOOK_FACES.keys()
+		ids.sort()
+		for i in ids.size():
+			var data := CardDB.get_card_data(ids[i]) as CardData
+			var face := TextureRect.new()
+			face.texture = data.texture
+			face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			face.position = Vector2(10 + 320 * (i % 6) + (160 if i >= 6 else 0), 64 + 480 * int(i / 6))
+			face.size = Vector2(300, 424)
+			add_child(face)
+		await _shot("minibosses_book")
+		get_tree().quit(0)
+		return
+	if only == "banner":
+		await _adventure_banner()
+		get_tree().quit(0)
+		return
 	if only == "phases":
 		await _phases()
 		print("PHASE SCREENS CAPTURED: ", n_shots)
@@ -149,6 +183,7 @@ func _ready() -> void:
 	await _online_menus()
 	await _board_shots()
 	await _states()
+	await _adventure_banner()
 	await _phases()
 	await _end_screens()
 	await _tutorial_shots()
@@ -156,7 +191,8 @@ func _ready() -> void:
 	await _gesture_shots() # zooms au geste (appui long / tap)
 	await _lot6b_shots() # file d'entree, DONE a minuterie, horloge de la barre
 	print("ALL GODOT SCREENS CAPTURED: ", n_shots)
-	get_tree().quit(0)
+	if not OS.has_feature("web"):
+		get_tree().quit(0) # Playwright ferme lui-meme la page Web et son contexte audio
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Menus (menu principal, carrousel joueurs...)
@@ -185,7 +221,6 @@ func _menus() -> void:
 	main_scene.show_menu() # l'APK montre le menu 2x2 (l'ecran titre TAP TO START est celui d'avant)
 	await _wait(0.4)
 	await _shot("menu_main_single_multiplayer_options_store")
-	main_scene.use_extensions = false # la frame APK n'a pas le bandeau wiki « 5-6 players: tick Crash Landing » (Main.show_solo_count, seulement avec use_extensions)
 	main_scene.show_solo_count()
 	await _wait(2.0) # l entree (eventail choisi 0,4 s, cartes ouvertes a 0,7 s) avance par image : au chargement (~1 i/s) 0,4 s reelle n en montre qu une partie ; la frame APK est l etat pose
 	await _shot("menu_player_count_carousel_4_left_2_center_3_right")
@@ -260,7 +295,6 @@ func _lot3_shots() -> void:
 	main_scene = load("res://godot/scenes/Main.tscn").instantiate()
 	add_child(main_scene)
 	await _wait(0.5)
-	main_scene.use_extensions = false # la frame APK n'a pas le bandeau wiki « 5-6 players: tick Crash Landing » (Main.show_solo_count, seulement avec use_extensions)
 	main_scene.show_solo_count()
 	await _wait(2.0) # idem ligne 189 : attendre l etat pose
 	await _shot("menu_player_count_carousel_4_left_2_center_3_right")
@@ -273,6 +307,7 @@ func _lot3_shots() -> void:
 	await _wait(0.2)
 	await _shot("lot3_player_count_4_center")
 	main_scene.apk_decks = ["players-choice", "hidden-heroes"]
+	main_scene.use_extensions = false # mp_newgame compare uniquement les tuiles de l'APK
 	main_scene.show_setup(2)
 	await _wait(0.4)
 	await _shot("mp_newgame")
@@ -724,7 +759,7 @@ func _online_menus() -> void:
 	var titles := ["Duel du soir", "Zed's game", "Crash Landing 6 players", "A very long public game title!", "Newbies welcome", "Friday night", "Hidden Heroes only", "Late night", "Casual"]
 	for i in titles.size():
 		rooms.append({"code": "AB%02d" % i, "title": titles[i], "host": ["Hosty", "Zed the Wise", "A very long username that never ends", "player_k3x9", "Bob", "Cara", "Dan", "Eve", "Fay"][i], "numPlayers": [2, 4, 6, 3, 4, 2, 4, 3, 2][i], "free": [1, 3, 5, 1, 2, 1, 2, 2, 1][i],
-			"sets": [[], ["players-choice"], ["crash-landing", "hidden-heroes", "tools", "players-choice"], ["next-level", "minibosses"], ["tools", "tools-wiki"], [], ["hidden-heroes"], ["iod", "crash-landing"], []][i], "status": "open"})
+			"sets": [[], ["players-choice"], ["crash-landing", "hidden-heroes", "tools", "players-choice"], ["next-level"], ["tools", "tools-wiki"], [], ["hidden-heroes"], ["crash-landing"], []][i], "status": "open"})
 	main_scene.menus._on_rooms(rooms)
 	await _wait(0.3)
 	await _shot("online_worldwide_public_games_list")
@@ -1296,6 +1331,9 @@ func _end_screens() -> void:
 	await _shot("gameover_lose_opponent_is_the_winner_gold_crystals_ok_button")
 	await _new_game()
 	gm.G["gameOver"] = {"winner": 1, "reason": "wounds"}
+	for stack in _foe()["dungeon"]:
+		if not stack.is_empty():
+			stack.back()["faceDown"] = false
 	gm.G["phase"] = "adventure" # APK lose_rip : la plaque ADVENTURE PHASE reste affichee sous le voile de fin
 	_me()["eliminated"] = true # vraie fin de partie (GameManager.gd:190) : le boss vaincu laisse sa petite pierre RIP dans son couloir (DungeonFrameEntity.cs:297-306,498-501, frame lose_rip)
 	_me()["manuallyKilled"] = true # fixture : elimination sans blessures = IsManuallyKilled (Boss.IsAlive est recalcule en direct)
@@ -1349,6 +1387,26 @@ func _done_until(pred: Callable, max_s := 30.0) -> bool:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 	return false
+
+## Sur la reference Android les deux heros sont encore en ville. La partie
+## jouee dans _phases attire les deux et sert a verifier la transition en direct.
+func _adventure_banner() -> void:
+	await _new_game()
+	_dungeon_fill(_foe(), 2)
+	_dungeon_fill(_me(), 1)
+	_me()["dungeon"][0].push_front(_room_proto("trap"))
+	_hand_n(3)
+	gm.G["town"].clear()
+	for id in ["BMA074", "BMA080"]:
+		for hero in CardDB.heroes:
+			if hero.get("id") == id:
+				gm.G["town"].append(hero.duplicate(true))
+				break
+	gm.G["phase"] = "adventure"
+	gm.G["setupBuild"] = false
+	gm.G.erase("buildWindow")
+	await _settle()
+	await _shot("adventure_phase_banner_start")
 
 func _phases() -> void:
 	# --- 1. choix du boss : confirmation (les autres cartes se retournent, YOU ARE <boss>)
@@ -1408,8 +1466,13 @@ func _phases() -> void:
 		await _shot("reveal_rooms_flipped_faceup_after_done")
 		await _wait(0.12)
 		await _shot("bait_phase_heroes_flying_to_dungeons")
-		await _wait(1.4)
-		await _shot("adventure_phase_banner_start")
+		# La phase logique commence avant la fin du leurre. Attendre la plaque
+		# visible, y compris si plusieurs heros voyagent ou si le navigateur ralentit.
+		var adventure_tex = board._tex(board.PHASE_BANNERS["adventure"])
+		var banner_ready := await _until(func(): return board.phase_banner.texture == adventure_tex and board.phase_banner.position.y >= board.PHASE_BANNER_Y - 30.0, 15.0)
+		if not banner_ready:
+			push_error("La plaque ADVENTURE PHASE ne s'est pas affichee")
+		await _shot("adventure_phase_banner_live")
 		# le premier heros entre dans une salle
 		var in_room := await _until(func(): return (gm.G.get("adventure", {}) as Dictionary).get("hero") != null and int((gm.G.get("adventure", {}) as Dictionary).get("roomIndex", -1)) >= 0 and board._hero_pawn != null, 20.0)
 		await _wait(0.55)

@@ -2,9 +2,10 @@
 
 Recréation de **Boss Monster: Master of the Dungeon** (APK 2.2.6) jouable dans le navigateur : solo contre l'IA
 (2 à 4 joueurs, 2 à 6 avec Crash Landing), parties en ligne en salons (code de salle ou liste publique), sans boutique : tout est débloqué.
-Paquets jouables (`CardDB.SHIPPED_SETS`) : jeu de base, Player's Choice, Hidden Heroes, The Next Level, Crash Landing.
+Le jeu de base est toujours inclus. En solo et en salon, le carrousel propose Player's Choice, Hidden Heroes, The Next Level, Crash Landing, Tools of Hero-Kind et Player's Choice Wiki.
+Les onze cartes de Player's Choice et les six cartes de son complément wiki se sélectionnent séparément. À cinq ou six joueurs, il faut Crash Landing et aucun des deux paquets Player's Choice. Power-Up Pack reste indisponible comme dans l'APK. Rise of the Minibosses et Implements of Destruction sont retirées en entier, faute d’illustrations complètes. Le catalogue livré contient 327 cartes.
 Client **Godot 4.7 Compatibility** (export Web, threads désactivés : aucun header COOP/COEP requis), pas de Node ni de base de données.
-État du portage et écarts restants : `AUDIT.md`.
+Consulter le [bilan de parité du 26 décembre](docs/matrice-parite-226.md) et l’[audit historique](AUDIT.md).
 
 ## Stack
 
@@ -20,13 +21,12 @@ Prérequis : Godot 4.7.2 (variable `GODOT`, sinon `tools/godot_exe.py` cherche l
 
 ```bash
 # 1. Jouer / éditer : ouvrir src/frontend/project.godot dans l'éditeur Godot 4.7 et lancer la scène principale
-# 2. Exporter le client web (~38 Mo pck)
+# 2. Exporter le client web (~57 Mo pck)
 godot --headless --path src/frontend --import          # une fois, pour les class_name
 godot --headless --path src/frontend --export-release Web godot/build_web/index.html
-# 3. Servir en local
-python -m http.server 8000 --directory src/frontend/godot/build_web   # http://localhost:8000
-# 4. Serveur multijoueur local (optionnel, ws://localhost:8091)
-godot --headless --path src/frontend res://godot/server/Server.tscn -- --port=8091
+# 3. Ouvrir http://127.0.0.1:8090/ après le démarrage du serveur de salons.
+# Ctrl+C arrête le jeu et le serveur local. Omettre --rooms pour le solo seul.
+python tools/web_serve.py --rooms
 ```
 
 Production : `docker compose -f deploy/docker-compose.yml up -d --build` (l'export est fait dans le build Docker, port 8090) ; voir `deploy/DEPLOYMENT.md`.

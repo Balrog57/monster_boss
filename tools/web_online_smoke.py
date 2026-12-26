@@ -19,7 +19,7 @@ Usage :
     python tools/web_online_smoke.py --scenario all                    # les scenarios de la liste SCENARIOS
     python tools/web_online_smoke.py --url https://boss-monster.example/ --players 2
 Scenarios scriptes : rematch (N-B11 : nouveau salon apres la fin / apres un depart), drop (coupure de liaison puis onglet ferme en jeu), multi (2 salons en meme temps
-et joins refuses), closed (paquet ferme refuse par le serveur).
+et joins refuses), closed (combinaison incompatible a cinq joueurs).
 Scenarios de parcours reel (a nommer avec --scenario ; absents de `all`, qui garde sa duree) :
   leave3     3 humains, l'un ferme son onglet en pleine partie : les deux autres voient « X has left the game. » une fois, le siege passe a l'IA, la partie va au bout
              (le serveur est lance avec --abandon-grace=15 au lieu de 120 s) ;
@@ -51,7 +51,10 @@ from web_smoke import ALLOW, NO_AUDIO_ALLOW, pt, wait_for_game_boot  # noqa: E40
 
 SHOTS_DEFAULT = os.path.join(ROOT, "docs", "reference", "web", "online")
 URL = "http://127.0.0.1:%d/"
-TILE_X = {"players-choice": 1117, "hidden-heroes": 1448, "next-level": 1779, "crash-landing": 2110}  # centres des tuiles (x), tx = 0
+TILE_X = {pack: 786 + 331 * i for i, pack in enumerate((
+    "tools", "players-choice", "hidden-heroes", "next-level", "crash-landing",
+    "players-choice-wiki",
+))}
 AVATAR_X = [260, 500, 740, 980, 1220, 1460, 1700]   # avatars visibles du selecteur (y 745)
 SPEED_X = {"slow": 860, "normal": 1065, "fast": 1268}
 # Messages de console ajoutes pour les parties en ligne (les navigateurs sans tete n'ont ni GPU ni audio reels).
@@ -66,7 +69,7 @@ class Stack:
     def __init__(self, web_port=8090, ws_port=8091, turn_timeout=8, adventure_timeout=3, bot_delay=150, extra=(), log_dir=None, quiet=True):
         self.web_port, self.ws_port = web_port, ws_port
         self.turn_timeout = turn_timeout
-        self.args = ["--port=%d" % ws_port, "--turn-timeout=%d" % turn_timeout, "--adventure-timeout=%d" % adventure_timeout,
+        self.args = ["--local-only", "--port=%d" % ws_port, "--turn-timeout=%d" % turn_timeout, "--adventure-timeout=%d" % adventure_timeout,
                      "--bot-delay=%d" % bot_delay, *extra]
         self.log_path = os.path.join(log_dir or SHOTS_DEFAULT, "server.log")
         self.proc = None
@@ -253,7 +256,7 @@ class Client:
         self.log_from = len(self.logs)
 
     def rewrite_create(self, sets):
-        """Fait ajouter `sets` aux messages `create` envoyes par le jeu (a appeler avant load) : l'interface ne propose pas les paquets fermes, le serveur doit les refuser."""
+        """Ajoute des paquets a la demande pour tester la validation serveur independamment du menu."""
         self.ctx.add_init_script("(function(){var s=WebSocket.prototype.send;WebSocket.prototype.send=function(d){try{if(typeof d==='string'){var m=JSON.parse(d);"
                                  "if(m.t==='create'){m.sets=(m.sets||[]).concat(%s);d=JSON.stringify(m);}}}catch(e){}return s.call(this,d);};})();" % json.dumps(sets))
 
@@ -484,11 +487,17 @@ class Client:
         self.click(1800, 1005, 4.0)          # OK -> creation du salon
 
     def pick_packs(self, packs, wiki, variants=()):
-        """Sur SELECT EXPANSIONS : coche les tuiles voulues ; la liste defile toujours (TNL, CRL listes d'emblee ; un glissement de 560 px : PC 547, HH 878, TNL 1209, CRL 1540). `wiki` : ignore."""
-        self.drag(1500, 700, 940, 700, 1.0)
-        xs = {"players-choice": 547, "hidden-heroes": 878, "next-level": 1209, "crash-landing": 1540}
+        """Selectionne les paquets aux deux butees du carrousel de Main."""
         for p in packs:
-            self.click(xs[p], 600, 1.0)
+            if TILE_X[p] < 1600:
+                self.click(TILE_X[p], 600, 1.0)
+        if any(TILE_X[p] >= 1600 for p in packs):
+            for _ in range(2):
+                self.drag(1600, 700, 350, 700, 1.5)
+            offset = 1368 - 331 * (len(TILE_X) + 1)  # Power-Up compris
+            for p in packs:
+                if TILE_X[p] >= 1600:
+                    self.click(TILE_X[p] + offset, 600, 1.0)
         vx = {"classic": 45, "hard": 355, "choose": 665, "machinations": 975, "unlimited": 1285}
         for v in variants:
             self.click(vx[v], 1021, 0.6)
@@ -700,7 +709,9 @@ def lobby_check(cs, spec):
         if names[i:i + 1] != [c.name]:
             probs.append("siege %d : nom %r attendu %r" % (i, names[i:i + 1], c.name))
     want_sets = sorted(spec.get("packs", []))
-    got = sorted(s for s in lob.get("sets", []) if not s.endswith("-wiki"))
+    if "tools" in want_sets:
+        want_sets = sorted(want_sets + ["tools-wiki"])
+    got = sorted(s for s in lob.get("sets", []) if s in TILE_X or s == "tools-wiki")
     if got != want_sets:
         probs.append("paquets du salon %s, voulus %s" % (got, want_sets))
     if lob.get("numPlayers") != spec["seats"]:
@@ -923,14 +934,14 @@ def scn_multi(run, max_s, speed, shots_every):
 
 
 def scn_closed(run, max_s, speed, shots_every):
-    """Paquet ferme demande (l'interface ne le propose pas : le message `create` est complete en route) : le serveur refuse, l'interface l'explique, rien ne plante."""
+    """Player's Choice Wiki est incompatible avec une partie a cinq joueurs."""
     c = Client(run.br, "Zoe", run.size, run.shots, run.url, "cl_")
-    c.rewrite_create(["iod"])
+    c.rewrite_create(["players-choice-wiki"])
     c.load()
     c.to_menu()
     mark = len(run.server_errors())
     c.profile(c.name, 2)
-    c.create_room(2)
+    c.create_room(5, ["crash-landing"])
     c.wait(2)
     c.shot("refused")
     probs = []
@@ -938,7 +949,7 @@ def scn_closed(run, max_s, speed, shots_every):
     if codes != ["bad_setup"]:
         probs.append("erreurs recues %s, attendu ['bad_setup']" % codes)
     if c.joined:
-        probs.append("un salon a ete cree malgre le paquet ferme : %s" % c.joined)
+        probs.append("un salon a ete cree malgre la combinaison incompatible : %s" % c.joined)
     probs += c.console_problems()
     probs += ["journal serveur : %s" % e for e in run.server_errors()[mark:][:3]]
     return dict(done=True, problems=probs, errors=c.errors)
@@ -1070,7 +1081,7 @@ def main():
     ap.add_argument("--url", help="URL HTTP(S) du jeu deploye ; sans URL, demarre la pile locale")
     ap.add_argument("--players", type=int, help="nombre de sieges du salon (2-6) : partie ad hoc")
     ap.add_argument("--bots", type=int, default=0, help="sieges d'IA parmi --players (les autres sont des humains, un navigateur chacun)")
-    ap.add_argument("--packs", default="", help="paquets (players-choice,hidden-heroes,next-level,crash-landing)")
+    ap.add_argument("--packs", default="", help="paquets (%s)" % ",".join(TILE_X))
     ap.add_argument("--scenario", default="", help="nom d'un scenario (%s) ou `all`" % ",".join(list(SCENARIOS) + list(EXTRA) + list(ON_DEMAND)))
     ap.add_argument("--browser", default="chromium", choices=["chromium", "firefox"])
     ap.add_argument("--size", default="960x540", help="fenetre de chaque navigateur")

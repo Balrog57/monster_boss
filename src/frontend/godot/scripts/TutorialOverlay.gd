@@ -541,6 +541,8 @@ func gate(kind: String, arg = null):
 	match kind:
 		"intro_blank":
 			return _blank
+		"before_boss_reveal":
+			return _blank and not _done.has("intro2")
 		"run":
 			_poll()
 			return _scene == null and not _lvl_playing and not _holding()
@@ -651,6 +653,7 @@ func _intro1() -> void:
 
 func _intro2() -> void:
 	_begin()
+	board.refresh() # les compteurs adverses sont initialises apres le choix du boss
 	# tut_17..20 : la zone de jeu est noire (le plateau n'est pas encore distribue), les panneaux restent sous le voile
 	var black: Control = board.make_intro_field() # decor mesure sur tut_17 (bandes, filets or) : le meme que le fond noir de l'intro 1 (BoardUI)
 	_scene.add_child(black)

@@ -9,7 +9,7 @@ var host: Node
 func run(ok: Callable, h: Node) -> void:
 	_ok = ok
 	host = h
-	_t_closed_sets_shut()
+	_t_shipping_catalogue()
 	_t_hero_rules_keyed_by_kind()
 	_t_every_hero_lure()
 	_t_new_match_decks()
@@ -67,10 +67,10 @@ func _match(G: Dictionary) -> Node:
 
 # --- paquets fermes (CardDB.SHIPPED_SETS) -----------------------------------------------------------------------------------
 
-const CLOSED_SETS := ["minibosses", "iod", "tools", "tools-wiki", "players-choice-wiki"]
+const CLOSED_SETS := ["power-up", "unknown-pack", "minibosses", "iod"]
 
 ## Clone 1:1 de l'APK : avec ship_all = false, rien d'un paquet ferme n'est atteignable (CardDB, setup_error, new_match). Le refus du serveur est dans online_test.
-func _t_closed_sets_shut() -> void:
+func _t_shipping_catalogue() -> void:
 	var was: bool = CardDB.ship_all
 	CardDB.ship_all = false
 	var leaked: Array = []
@@ -79,7 +79,7 @@ func _t_closed_sets_shut() -> void:
 			if not CardDB.SHIPPED_SETS.has(str((c as Dictionary).get("set", "base"))):
 				leaked.append(str((c as Dictionary).get("id", "?")))
 	_ok.call(leaked.is_empty(), "paquets fermes : aucune carte hors SHIPPED_SETS dans CardDB (%s)" % str(leaked.slice(0, 5)))
-	_ok.call(CardDB.get_card_data("RMB055") == null and CardDB.get_card_data("THK001") == null and CardDB.get_card_data("IOD001") == null and CardDB.get_card_data("KSA010") == null
+	_ok.call(CardDB.get_card_data("RMB055") == null and CardDB.get_card_data("THK001") != null and CardDB.get_card_data("IOD001") == null and CardDB.get_card_data("KSA010") != null
 		and CardDB.get_card_data("BMA001") != null and CardDB.get_card_data("KSA013") != null, "paquets fermes : get_card_data ne rend plus que les cartes livrees")
 	var m = load("res://godot/scripts/Match.gd").new()
 	host.add_child(m)

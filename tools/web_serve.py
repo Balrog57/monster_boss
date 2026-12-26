@@ -13,6 +13,7 @@ import argparse
 import os
 import select
 import socket
+import subprocess
 import sys
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -113,7 +114,9 @@ class Handler(BaseHTTPRequestHandler):
         ext = os.path.splitext(full)[1].lower()
         ctype = MIME.get(ext, "application/octet-stream")
         send_path, gz = full, False
-        if "gzip" in self.headers.get("Accept-Encoding", "") and os.path.isfile(full + ".gz"):
+        # Un nouvel export Godot laisse les fichiers gzip du build precedent en place.
+        if ("gzip" in self.headers.get("Accept-Encoding", "") and os.path.isfile(full + ".gz")
+                and os.path.getmtime(full + ".gz") >= os.path.getmtime(full)):
             send_path, gz = full + ".gz", True  # gzip_static on
         st = os.stat(send_path)
         etag = '"%x-%x"' % (int(st.st_mtime), st.st_size)
@@ -149,24 +152,53 @@ class Handler(BaseHTTPRequestHandler):
         self._send(True)
 
 
+def serve_with_rooms(srv, port):
+    from godot_exe import godot_exe
+
+    project = os.path.abspath(os.path.join(ROOT_DEFAUT, "..", ".."))
+    proc = subprocess.Popen([godot_exe(), "--headless", "--path", project,
+                             "res://godot/server/Server.tscn", "--", "--local-only", f"--port={port}"])
+    try:
+        srv.timeout = 0.5
+        while proc.poll() is None:
+            srv.handle_request()
+        sys.exit(f"Serveur de salons arrete (code {proc.returncode})")
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("root", nargs="?", default=ROOT_DEFAUT)
     ap.add_argument("--port", type=int, default=8090)
     ap.add_argument("--bind", default="127.0.0.1", help="0.0.0.0 pour tester depuis le LAN (contexte non securise)")
     ap.add_argument("--ws-upstream", default="127.0.0.1:8091", help="serveur multijoueur pour /ws (host:port)")
+    ap.add_argument("--rooms", action="store_true", help="lancer aussi le serveur Godot sur la boucle locale")
     a = ap.parse_args()
     h, _, pt = a.ws_upstream.rpartition(":")
     Handler.ws_upstream = (h, int(pt))
+    if a.rooms and (a.bind != "127.0.0.1" or h != "127.0.0.1" or not 1 <= int(pt) <= 65535 or int(pt) == a.port):
+        ap.error("--rooms exige deux ports distincts sur 127.0.0.1")
     Handler.root = os.path.normpath(os.path.abspath(a.root))
     if not os.path.isfile(os.path.join(Handler.root, "index.html")):
         sys.exit("index.html introuvable dans " + Handler.root)
     srv = ThreadingHTTPServer((a.bind, a.port), Handler)
     print("http://%s:%d/  <-  %s" % (a.bind, a.port, Handler.root), flush=True)
     try:
-        srv.serve_forever()
+        if a.rooms:
+            serve_with_rooms(srv, int(pt))
+        else:
+            srv.serve_forever()
     except KeyboardInterrupt:
         pass
+    finally:
+        srv.server_close()
 
 
 if __name__ == "__main__":

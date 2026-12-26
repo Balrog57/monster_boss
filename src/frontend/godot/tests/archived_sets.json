@@ -1,0 +1,2709 @@
+{
+  "bosses": [
+    [
+      11,
+      {
+        "id": "IOD025",
+        "name": "Banseer Bivan",
+        "xp": 595,
+        "treasures": [
+          5
+        ],
+        "levelUpDesc": "For the rest of the game, you may have two Items face up in your scorekeeping area.",
+        "set": "iod",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      12,
+      {
+        "id": "IOD026",
+        "name": "Malakill",
+        "xp": 785,
+        "treasures": [
+          2
+        ],
+        "levelUpDesc": "Take one of your Items (face-up or face-down) and place it under a Monster Room. That Room has +3 until it is destroyed or covered.",
+        "set": "iod",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      13,
+      {
+        "id": "IOD027",
+        "name": "Franz",
+        "xp": 190,
+        "treasures": [
+          3
+        ],
+        "levelUpDesc": "For the rest of the game, whenever you use an Item's Boss ability, draw a Spell.",
+        "set": "iod",
+        "quantity": 1,
+        "genericLevelUp": true,
+        "implemented": true
+      }
+    ],
+    [
+      14,
+      {
+        "id": "IOD028",
+        "name": "Lady Vix",
+        "xp": 365,
+        "treasures": [
+          4
+        ],
+        "levelUpDesc": "Take a face-up Item from a Hero in town or another player. Place it face up in your scorekeeping area.",
+        "set": "iod",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      15,
+      {
+        "id": "IOD029",
+        "name": "Umbra",
+        "xp": 755,
+        "treasures": [
+          1
+        ],
+        "levelUpDesc": "Look at all face-up Items in all players' scorekeeping areas. Choose one and place it face up in your scorekeeping area.",
+        "set": "iod",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      23,
+      {
+        "id": "RMB001",
+        "name": "Gregore",
+        "xp": 365,
+        "treasures": [
+          1
+        ],
+        "levelUpDesc": "For the rest of the game, once per turn gain (c) when you kill a hero.",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      24,
+      {
+        "id": "RMB002",
+        "name": "Calabeza",
+        "xp": 205,
+        "treasures": [
+          1
+        ],
+        "levelUpDesc": "For the rest of the game, once per turn you may discard a Monster Room to promote a Miniboss instead of paying (c).",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      25,
+      {
+        "id": "RMB003",
+        "name": "Belladonna",
+        "xp": 860,
+        "treasures": [
+          1
+        ],
+        "levelUpDesc": "For the rest of the game, once per turn you may pay (c)(c) to force an opponent to discard a randon Spell card.",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      26,
+      {
+        "id": "RMB004",
+        "name": "Lamia",
+        "xp": 255,
+        "treasures": [
+          2
+        ],
+        "levelUpDesc": "For the rest of the game, gain (c) whenever you build a Monster Room.",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      27,
+      {
+        "id": "RMB005",
+        "name": "King Croak",
+        "xp": 760,
+        "treasures": [
+          2
+        ],
+        "levelUpDesc": "For the rest of the game, Minibosses that you build start on Level 2.",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      28,
+      {
+        "id": "RMB006",
+        "name": "Ravenus",
+        "xp": 760,
+        "treasures": [
+          2
+        ],
+        "levelUpDesc": "For the rest of the game, once per turn you may pay (c)(c) to double the damage value of a Monster Room.",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      29,
+      {
+        "id": "RMB007",
+        "name": "Baron Hex",
+        "xp": 535,
+        "treasures": [
+          3
+        ],
+        "levelUpDesc": "For the rest of the game, gain (c) whenever you cast a Spell.",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      30,
+      {
+        "id": "RMB008",
+        "name": "Oculus",
+        "xp": 630,
+        "treasures": [
+          3
+        ],
+        "levelUpDesc": "For the rest of the game, draw a Spell when a Hero dies in a room with a Miniboss.",
+        "set": "minibosses",
+        "quantity": 1,
+        "genericLevelUp": true,
+        "implemented": true
+      }
+    ],
+    [
+      31,
+      {
+        "id": "RMB009",
+        "name": "Kazanna",
+        "xp": 935,
+        "treasures": [
+          3
+        ],
+        "levelUpDesc": "For the rest of the game, once per turn you may pay (c)(c) to draw a Spell card.",
+        "set": "minibosses",
+        "quantity": 1,
+        "genericLevelUp": true,
+        "implemented": true
+      }
+    ],
+    [
+      32,
+      {
+        "id": "RMB010",
+        "name": "Dr. Deadly",
+        "xp": 300,
+        "treasures": [
+          4
+        ],
+        "levelUpDesc": "For the rest of the game, gain (c) whenever you build a Trap Room.",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      33,
+      {
+        "id": "RMB011",
+        "name": "Scott",
+        "xp": 780,
+        "treasures": [
+          4
+        ],
+        "levelUpDesc": "For the rest of the game, your Trap Rooms have +1. Any opponents may give you (c) to cancel this ability until the end of your turn.",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      34,
+      {
+        "id": "RMB012",
+        "name": "Kirax",
+        "xp": 980,
+        "treasures": [
+          4
+        ],
+        "levelUpDesc": "For the rest of the game, once per turn you may pay (c)(c) to add one of any treasure type to any player's dungeon",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ]
+  ],
+  "rooms": [
+    [
+      48,
+      {
+        "id": "RMB013",
+        "name": "Spectral Bomb",
+        "advanced": false,
+        "type": "trap",
+        "damage": 1,
+        "treasures": [
+          1,
+          1
+        ],
+        "quantity": 1,
+        "description": "You may destroy this Room to force an opponent to discard a random Spell card.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      49,
+      {
+        "id": "RMB014",
+        "name": "Monster Academy",
+        "advanced": false,
+        "type": "monster",
+        "damage": 1,
+        "treasures": [
+          1
+        ],
+        "quantity": 2,
+        "description": "When you build or uncover this Room, gain (c) (c) for every miniboss you reveal from your hand.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      50,
+      {
+        "id": "RMB015",
+        "name": "Ancient Guardtower",
+        "advanced": false,
+        "type": "trap",
+        "damage": 2,
+        "treasures": [
+          1
+        ],
+        "quantity": 2,
+        "description": "When you build this Room, choose one opponent. Once this turn you may give them (c) to take one random Spell card from them.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      51,
+      {
+        "id": "RMB016",
+        "name": "Tomb of Terrors",
+        "advanced": false,
+        "type": "trap",
+        "damage": 2,
+        "treasures": [
+          1
+        ],
+        "quantity": 2,
+        "description": "You may discard this from your hand to draw a room or spell card from the Discard pile.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      52,
+      {
+        "id": "RMB017",
+        "name": "Imp Hoard",
+        "advanced": false,
+        "type": "monster",
+        "damage": 1,
+        "treasures": [
+          1
+        ],
+        "quantity": 2,
+        "description": "Once per turn when an opponent discards a card, you may put it in your hand.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      53,
+      {
+        "id": "RMB018",
+        "name": "Vampire Lab",
+        "advanced": false,
+        "type": "monster",
+        "damage": 2,
+        "treasures": [
+          1
+        ],
+        "quantity": 2,
+        "description": "When you build or uncover this Room, you may discard a Miniboss to heal a Wound.",
+        "set": "minibosses",
+        "onBuildHealWound": true,
+        "implemented": true
+      }
+    ],
+    [
+      54,
+      {
+        "id": "RMB019",
+        "name": "Haunted Cavern",
+        "advanced": true,
+        "type": "monster",
+        "damage": 3,
+        "treasures": [
+          1
+        ],
+        "quantity": 1,
+        "description": "Once per turn, You may pay (c) and choose a hero at the entrance to your dungeon. It cannot enter your dungeon until next turn.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      55,
+      {
+        "id": "RMB020",
+        "name": "Minion Clinic",
+        "advanced": true,
+        "type": "monster",
+        "damage": 3,
+        "treasures": [
+          1
+        ],
+        "quantity": 2,
+        "description": "When you build this Room, place up to three (c) on it. For each (c) you place, choose one card from the discard pile and put it in your hand. This Room has -1 for every (c) on it.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      56,
+      {
+        "id": "RMB021",
+        "name": "Robber's Vault",
+        "advanced": true,
+        "type": "trap",
+        "damage": 3,
+        "treasures": [
+          1
+        ],
+        "quantity": 1,
+        "description": "When you build this room, exchange your Hoard with another player's, even if you have no coins.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      57,
+      {
+        "id": "RMB022",
+        "name": "Minotaur Catacombs",
+        "advanced": false,
+        "type": "monster",
+        "damage": 1,
+        "treasures": [
+          2
+        ],
+        "quantity": 1,
+        "description": "Destroy this Room to return a Hero in it to the beginning of your Dungeon.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      58,
+      {
+        "id": "RMB023",
+        "name": "Goblin Market",
+        "advanced": false,
+        "type": "monster",
+        "damage": 1,
+        "treasures": [
+          2
+        ],
+        "quantity": 2,
+        "description": "Whenever you build a Room next to this Room, gain (c)(c).",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      59,
+      {
+        "id": "RMB024",
+        "name": "Power Leech",
+        "advanced": false,
+        "type": "monster",
+        "damage": 1,
+        "treasures": [
+          2
+        ],
+        "quantity": 2,
+        "description": "If the Room to the right of this is a Monster Room, give that room +2.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      60,
+      {
+        "id": "RMB025",
+        "name": "Fetid Beast",
+        "advanced": false,
+        "type": "monster",
+        "damage": 3,
+        "treasures": [
+          2
+        ],
+        "quantity": 2,
+        "description": "Monster Rooms may not be built adjacent to this room. (But this Room may be built adjacent to other Monster Rooms.)",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      61,
+      {
+        "id": "RMB026",
+        "name": "Training Camp",
+        "advanced": false,
+        "type": "monster",
+        "damage": 2,
+        "treasures": [
+          2
+        ],
+        "quantity": 2,
+        "description": "Once per turn, you may discard a Miniboss to double the damage of one of your Monster Rooms until end of turn.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      62,
+      {
+        "id": "RMB027",
+        "name": "Shrooman Aviary",
+        "advanced": false,
+        "type": "monster",
+        "damage": 2,
+        "treasures": [
+          2
+        ],
+        "quantity": 2,
+        "description": "You may discard this from your hand to give one hero +3 until end of turn.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      63,
+      {
+        "id": "RMB028",
+        "name": "Dragon's Nest",
+        "advanced": true,
+        "type": "monster",
+        "damage": 4,
+        "treasures": [
+          2
+        ],
+        "quantity": 1,
+        "description": "When you build or uncover this Room, until end of turn, give every other Monster Room in your dungeon +1 for every treasure icon that room has.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      64,
+      {
+        "id": "RMB029",
+        "name": "Doppelganger Hive",
+        "advanced": true,
+        "type": "monster",
+        "damage": 2,
+        "treasures": [
+          2
+        ],
+        "quantity": 2,
+        "description": "This room has +1 for every Hero that was lured to your dungeon this turn.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      65,
+      {
+        "id": "RMB030",
+        "name": "Foyer Elemental",
+        "advanced": true,
+        "type": "monster",
+        "damage": 4,
+        "treasures": [
+          2
+        ],
+        "quantity": 1,
+        "description": "Once per turn when a Hero survives this Room, gain (c) (c).",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      66,
+      {
+        "id": "RMB031",
+        "name": "Mysterious Portal",
+        "advanced": false,
+        "type": "trap",
+        "damage": 1,
+        "treasures": [
+          3
+        ],
+        "quantity": 1,
+        "description": "When you build or uncover this Room, you may discard a Miniboss to draw a Spell card.",
+        "set": "minibosses",
+        "onBuildDrawSpell": true,
+        "implemented": true
+      }
+    ],
+    [
+      67,
+      {
+        "id": "RMB032",
+        "name": "Alchemist's Lab",
+        "advanced": false,
+        "type": "trap",
+        "damage": 1,
+        "treasures": [
+          3
+        ],
+        "quantity": 2,
+        "description": "Once per turn, when you cast a Spell, gain (c) (c). (Cancelled spells are not cast.)",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      68,
+      {
+        "id": "RMB033",
+        "name": "Black Market",
+        "advanced": false,
+        "type": "trap",
+        "damage": 2,
+        "treasures": [
+          3
+        ],
+        "quantity": 2,
+        "description": "Once per turn, when a Room in any dungeon is destroyed, pay (c) to draw a spell card.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      69,
+      {
+        "id": "RMB034",
+        "name": "Mind Thresher",
+        "advanced": false,
+        "type": "trap",
+        "damage": 2,
+        "treasures": [
+          3
+        ],
+        "quantity": 2,
+        "description": "Once per turn if a Hero dies in this Room, you may remove that Hero from the game to draw two Spell cards.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      70,
+      {
+        "id": "RMB035",
+        "name": "Cursed Well",
+        "advanced": false,
+        "type": "trap",
+        "damage": 2,
+        "treasures": [
+          3
+        ],
+        "quantity": 2,
+        "description": "You may discard this from your hand to draw a Spell card or gain (c) (c).",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      71,
+      {
+        "id": "RMB036",
+        "name": "Loot Box",
+        "advanced": false,
+        "type": "trap",
+        "damage": 1,
+        "treasures": [
+          3
+        ],
+        "quantity": 2,
+        "description": "When you build this Room, pay (c)(c) and draw two Spell cards. You may not build this Room without paying its cost.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      72,
+      {
+        "id": "RMB037",
+        "name": "Crystal Ballroom",
+        "advanced": true,
+        "type": "trap",
+        "damage": 3,
+        "treasures": [
+          3
+        ],
+        "quantity": 1,
+        "description": "When you build this Room, place up to three (c) on it. For each (c) you place, draw one Spell card. This Room has -1 for every (c) on it.",
+        "set": "minibosses",
+        "gainCoin": 3,
+        "implemented": true
+      }
+    ],
+    [
+      73,
+      {
+        "id": "RMB038",
+        "name": "Efreet's Chamber",
+        "advanced": true,
+        "type": "monster",
+        "damage": 2,
+        "treasures": [
+          3
+        ],
+        "quantity": 2,
+        "description": "Once per turn when a Hero is at the entrance to your dungeon, you may draw a Spell card to give this room -2 OR discard a Spell to give this room +2.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      74,
+      {
+        "id": "RMB039",
+        "name": "Magipede",
+        "advanced": true,
+        "type": "monster",
+        "damage": 2,
+        "treasures": [
+          3
+        ],
+        "quantity": 1,
+        "description": "This room has +1 for every Spell card in your hand.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      75,
+      {
+        "id": "RMB040",
+        "name": "Delver's Quarry",
+        "advanced": false,
+        "type": "trap",
+        "damage": 1,
+        "treasures": [
+          4
+        ],
+        "quantity": 1,
+        "description": "When you build or uncover this Room, draw a Room card.",
+        "set": "minibosses",
+        "onBuildDrawRoom": true,
+        "onUncover": "draw-room",
+        "implemented": true
+      }
+    ],
+    [
+      76,
+      {
+        "id": "RMB041",
+        "name": "Garbage Chute",
+        "advanced": false,
+        "type": "trap",
+        "damage": 1,
+        "treasures": [
+          4
+        ],
+        "quantity": 2,
+        "description": "Once per turn when a Room is destroyed, gain (c) (c).",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      77,
+      {
+        "id": "RMB042",
+        "name": "Unstable Mine",
+        "advanced": false,
+        "type": "trap",
+        "damage": 2,
+        "treasures": [
+          4
+        ],
+        "quantity": 2,
+        "description": "You may destroy this Room to gain (c) (c) (c).",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      78,
+      {
+        "id": "RMB043",
+        "name": "Sawtooth Pendulum",
+        "advanced": false,
+        "type": "trap",
+        "damage": 2,
+        "treasures": [
+          4
+        ],
+        "quantity": 2,
+        "description": "Once per turn, you may pay (c) to kill a Hero in this Room with 3 or less Health.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      79,
+      {
+        "id": "RMB044",
+        "name": "The Catapult",
+        "advanced": false,
+        "type": "trap",
+        "damage": 2,
+        "treasures": [
+          4
+        ],
+        "quantity": 2,
+        "description": "Once per turn, you may discard a Miniboss to deactivate a Room in an opponent's dungeon.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      80,
+      {
+        "id": "RMB045",
+        "name": "Endless Gallery",
+        "advanced": false,
+        "type": "trap",
+        "damage": 2,
+        "treasures": [
+          4
+        ],
+        "quantity": 2,
+        "description": "You can destroy this room to add one treasure of any type to any player's dungeon until end of turn.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      81,
+      {
+        "id": "RMB046",
+        "name": "Paywall",
+        "advanced": true,
+        "type": "trap",
+        "damage": 4,
+        "treasures": [
+          4
+        ],
+        "quantity": 1,
+        "description": "Each turn, any player may give you any number of (c). For every (c) they give you, give this Room -1 until end of turn.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      82,
+      {
+        "id": "RMB047",
+        "name": "Living Trap",
+        "advanced": true,
+        "type": "trap",
+        "damage": 3,
+        "treasures": [
+          4
+        ],
+        "quantity": 2,
+        "description": "You may destroy a Monster room in your dungeon to kill a hero in this Room.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      83,
+      {
+        "id": "RMB048",
+        "name": "The Dreadmill",
+        "advanced": true,
+        "type": "trap",
+        "damage": 2,
+        "treasures": [
+          4
+        ],
+        "quantity": 1,
+        "description": "Once per Build phase, place a (c) on this Room. This Room has +1 for every (c) on it. If you cannot place a coin on this Room, destroy it.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      84,
+      {
+        "id": "RMB049",
+        "name": "Personnel Office",
+        "advanced": false,
+        "type": "monster",
+        "damage": 1,
+        "treasures": [
+          2,
+          3
+        ],
+        "quantity": 2,
+        "description": "Once per turn gain (c) when an opponent plays or promotes a Miniboss.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      85,
+      {
+        "id": "RMB050",
+        "name": "Trophy Room",
+        "advanced": false,
+        "type": "trap",
+        "damage": 1,
+        "treasures": [
+          2,
+          4
+        ],
+        "quantity": 2,
+        "description": "When you build or uncover this Room, Gain (c) for every multi-treasure Room in your dungeon, including this one.",
+        "set": "minibosses",
+        "gainCoin": 1,
+        "implemented": true
+      }
+    ],
+    [
+      86,
+      {
+        "id": "RMB051",
+        "name": "Lightning Rod",
+        "advanced": false,
+        "type": "trap",
+        "damage": 1,
+        "treasures": [
+          3,
+          4
+        ],
+        "quantity": 2,
+        "description": "Once per turn, if a Hero dies in this Room, gain (c)(c)(c).",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      87,
+      {
+        "id": "RMB052",
+        "name": "Pixie Fountain",
+        "advanced": false,
+        "type": "monster",
+        "damage": 1,
+        "treasures": [
+          1,
+          2
+        ],
+        "quantity": 2,
+        "description": "You may destroy this Room to gain (c) for every Wound you have.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      88,
+      {
+        "id": "RMB053",
+        "name": "The Keystone",
+        "advanced": false,
+        "type": "trap",
+        "damage": 1,
+        "treasures": [
+          1,
+          4
+        ],
+        "quantity": 2,
+        "description": "You may destroy this Room to gain (c) for every Room remaining in your dungeon.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      89,
+      {
+        "id": "RMB054",
+        "name": "Pool of Shadows",
+        "advanced": false,
+        "type": "trap",
+        "damage": 1,
+        "treasures": [
+          1,
+          3
+        ],
+        "quantity": 2,
+        "description": "Once per turn, you may discard a Spell to gain (c) (c).",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ]
+  ],
+  "spells": [
+    [
+      23,
+      {
+        "id": "RMB065",
+        "name": "Windfall",
+        "category": 4,
+        "quantity": 2,
+        "description": "If you have no coins in your Hoard, gain (c)(c)(c).",
+        "set": "minibosses",
+        "genericSpell": true,
+        "implemented": true
+      }
+    ],
+    [
+      24,
+      {
+        "id": "RMB066",
+        "name": "Internship",
+        "category": 1,
+        "quantity": 2,
+        "description": "Place the top three cards of the Room deck in the discard pile. If one of these cards is a Miniboss, you may immediately build it. (In addition to your normal build turn.)",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      25,
+      {
+        "id": "RMB067",
+        "name": "Spirit Dragon",
+        "category": 1,
+        "quantity": 2,
+        "description": "Choose a Room in any dungeon. Until end of turn, it has one of each treasure type instead of its normal treasure.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      26,
+      {
+        "id": "RMB068",
+        "name": "Sabotage!",
+        "category": 4,
+        "quantity": 2,
+        "description": "Choose a Room. Until end of turn it has no ability text.\nOR, if if you have more Minibosses than your opponent, deactivate that Room until end of turn.|",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      27,
+      {
+        "id": "RMB069",
+        "name": "Rage!",
+        "category": 4,
+        "quantity": 2,
+        "description": "Choose a Miniboss. For every level that Miniboss has, give its Room +1 until end of turn. AND, if you have only one Miniboss, you may then double the damage of that Room.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      28,
+      {
+        "id": "RMB070",
+        "name": "Ambush",
+        "category": 3,
+        "quantity": 2,
+        "description": "Yo may discard two Monster Room cards or one Miniboss card to kill one Hero in your dungeon.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      29,
+      {
+        "id": "RMB071",
+        "name": "Rebirth",
+        "category": 4,
+        "quantity": 2,
+        "description": "Chose a player (including yourself). That playwe discards their hand and draws Rooms and Spells equal to the number of each they discarded.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      30,
+      {
+        "id": "RMB072",
+        "name": "Smash!",
+        "category": 4,
+        "quantity": 2,
+        "description": "Deal 2 damage to a Hero in your dungeon.\nOR deal 4 damage to a Hero in a Room that contains a Miniboss.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      31,
+      {
+        "id": "RMB073",
+        "name": "Pay to Win",
+        "category": 4,
+        "quantity": 2,
+        "description": "Choose a Room to gain +1 until end of turn, plus an additional +1 for each (c) you pay when you cast this spell.",
+        "set": "minibosses",
+        "genericSpell": true,
+        "implemented": true
+      }
+    ],
+    [
+      32,
+      {
+        "id": "RMB074",
+        "name": "Zoning Board",
+        "category": 1,
+        "quantity": 2,
+        "description": "For your build turn, you may build an Advanced Room on top of any other Room, ignoring matching treasure icon requirements.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      33,
+      {
+        "id": "RMB075",
+        "name": "Respawn",
+        "category": 4,
+        "quantity": 2,
+        "description": "Treat all of your Rooms as if they were just built.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      34,
+      {
+        "id": "RMB076",
+        "name": "Heist",
+        "category": 1,
+        "quantity": 2,
+        "description": "Choose a Room in any dungeon. Until end of turn end that Room's treasure icons.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      35,
+      {
+        "id": "RMB077",
+        "name": "Short Circuit",
+        "category": 4,
+        "quantity": 2,
+        "description": "Choose an opponent casting a spell. Until end of turn, that opponent must pay (c) for each spell they wish to cast. If they don't, that spell is cancelled.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      36,
+      {
+        "id": "RMB078",
+        "name": "Traitor",
+        "category": 1,
+        "quantity": 2,
+        "description": "Choose an opponent's Miniboss. You may pay that opponent one (c) per that Miniboss's Level to take it and immediatly build it at that same level. You may not build a room this turn.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ],
+    [
+      37,
+      {
+        "id": "RMB079",
+        "name": "Armor Up!",
+        "category": 4,
+        "quantity": 2,
+        "description": "Give a Hero +1 until end of turn AND give this Hero an additional +2 until end of turn for every (c) you spend when casting this spell.",
+        "set": "minibosses",
+        "implemented": true
+      }
+    ]
+  ],
+  "heroes": [
+    [
+      98,
+      {
+        "id": "RMB080",
+        "name": "Felicity, Joyful Nurse",
+        "treasure": 1,
+        "hp": 4,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Cleric",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      99,
+      {
+        "id": "RMB081",
+        "name": "Wolfhard, Teen Hero",
+        "treasure": 1,
+        "hp": 4,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Cleric",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      100,
+      {
+        "id": "RMB082",
+        "name": "Holkin, Propheteer",
+        "treasure": 1,
+        "hp": 6,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Cleric",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      101,
+      {
+        "id": "RMB083",
+        "name": "Luz, Merciful Healer",
+        "treasure": 1,
+        "hp": 6,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Cleric",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      102,
+      {
+        "id": "RMB084",
+        "name": "Inquisitor",
+        "treasure": 1,
+        "hp": 6,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Cleric",
+        "set": "minibosses",
+        "quantity": 1,
+        "dark": true,
+        "heroAbility": {
+          "cmd": "DarkHeroCoin"
+        },
+        "description": "Once per turn, each opponent may pay any number of Coins to give this hero +1 Health per Coin spent until end of turn.",
+        "implemented": true
+      }
+    ],
+    [
+      103,
+      {
+        "id": "RMB085",
+        "name": "Josie, Vampire Slayer",
+        "treasure": 1,
+        "hp": 8,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Cleric",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      104,
+      {
+        "id": "RMB086",
+        "name": "Tess, Dwarven Shieldmaiden",
+        "treasure": 2,
+        "hp": 4,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Fighter",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      105,
+      {
+        "id": "RMB087",
+        "name": "Steven the Human",
+        "treasure": 2,
+        "hp": 4,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Fighter",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      106,
+      {
+        "id": "RMB088",
+        "name": "Rotgut, Half-Giant Berserker",
+        "treasure": 2,
+        "hp": 6,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Fighter",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      107,
+      {
+        "id": "RMB089",
+        "name": "Maxine, Sister of Steel",
+        "treasure": 2,
+        "hp": 6,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Fighter",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      108,
+      {
+        "id": "RMB090",
+        "name": "Sellsword",
+        "treasure": 2,
+        "hp": 6,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Fighter",
+        "set": "minibosses",
+        "quantity": 1,
+        "dark": true,
+        "heroAbility": {
+          "cmd": "DarkHeroCoin"
+        },
+        "description": "Once per turn, each opponent may pay any number of Coins to give this hero +1 Health per Coin spent until end of turn.",
+        "implemented": true
+      }
+    ],
+    [
+      109,
+      {
+        "id": "RMB091",
+        "name": "Joe the Smith",
+        "treasure": 2,
+        "hp": 8,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Fighter",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      110,
+      {
+        "id": "RMB092",
+        "name": "Eloi Marlborn",
+        "treasure": 3,
+        "hp": 4,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Mage",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      111,
+      {
+        "id": "RMB093",
+        "name": "Exai, Mindmage",
+        "treasure": 3,
+        "hp": 4,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Mage",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      112,
+      {
+        "id": "RMB094",
+        "name": "Clebrina, Familiar",
+        "treasure": 3,
+        "hp": 6,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Mage",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      113,
+      {
+        "id": "RMB095",
+        "name": "Bross, Illusionist Adept",
+        "treasure": 3,
+        "hp": 6,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Mage",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      114,
+      {
+        "id": "RMB096",
+        "name": "Alchemist",
+        "treasure": 3,
+        "hp": 6,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Mage",
+        "set": "minibosses",
+        "quantity": 1,
+        "dark": true,
+        "heroAbility": {
+          "cmd": "DarkHeroCoin"
+        },
+        "description": "Once per turn, each opponent may pay any number of Coins to give this hero +1 Health per Coin spent until end of turn.",
+        "implemented": true
+      }
+    ],
+    [
+      115,
+      {
+        "id": "RMB097",
+        "name": "Dovkro, Born of the Dragon",
+        "treasure": 3,
+        "hp": 8,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Mage",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      116,
+      {
+        "id": "RMB098",
+        "name": "K'Bothi the Spy",
+        "treasure": 4,
+        "hp": 4,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Thief",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      117,
+      {
+        "id": "RMB099",
+        "name": "The Steel Mouser",
+        "treasure": 4,
+        "hp": 4,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Thief",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      118,
+      {
+        "id": "RMB100",
+        "name": "Ofcroak, Vengeful Handmaid",
+        "treasure": 4,
+        "hp": 6,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Thief",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      119,
+      {
+        "id": "RMB101",
+        "name": "Koko the Piper",
+        "treasure": 4,
+        "hp": 6,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Thief",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      120,
+      {
+        "id": "RMB102",
+        "name": "Scoundrel",
+        "treasure": 4,
+        "hp": 6,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Thief",
+        "set": "minibosses",
+        "quantity": 1,
+        "dark": true,
+        "heroAbility": {
+          "cmd": "DarkHeroCoin"
+        },
+        "description": "Once per turn, each opponent may pay any number of Coins to give this hero +1 Health per Coin spent until end of turn.",
+        "implemented": true
+      }
+    ],
+    [
+      121,
+      {
+        "id": "RMB103",
+        "name": "Marmo, Master of Dreams",
+        "treasure": 4,
+        "hp": 8,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "Thief",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      122,
+      {
+        "id": "RMB104",
+        "name": "The Fool",
+        "treasure": 0,
+        "hp": 2,
+        "wounds": 1,
+        "souls": 1,
+        "epic": false,
+        "class": "The Fool",
+        "set": "minibosses",
+        "quantity": 1,
+        "treasures": [
+          0
+        ],
+        "lure": "fewerSouls",
+        "implemented": true
+      }
+    ],
+    [
+      123,
+      {
+        "id": "RMB105",
+        "name": "Haize, Half-angel",
+        "treasure": 1,
+        "hp": 11,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Cleric",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      124,
+      {
+        "id": "RMB106",
+        "name": "The Overseer",
+        "treasure": 1,
+        "hp": 11,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Cleric",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      125,
+      {
+        "id": "RMB107",
+        "name": "Paladin",
+        "treasure": 1,
+        "hp": 12,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Cleric",
+        "set": "minibosses",
+        "quantity": 1,
+        "treasures": [
+          1,
+          2
+        ],
+        "hybrid": true,
+        "implemented": true
+      }
+    ],
+    [
+      126,
+      {
+        "id": "RMB108",
+        "name": "Koverian, Executioner",
+        "treasure": 1,
+        "hp": 13,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Cleric",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      127,
+      {
+        "id": "RMB109",
+        "name": "Varraka, Combat Instructor",
+        "treasure": 2,
+        "hp": 11,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Fighter",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      128,
+      {
+        "id": "RMB110",
+        "name": "Zheng-Yi, One Kick Woman",
+        "treasure": 2,
+        "hp": 11,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Fighter",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      129,
+      {
+        "id": "RMB111",
+        "name": "Relic Hunter",
+        "treasure": 3,
+        "hp": 12,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Mage",
+        "set": "minibosses",
+        "quantity": 1,
+        "treasures": [
+          3,
+          4
+        ],
+        "hybrid": true,
+        "implemented": true
+      }
+    ],
+    [
+      130,
+      {
+        "id": "RMB112",
+        "name": "Unseena, Invisible Wrestler",
+        "treasure": 2,
+        "hp": 13,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Fighter",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      131,
+      {
+        "id": "RMB113",
+        "name": "Zutara, Elemental Master",
+        "treasure": 3,
+        "hp": 11,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Mage",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      132,
+      {
+        "id": "RMB114",
+        "name": "Mortimer, Evil Genius",
+        "treasure": 3,
+        "hp": 11,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Mage",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      133,
+      {
+        "id": "RMB115",
+        "name": "Warlock",
+        "treasure": 3,
+        "hp": 12,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Mage",
+        "set": "minibosses",
+        "quantity": 1,
+        "hybrid": true,
+        "description": "(wiki paraphrase) Discard X Spells to give this Hero -X Health.",
+        "treasures": [
+          3,
+          1
+        ],
+        "heroAbility": {
+          "cmd": "DiscardSpellsWeaken"
+        },
+        "implemented": true
+      }
+    ],
+    [
+      134,
+      {
+        "id": "RMB116",
+        "name": "Shigeru the Spellbinder",
+        "treasure": 3,
+        "hp": 13,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Mage",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      135,
+      {
+        "id": "RMB117",
+        "name": "Moran, Master of Keys",
+        "treasure": 4,
+        "hp": 11,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Thief",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      136,
+      {
+        "id": "RMB118",
+        "name": "Marsden, Reformed Outlaw",
+        "treasure": 4,
+        "hp": 11,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Thief",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      137,
+      {
+        "id": "RMB119",
+        "name": "Tax Collector",
+        "treasure": 4,
+        "hp": 12,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Thief",
+        "set": "minibosses",
+        "quantity": 1,
+        "hybrid": true,
+        "description": "(wiki paraphrase) Pay X Coins to give this Hero -X Health.",
+        "treasures": [
+          4,
+          2
+        ],
+        "heroAbility": {
+          "cmd": "PayCoinsWeaken"
+        },
+        "implemented": true
+      }
+    ],
+    [
+      138,
+      {
+        "id": "RMB120",
+        "name": "Petros, Dwarven Noble",
+        "treasure": 4,
+        "hp": 13,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Thief",
+        "set": "minibosses",
+        "quantity": 1,
+        "implemented": true
+      }
+    ],
+    [
+      139,
+      {
+        "id": "RMB121",
+        "name": "The Progenitors",
+        "treasure": 1,
+        "hp": 20,
+        "wounds": 2,
+        "souls": 2,
+        "epic": true,
+        "class": "Cleric",
+        "set": "minibosses",
+        "quantity": 1,
+        "description": "(wiki paraphrase) This hero is lured to the dungeon with the most treasure icons.",
+        "lure": "mostIcons",
+        "implemented": true
+      }
+    ]
+  ],
+  "items": [
+    [
+      0,
+      {
+        "id": "IOD001",
+        "name": "Mega Hammer",
+        "subtitle": "Fighter Item",
+        "treasures": [
+          2
+        ],
+        "treasure": 2,
+        "quantity": 1,
+        "description": "Power-Up: Double this hero's Health.\nReward: Give one hero +2 for every Wound you have.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      1,
+      {
+        "id": "IOD002",
+        "name": "Minotaur's Mantle",
+        "subtitle": "Fighter Item",
+        "treasures": [
+          2
+        ],
+        "treasure": 2,
+        "quantity": 1,
+        "description": "Power-Up: When this Hero is at the entrance to your dungeon, deactivate the first Fighter Room in your dungeon.\nReward: Choose one Room in your dungeon. Until end of turn, all Heroes pass through that Room twice.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      2,
+      {
+        "id": "IOD003",
+        "name": "Energy Bow",
+        "subtitle": "Fighter Item",
+        "treasures": [
+          2
+        ],
+        "treasure": 2,
+        "quantity": 1,
+        "description": "Power-Up: This Hero ignores the last three Rooms of your dungeon.\nReward: Choose a Hero at the entrance to another player's dungeon. That Hero ignores the last three Rooms of the dungeon.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      3,
+      {
+        "id": "IOD004",
+        "name": "Tamer's Whip",
+        "subtitle": "Fighter Item",
+        "treasures": [
+          2
+        ],
+        "treasure": 2,
+        "quantity": 1,
+        "description": "Power-Up: All your Monster Rooms have a base damage of 1 while this Hero is in (or at the entrance to) your dungeon.\nReward: Give one Monster Room in your dungeon +x damage until end of turn, where X is equal to the number of Monster Rooms in your dungeon.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      4,
+      {
+        "id": "IOD005",
+        "name": "Surprise Box",
+        "subtitle": "Mage Item",
+        "treasures": [
+          3
+        ],
+        "treasure": 3,
+        "quantity": 1,
+        "description": "Power-Up: No one may play Spells while this Hero is in (or at the entrance to) your dungeon.\nReward: Discard your hand and draw Rooms and Spells, each equal to the number of each you discarded.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      5,
+      {
+        "id": "IOD006",
+        "name": "Portal Wand",
+        "subtitle": "Mage Item",
+        "treasures": [
+          3
+        ],
+        "treasure": 3,
+        "quantity": 1,
+        "description": "Power-Up: This Hero skips one Room in your dungeon (beginning with the first) for every Spell card in your hand.\nReward: Choose a Hero in any dungeon. It skips the next Room it would enter.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      6,
+      {
+        "id": "IOD007",
+        "name": "Crystal Ball",
+        "subtitle": "Mage Item",
+        "treasures": [
+          3
+        ],
+        "treasure": 3,
+        "quantity": 1,
+        "description": "Power-Up: When this Hero enters your dungeon, all players reveal their Spells. Discard any of your Spells that match those in other players' hands.\nReward: All players reveal one Spell (if they have one or more). Choose one revealed Spell and put it into your hand.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      7,
+      {
+        "id": "IOD008",
+        "name": "Flame of Achoom",
+        "subtitle": "Mage Item",
+        "treasures": [
+          3
+        ],
+        "treasure": 3,
+        "quantity": 1,
+        "description": "Power-Up: This Hero ignores the ability text of all Rooms that modify the damage of other Rooms.\nReward: Until end of turn, your Rooms with Mage treasure give +1 to adjacent Rooms.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      8,
+      {
+        "id": "IOD009",
+        "name": "Lich Crown",
+        "subtitle": "Cleric Item",
+        "treasures": [
+          1
+        ],
+        "treasure": 1,
+        "quantity": 1,
+        "description": "Power-Up: If this Hero would be killed in your dungeon, return it to town instead. You keep this Item.\nReward: Choose one face-down Hero. Do damage to another Hero equal to the chosen Hero's Health.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      9,
+      {
+        "id": "IOD010",
+        "name": "Shining Armor",
+        "subtitle": "Cleric Item",
+        "treasures": [
+          1
+        ],
+        "treasure": 1,
+        "quantity": 1,
+        "description": "Power-Up: This Hero may not be targeted by Spells.\nReward: Take one Spell from the discard pile.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      10,
+      {
+        "id": "IOD011",
+        "name": "Heart Container",
+        "subtitle": "Cleric Item",
+        "treasures": [
+          1
+        ],
+        "treasure": 1,
+        "quantity": 1,
+        "description": "Power-Up: If this Hero survives your dungeon, choose a face-down Hero in your scorekeeping area and flip it face-up.\nReward: Choose a face-down Hero in an opponent's scorekeeping area. Return it to the entrance of that player's dungeon with +3.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      11,
+      {
+        "id": "IOD012",
+        "name": "Angel Wings",
+        "subtitle": "Cleric Item",
+        "treasures": [
+          1
+        ],
+        "treasure": 1,
+        "quantity": 1,
+        "description": "Power-Up: This Hero gains +x, where X is equal to the number of Souls you have.\nReward: Give a Hero +x, where X is equal to the number of Souls you have.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      12,
+      {
+        "id": "IOD013",
+        "name": "Divining Rod",
+        "subtitle": "Thief Item",
+        "treasures": [
+          4
+        ],
+        "treasure": 4,
+        "quantity": 1,
+        "description": "Power-Up: This Hero gets +1 for every treasure type you have in your dungeon (including your Boss's).\nReward: Give a Hero +1 for every treasure type you have in your dungeon (including your Boss's).",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      13,
+      {
+        "id": "IOD014",
+        "name": "Super Magnet",
+        "subtitle": "Thief Item",
+        "treasures": [
+          4
+        ],
+        "treasure": 4,
+        "quantity": 1,
+        "description": "Power-Up: When this Hero is at the entrance to your dungeon, deactivate all Rooms in your dungeon with two or more treasure icons.\nReward: Choose a player and one treasure type. Until end of turn, Heroes ignore all icons of that type in that player's dungeon.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      14,
+      {
+        "id": "IOD015",
+        "name": "Blast Box",
+        "subtitle": "Thief Item",
+        "treasures": [
+          4
+        ],
+        "treasure": 4,
+        "quantity": 1,
+        "description": "Power-Up: Destroy the Room this Hero dies in.\nReward: Destroy a Room in any dungeon with a Hero in it. That Hero is killed.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      15,
+      {
+        "id": "IOD016",
+        "name": "Secret Map",
+        "subtitle": "Thief Item",
+        "treasures": [
+          4
+        ],
+        "treasure": 4,
+        "quantity": 1,
+        "description": "Power-Up: This Hero skips all Rooms that have treasure matching the treasure types of any Heroes at the entrance to your dungeon.\nReward: Switch the first and last Rooms of a dungeon.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      16,
+      {
+        "id": "IOD017",
+        "name": "Antifreeze",
+        "subtitle": "Universal Item",
+        "treasures": [
+          0
+        ],
+        "treasure": 0,
+        "quantity": 1,
+        "description": "Power-Up: When this Hero is at the entrance to your dungeon, if your dungeon contains any deactivated Rooms, immediately destroy those Rooms.\nReward: Reactivate all Rooms in your dungeon. Draw a Spell for each Room reactivated.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      17,
+      {
+        "id": "IOD018",
+        "name": "Stolen Blueprints",
+        "subtitle": "Universal Item",
+        "treasures": [
+          0
+        ],
+        "treasure": 0,
+        "quantity": 1,
+        "description": "Power-Up: The turn this Hero enters town, no one may build a Room with a treasure icon matching this Hero's.\nReward: You may immediately build an additional Room in your dungeon, even if it is a sixth Room. At end of turn, destroy all Rooms you built after using this Item.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      18,
+      {
+        "id": "IOD019",
+        "name": "Pandora's Box",
+        "subtitle": "Universal Item",
+        "treasures": [
+          0
+        ],
+        "treasure": 0,
+        "quantity": 1,
+        "description": "Power-Up: If this Hero is at the entrance to your dungeon, you may choose another Hero at the entrance to your dungeon to immediately kill.\nReward: You must take this Item face-up. While this Item is face-up in your scorekeeping area, any new Items you gain must be turned face-down. Discard a Spell to turn this Item face-down.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      19,
+      {
+        "id": "IOD020",
+        "name": "Doppelganger Cloak",
+        "subtitle": "Universal Item",
+        "treasures": [
+          0
+        ],
+        "treasure": 0,
+        "quantity": 1,
+        "description": "Power-Up: This Hero has Health equal to the highest (modified) Health value of any Hero in a dungeon or in town.\nReward: During the Build phase, choose one Hero in town and designate a treasure type. That Hero is lured only by that treasure type until end of turn.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      20,
+      {
+        "id": "IOD021",
+        "name": "Stun Gun",
+        "subtitle": "Explorer Item",
+        "treasures": [
+          5
+        ],
+        "treasure": 5,
+        "quantity": 1,
+        "description": "Power-Up: Whenever this Hero survives an Advanced Monster Room, return that Room to your hand.\nReward: Each opponent must choose an Advanced Room and return it to his or her hand. This is only useable during the Build Phase.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      21,
+      {
+        "id": "IOD022",
+        "name": "Force Field",
+        "subtitle": "Explorer Item",
+        "treasures": [
+          5
+        ],
+        "treasure": 5,
+        "quantity": 1,
+        "description": "Power-Up: This Hero takes two less damage from Advanced Rooms.\nReward: Choose a Hero in an opponent's dungeon. Until end of turn, it ignores damage from Advanced Rooms.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      22,
+      {
+        "id": "IOD023",
+        "name": "Laser Drill",
+        "subtitle": "Explorer Item",
+        "treasures": [
+          5
+        ],
+        "treasure": 5,
+        "quantity": 1,
+        "description": "Power-Up: When this Hero enters your dungeon, choose a covered Room from each Room stack and bring it to the top of that stack.\nReward: Until end of turn, treat all your Rooms as if they were just uncovered.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ],
+    [
+      23,
+      {
+        "id": "IOD024",
+        "name": "Flying Saucer",
+        "subtitle": "Explorer Item",
+        "treasures": [
+          5
+        ],
+        "treasure": 5,
+        "quantity": 1,
+        "description": "Power-Up: If your dungeon contains only ordinary Rooms, give this Hero +3.\nReward: Search the Room deck for an Advanced Room and put it into your hand.",
+        "set": "iod",
+        "isItem": true,
+        "implemented": true
+      }
+    ]
+  ],
+  "nameMap": {
+    "RMB001": "gregore",
+    "RMB101": "koko-the-piper",
+    "RMB102": "scoundrel",
+    "RMB301": "mint-condition",
+    "RMB401": "adventurer",
+    "RMB002": "calabeza",
+    "RMB003": "belladonna",
+    "RMB004": "lamia",
+    "RMB006": "ravenus",
+    "RMB010": "dr--deadly",
+    "RMB011": "scott",
+    "RMB014": "monster-academy",
+    "RMB016": "tomb-of-terrors",
+    "RMB017": "imp-hoard",
+    "RMB018": "vampire-lab",
+    "RMB019": "haunted-cavern",
+    "RMB020": "minion-clinic",
+    "RMB021": "robber-s-vault",
+    "RMB022": "minotaur-catacombs",
+    "RMB023": "goblin-market",
+    "RMB024": "power-leech",
+    "RMB025": "fetid-beast",
+    "RMB026": "training-camp",
+    "RMB027": "shrooman-aviary",
+    "RMB028": "dragon-s-nest",
+    "RMB029": "doppelganger-hive",
+    "RMB030": "foyer-elemental",
+    "RMB033": "black-market",
+    "RMB040": "delver-s-quarry",
+    "RMB041": "garbage-chute",
+    "RMB042": "unstable-mine",
+    "RMB043": "sawtooth-pendulum",
+    "RMB044": "the-catapult",
+    "RMB045": "endless-gallery",
+    "RMB046": "paywall",
+    "RMB047": "living-trap",
+    "RMB048": "the-dreadmill",
+    "RMB049": "personnel-office",
+    "RMB050": "trophy-room",
+    "RMB051": "lightning-rod",
+    "RMB052": "pixie-fountain",
+    "RMB053": "the-keystone",
+    "RMB055": "spike",
+    "RMB056": "kid-croak",
+    "RMB058": "rocky",
+    "RMB060": "paddywhack",
+    "RMB061": "icicle-man",
+    "RMB063": "brassknuckle",
+    "RMB064": "jinx",
+    "RMB111": "relic-hunter",
+    "RMB007": "baron-hex",
+    "RMB008": "oculus",
+    "RMB009": "kazanna",
+    "RMB013": "spectral-bomb",
+    "RMB015": "ancient-guardtower",
+    "RMB031": "mysterious-portal",
+    "RMB032": "alchemist-s-lab",
+    "RMB034": "mind-thresher",
+    "RMB035": "cursed-well",
+    "RMB036": "loot-box",
+    "RMB037": "crystal-ballroom",
+    "RMB038": "efreet-s-chamber",
+    "RMB039": "magipede",
+    "RMB054": "pool-of-shadows",
+    "RMB057": "draculad",
+    "RMB059": "cerebella",
+    "RMB062": "mageseeker",
+    "RMB065": "windfall",
+    "RMB066": "internship",
+    "RMB067": "spirit-dragon",
+    "RMB068": "sabotage",
+    "RMB069": "rage",
+    "RMB070": "ambush",
+    "RMB071": "rebirth",
+    "RMB072": "smash",
+    "RMB073": "pay-to-win",
+    "RMB074": "zoning-board",
+    "RMB075": "respawn",
+    "RMB076": "heist",
+    "RMB077": "short-circuit",
+    "RMB078": "traitor",
+    "RMB079": "armor-up",
+    "RMB115": "warlock",
+    "RMB116": "shigeru-the-spellbinder",
+    "RMB080": "felicity--joyful-nurse",
+    "RMB081": "wolfhard--teen-hero",
+    "RMB082": "holkin--propheteer",
+    "RMB083": "luz--merciful-healer",
+    "RMB084": "inquisitor",
+    "RMB085": "josie--vampire-slayer",
+    "RMB086": "tess--dwarven-shieldmaiden",
+    "RMB087": "steven-the-human",
+    "RMB088": "rotgut--half-giant-berserker",
+    "RMB089": "maxine--sister-of-steel",
+    "RMB090": "sellsword",
+    "RMB091": "joe-the-smith",
+    "RMB092": "eloi-marlborn",
+    "RMB093": "exai--mindmage",
+    "RMB094": "clebrina--familiar",
+    "RMB095": "bross--illusionist-adept",
+    "RMB096": "alchemist",
+    "RMB097": "dovkro--born-of-the-dragon",
+    "RMB098": "k-bothi-the-spy",
+    "RMB099": "the-steel-mouser",
+    "RMB100": "ofcroak--vengeful-handmaid",
+    "RMB103": "marmo--master-of-dreams",
+    "RMB104": "the-fool",
+    "RMB105": "haize--half-angel",
+    "RMB106": "the-overseer",
+    "RMB107": "paladin",
+    "RMB108": "koverian--executioner",
+    "RMB109": "varraka--combat-instructor",
+    "RMB110": "zheng-yi--one-kick-woman",
+    "RMB112": "unseena--invisible-wrestler",
+    "RMB113": "zutara--elemental-master",
+    "RMB114": "mortimer--evil-genius",
+    "RMB117": "moran--master-of-keys",
+    "RMB118": "marsden--reformed-outlaw",
+    "RMB119": "tax-collector",
+    "RMB120": "petros--dwarven-noble",
+    "RMB121": "the-progenitors",
+    "RMB005": "king-croak",
+    "RMB012": "kirax",
+    "IOD025": "banseer-bivan",
+    "IOD026": "malakill",
+    "IOD027": "franz",
+    "IOD028": "lady-vix",
+    "IOD029": "umbra",
+    "IOD001": "mega-hammer",
+    "IOD002": "minotaur-s-mantle",
+    "IOD003": "energy-bow",
+    "IOD004": "tamer-s-whip",
+    "IOD005": "surprise-box",
+    "IOD006": "portal-wand",
+    "IOD007": "crystal-ball",
+    "IOD008": "flame-of-achoom",
+    "IOD009": "lich-crown",
+    "IOD010": "shining-armor",
+    "IOD011": "heart-container",
+    "IOD012": "angel-wings",
+    "IOD013": "divining-rod",
+    "IOD014": "super-magnet",
+    "IOD015": "blast-box",
+    "IOD016": "secret-map",
+    "IOD017": "antifreeze",
+    "IOD018": "stolen-blueprints",
+    "IOD019": "pandora-s-box",
+    "IOD020": "doppelganger-cloak",
+    "IOD021": "stun-gun",
+    "IOD022": "force-field",
+    "IOD023": "laser-drill",
+    "IOD024": "flying-saucer"
+  },
+  "minibosses": [
+    [
+      0,
+      {
+        "id": "RMB055",
+        "name": "Spike",
+        "quantity": 1,
+        "set": "minibosses",
+        "levels": [
+          {
+            "level": 1,
+            "description": "This Room has +1."
+          },
+          {
+            "level": 2,
+            "description": "Once per turn, discard a card to do 2 damage to a Hero in this Room."
+          },
+          {
+            "level": 3,
+            "description": "Choose a Miniboss. Return that card to its owner's hand. Reset to Level One."
+          }
+        ],
+        "implemented": true
+      }
+    ],
+    [
+      1,
+      {
+        "id": "RMB056",
+        "name": "Kid Croak",
+        "quantity": 1,
+        "set": "minibosses",
+        "levels": [
+          {
+            "level": 1,
+            "description": "This Room gains +1 Fighter."
+          },
+          {
+            "level": 2,
+            "description": "Once per turn during the Build phase, you may switch the position of two Rooms in any dungeon."
+          },
+          {
+            "level": 3,
+            "description": "Give all Monster Rooms in one dungeon +1 or -1 until end of turn. Reset to Level One."
+          }
+        ],
+        "implemented": true
+      }
+    ],
+    [
+      2,
+      {
+        "id": "RMB057",
+        "name": "Draculad",
+        "quantity": 1,
+        "set": "minibosses",
+        "levels": [
+          {
+            "level": 1,
+            "description": "This Room gains +1 Cleric."
+          },
+          {
+            "level": 2,
+            "description": "Once per turn, you may return a Hero in your dungeon to town."
+          },
+          {
+            "level": 3,
+            "description": "Look at one opponent's hand. You may take one Spell or Room card from them. Reset to Level One."
+          }
+        ],
+        "implemented": true
+      }
+    ],
+    [
+      3,
+      {
+        "id": "RMB058",
+        "name": "Rocky",
+        "quantity": 1,
+        "set": "minibosses",
+        "levels": [
+          {
+            "level": 1,
+            "description": "You may build any Room on top of this one, regardless of treasure icon."
+          },
+          {
+            "level": 2,
+            "description": "When a Hero dies in this Room, you may treat another Room in your dungeon as just built."
+          },
+          {
+            "level": 3,
+            "description": "Give a Hero in any dungeon +5 until end of turn. Reset to Level One."
+          }
+        ],
+        "implemented": true
+      }
+    ],
+    [
+      4,
+      {
+        "id": "RMB059",
+        "name": "Cerebella",
+        "quantity": 1,
+        "set": "minibosses",
+        "levels": [
+          {
+            "level": 1,
+            "description": "This Room gains +1 Mage."
+          },
+          {
+            "level": 2,
+            "description": "When a Hero dies in this Room, you may draw a Spell card."
+          },
+          {
+            "level": 3,
+            "description": "Choose a dungeon. Heroes ignore all ability text in that dungeon until end of turn. Reset to Level One."
+          }
+        ],
+        "implemented": true
+      }
+    ],
+    [
+      5,
+      {
+        "id": "RMB060",
+        "name": "Paddywhack",
+        "quantity": 1,
+        "set": "minibosses",
+        "levels": [
+          {
+            "level": 1,
+            "description": "This Room gains +1 Thief."
+          },
+          {
+            "level": 2,
+            "description": "Once per turn when you gain one or more coins, gain one extra coin."
+          },
+          {
+            "level": 3,
+            "description": "Kill a Hero in this Room. Reset to Level One."
+          }
+        ],
+        "implemented": true
+      }
+    ],
+    [
+      6,
+      {
+        "id": "RMB061",
+        "name": "Icicle Man",
+        "quantity": 1,
+        "set": "minibosses",
+        "levels": [
+          {
+            "level": 1,
+            "description": "This Room has +1."
+          },
+          {
+            "level": 2,
+            "description": "Ignore the ability text of any Heroes or Epic Heroes in, or at the entrance to, your dungeon."
+          },
+          {
+            "level": 3,
+            "description": "Deactivate a Room in any dungeon until end of turn. Reset to Level One."
+          }
+        ],
+        "implemented": true
+      }
+    ],
+    [
+      7,
+      {
+        "id": "RMB062",
+        "name": "Mageseeker",
+        "quantity": 1,
+        "set": "minibosses",
+        "levels": [
+          {
+            "level": 1,
+            "description": "This Room has +1 for every treasure icon it has."
+          },
+          {
+            "level": 2,
+            "description": "Once per turn, you may discard a Spell card to cancel an opponent's Spell."
+          },
+          {
+            "level": 3,
+            "description": "Choose a dungeon. Until end of turn, Heroes entering that dungeon skip its first room. Reset to Level One."
+          }
+        ],
+        "implemented": true
+      }
+    ],
+    [
+      8,
+      {
+        "id": "RMB063",
+        "name": "Brassknuckle",
+        "quantity": 1,
+        "set": "minibosses",
+        "levels": [
+          {
+            "level": 1,
+            "description": "This Room has +1."
+          },
+          {
+            "level": 2,
+            "description": "Once per turn when a Hero dies in this Room, draw a Room card. You may immediately build that Room."
+          },
+          {
+            "level": 3,
+            "description": "Double this Room's damage until end of turn. Reset to Level One."
+          }
+        ],
+        "implemented": true
+      }
+    ],
+    [
+      9,
+      {
+        "id": "RMB064",
+        "name": "Jinx",
+        "quantity": 1,
+        "set": "minibosses",
+        "levels": [
+          {
+            "level": 1,
+            "description": "Draw an extra Room at the beginning of the Build phase, then discard a Room."
+          },
+          {
+            "level": 2,
+            "description": "Double this Room's treasure value. (It has one extra copy of each printed treasure icon it has.)"
+          },
+          {
+            "level": 3,
+            "description": "Choose a Hero in town. Place it at the entrance to your dungeon. Reset to Level One."
+          }
+        ],
+        "implemented": true
+      }
+    ]
+  ]
+}

@@ -2370,6 +2370,8 @@ func _check_speeds() -> void:
 ## B21 : le pion du heros entre a la moitie de l'echelle finale (0,39 contre 0,78) et son coeur suit (-150 x echelle du personnage).
 func _check_pawn_scale() -> void:
 	_tag = "[pawn]"
+	if not is_instance_valid(board):
+		await _new_game()
 	var pawn: Control = board._create_hero_pawn((CardDB.heroes[0] as Dictionary).duplicate(true), 4)
 	var heart := pawn.get_node("HeroHeart") as Control
 	var y1 := heart.position.y
@@ -3120,6 +3122,11 @@ func _check_done_to_bait(spd := 1.0) -> void: # spd : reglage de vitesse (1,0 No
 		_cov("done_to_bait_%d%s" % [n_town, "" if spd == 1.0 else "_x%.1f" % spd])
 		board._speed = board._speed_factor()
 
+## Le test injecte des demi-secondes exactes. Ignorer le temps mural entre deux images simulees.
+func _window_half_second() -> void:
+	board._last_process_us = 0
+	board._process(0.5)
+
 func _check_windows() -> void:
 	_tag = "[windows]"
 	var gi := await _adventure_window_setup()
@@ -3136,24 +3143,25 @@ func _check_windows() -> void:
 		if bool((me["hand"][i] as Dictionary).get("isRoom", false)):
 			_check(not _yellow(cards[i]), "fenetres : cadre dore sur une salle")
 	_check(not board.pass_shown() and not board.btn_advance.is_visible_in_tree(), "fenetres : PASS TURN / GO visibles en aventure (flux APK)")
-	board._process(0.5)
+	_window_half_second()
 	_check(board._win_bar.visible, "fenetres : barre de temps absente")
 	var f0: float = board._win_bar.frac
-	board._process(0.5)
-	board._process(0.5)
-	board._process(0.5)
+	_window_half_second()
+	_window_half_second()
+	_window_half_second()
 	_check(board._win_bar.visible and board._win_bar.frac < f0 and absf(board._win_bar.frac - (1.0 - 2.0 / 3.0)) < 0.08, "fenetres : la barre ne se vide pas a 3 s (frac %.2f)" % board._win_bar.frac)
 	var bp: Vector2 = board._win_bar.global_position
 	_check(bp.y > 0.0 and bp.y < 1000.0 and bp.x > 150.0 and bp.x < 1707.0, "fenetres : barre hors du plateau %s" % bp)
 	# un glisser en cours fige la barre (APK : SlowDown pendant le zoom)
 	board._zoom = Control.new()
 	var f1: float = board._win_bar.frac
-	board._process(0.5)
+	_window_half_second()
 	_check(is_equal_approx(board._win_bar.frac, f1), "fenetres : la barre avance pendant un zoom")
-	board._zoom.free()
+	if _check(is_instance_valid(board._zoom), "fenetres : zoom ferme pendant la pause"):
+		board._zoom.free()
 	board._zoom = null
-	board._process(0.5)
-	board._process(0.5)
+	_window_half_second()
+	_window_half_second()
 	_check(str(gm.G["adventure"].get("pause")) == "pre-exit" and not board._win_bar.visible, "fenetres : la fin de la barre n'a pas fait passer la fenetre (pause=%s)" % str(gm.G["adventure"].get("pause")))
 	_cov("window_adventure")
 	# pile de sorts : sort adverse en attente, Counterspell jouable, 6 s
@@ -3185,14 +3193,14 @@ func _check_windows() -> void:
 		var lay3: Array = board._stack_layout([{"type": "spell", "playerId": 1}, {"type": "spell", "playerId": 0}, {"type": "spell", "playerId": 1}])
 		_check(is_equal_approx(float(lay1[0]["k"]), 1.0) and is_equal_approx(float(lay0[0]["k"]), 0.5) and is_equal_approx(float(lay3[2]["k"]), 0.6) and is_equal_approx(float(lay3[2]["cx"]) - float(lay3[0]["cx"]), 600.0), "pile : disposition APK de la pile de sorts")
 		_check(not board.pass_shown(), "pile : PASS TURN visible (flux APK : barre de temps)")
-		board._process(0.5)
+		_window_half_second()
 		_check(board._win_bar.visible and absf(board._win_bar.position.x + board._win_bar.size.x / 2.0 - board.STACK_CX) < 3.0, "pile : barre au-dessus de la pile absente")
 		var fr: float = board._win_bar.frac
 		for i in 5:
-			board._process(0.5)
+			_window_half_second()
 		_check(board._win_bar.visible and absf(board._win_bar.frac - (1.0 - 3.0 / 6.0)) < 0.1 and board._win_bar.frac < fr, "pile : la barre n'est pas a la moitie apres 3 s (%.2f)" % board._win_bar.frac)
 		for i in 8:
-			board._process(0.5)
+			_window_half_second()
 		_check((gm.G.get("stack", []) as Array).is_empty() or bool((gm.G.get("stackPassed", {}) as Dictionary).get("0", gm.G["stackPassed"].get(0, false))), "pile : la fin de la barre n'a pas fait passer le joueur")
 		_cov("window_stack")
 
@@ -4065,8 +4073,8 @@ func _check_gallery() -> void:
 
 ## OPTIONS > CREDITS (CreditsScreen.gd ; CreditsScene.cs, CreditRollBehavior.cs) : 4e bouton d'OPTIONS, textes de credits.json, logo immobile 8,8 s puis qui monte (100 px/s),
 ## pied arrete a y = 400, glisser, retour en fondu noir vers OPTIONS. Le temps est avance a la main (_process(dt)) : la scene ne tourne pas seule.
-## Mode livre (ship_all = false, le defaut de l'appli) : SELECT EXPANSIONS ne propose ni Minibosses, ni IOD, ni les jetons wiki fermes ; la tuile Tools reste
-## « COMING SOON » meme avec la case wiki ; pas de livret Minibosses.
+## Catalogue de production, sans forcer ship_all.
+## Le complement du Player's Choice doit rester facultatif.
 func _check_shipped_menus() -> void:
 	_tag = "[shipped-menus]"
 	await _teardown()
@@ -4083,7 +4091,7 @@ func _check_shipped_menus() -> void:
 	_check(main.use_extensions and fresh.has("next-level") and fresh.has("crash-landing") and main.find_children("*", "CheckBox", true, false).is_empty(), "Main neuf : use_extensions vrai, tuiles %s, aucune CheckBox dans OPTIONS" % str(fresh))
 	main.use_extensions = true
 	var listed: Array = main.APK_DECKS.filter(main._tile_listed).map(func(d): return str(d["id"]))
-	_check(listed == ["power-up", "tools", "players-choice", "hidden-heroes", "next-level", "crash-landing"], "tuiles livrees : %s" % str(listed))
+	_check(listed == ["power-up", "tools", "players-choice", "hidden-heroes", "next-level", "crash-landing", "players-choice-wiki"], "tuiles livrees : %s" % str(listed))
 	var art_ok := true
 	for d in main.APK_DECKS:
 		if d.has("art") and not ResourceLoader.exists("res://assets/ui/expansions/%s.webp" % d["art"]):
@@ -4092,10 +4100,10 @@ func _check_shipped_menus() -> void:
 	_check(art_ok and tnl_cl.size() == 2 and tnl_cl.all(func(d): return d.has("art")), "tuiles : chaque « art » existe, next-level et crash-landing en ont un")
 	main.apk_decks = ["tools", "players-choice", "hidden-heroes", "next-level", "crash-landing", "minibosses", "iod"]
 	var act: Array = main._active_sets()
-	_check(act == ["players-choice", "hidden-heroes", "next-level", "crash-landing"], "case wiki cochee : aucun paquet ferme dans _active_sets (%s)" % str(act))
+	_check(act == ["tools", "players-choice", "hidden-heroes", "next-level", "crash-landing", "tools-wiki"], "case wiki cochee : aucun paquet ferme dans _active_sets (%s)" % str(act))
 	main.use_extensions = false
 	main.apk_decks = ["tools"]
-	_check(not (main._active_sets() as Array).has("tools") and not main._deck_playable("tools") and not main._deck_playable("minibosses"), "Tools : jamais jouable en mode livre")
+	_check(not (main._active_sets() as Array).has("tools") and main._deck_playable("tools") and not main._deck_playable("minibosses") and not main._deck_playable("iod"), "Tools disponible mais inactif sans wiki")
 	main.show_setup(2, "solo")
 	await _wait(0.2)
 	_check(main.find_child("Tiles", true, false) != null, "SELECT EXPANSIONS se dessine en mode livre")
@@ -4468,7 +4476,9 @@ func _check_online_menus() -> void:
 	main.use_extensions = false
 	_check(not (main._active_sets() as Array).has("players-choice-wiki"), "case wiki decochee : Player's Choice n'ajoute pas players-choice-wiki")
 	main.use_extensions = true
-	_check((main._active_sets() as Array).has("players-choice-wiki"), "case wiki cochee : Player's Choice ajoute players-choice-wiki (6 cartes manquantes)")
+	_check(main._active_sets() == ["players-choice"], "Player's Choice conserve le paquet APK")
+	main.apk_decks.append("players-choice-wiki")
+	_check(main._active_sets() == ["players-choice", "players-choice-wiki"], "Les six cartes wiki sont facultatives")
 	main.apk_decks = ["iod"]
 	_check((main._active_sets() as Array).has("iod"), "tuile Implements of Destruction : ajoute le paquet iod")
 	# variantes de jeu (livret TNL) : une case par variante dans SELECT EXPANSIONS, seulement avec la case wiki ; jetons « -wiki » dans les paquets
@@ -5830,7 +5840,7 @@ func _extra_checks() -> void:
 	await _check_bait_4p()
 	await _check_done_to_bait()
 	await _check_freed_targets()
-	_check_pawn_scale()
+	await _check_pawn_scale()
 	await _check_ai_entry_window()
 	await _check_ai_window_after_death()
 	await _check_ai_window_post_damage()

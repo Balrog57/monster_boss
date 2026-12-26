@@ -300,8 +300,8 @@ static func _build_or_uncover(G: Dictionary, pid: int, room: Dictionary, built: 
 			if not Minibosses.miniboss_cards_in_hand(p).is_empty() and _spell_source_left(G):
 				out.append(TnlAbilities.ask(G, pid, "rmb_cost", mini_options(p, 3.0), {"then": "draw_spell", "label": "Mysterious Portal"}, "Mysterious Portal: discard a Miniboss to draw a Spell (or skip)", "Mysterious Portal", true))
 		"RMB036": # Loot Box : payer 2 Coins, piocher 2 sorts
-			if built and coins >= 2 and _spell_source_left(G):
-				out.append(TnlAbilities.ask(G, pid, "rmb_yes", [{"label": "Pay 2 Coins: draw 2 Spells", "ai": 2.0 if coins >= 3 else -2.0}], {"then": "lootbox"}, "Loot Box: pay 2 Coins and draw two Spells?", "Loot Box", true))
+			if built and Minibosses.pay_coin(G, pid, 2):
+				TnlAbilities.draw_logged(G, pid, "spells", 2, "Loot Box")
 		"RMB037": # Crystal Ballroom : jusqu'a 3 Coins poses dessus, un sort par Coin ; -1 par Coin
 			if built and coins > 0:
 				out.append(TnlAbilities.ask(G, pid, "rmb_n", _count_options(mini(3, coins)), {"then": "crystal", "room": room}, "Crystal Ballroom: how many Coins to place on it (up to 3)?", "Crystal Ballroom"))
@@ -611,9 +611,6 @@ static func resolve_pick(G: Dictionary, pid: int, pc: Dictionary, idx: int) -> V
 			return _room_target(G, pid, ctx, o)
 		"rmb_yes":
 			match str(ctx.get("then", "")):
-				"lootbox": # Loot Box
-					if Minibosses.pay_coin(G, pid, 2):
-						TnlAbilities.draw_logged(G, pid, "spells", 2, "Loot Box")
 				"blackmarket": # Black Market (une fois par tour, une fois la salle trouvee)
 					var rv = SpellEffects.find_room(G, pid, int(ctx.get("slot", -1)))
 					if rv != null and not bool((rv as Dictionary).get("usedThisTurn", false)) and Minibosses.pay_coin(G, pid, 1):

@@ -135,6 +135,8 @@ def run(args):
         s.click(80, 70, "06_back")
         s.click(710, 615, "07_options")
         s.click(960, 517, "08_settings")                   # SETTINGS
+        s.click(1268, 600, "08b_settings_fast")            # meme vitesse que la capture Android 03_settings
+        s.click(1065, 600, "08c_settings_normal")
         s.click(80, 70, "09_back")
         s.click(960, 679, "10_gallery", wait=2.5)          # CARD GALLERY
         s.click(260, 150, "11_back", wait=2.5)             # fleche de la galerie

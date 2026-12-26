@@ -26,6 +26,39 @@ extends Resource
 static var _script: Script
 static var _tex_memo := {} # chemin -> texture : ResourceLoader.exists + load() coutent ~1 ms en wasm et tournent pour chaque carte construite
 
+## Rectangles dans les planches du livret RMB fourni, en pixels avant import.
+## Le JPEG de Loot Box contient aussi une partie de Magipede derriere la carte.
+const BOOK_FACES := {
+	"RMB013": Rect2(18, 20, 371, 516), "RMB019": Rect2(18, 20, 371, 516),
+	"RMB026": Rect2(18, 20, 371, 516), "RMB052": Rect2(18, 20, 371, 516),
+	"RMB015": Rect2(37, 39, 740, 1033), "RMB042": Rect2(37, 39, 740, 1033),
+	"RMB036": Rect2(16, 231, 740, 1033), "RMB057": Rect2(29, 30, 740, 1033),
+	"RMB073": Rect2(27, 23, 753, 1054), "RMB097": Rect2(70, 70, 675, 970),
+	"RMB110": Rect2(70, 71, 676, 970),
+}
+
+static func face_texture(path: String) -> Texture2D:
+	if path.is_empty():
+		return null
+	if not _tex_memo.has(path):
+		var tex := load(path) as Texture2D if ResourceLoader.exists(path) else null
+		var key := path.get_file().left(6)
+		if tex != null and BOOK_FACES.has(key):
+			var original_width := 815
+			match key:
+				"RMB013", "RMB019", "RMB026", "RMB052": original_width = 408
+				"RMB036": original_width = 978
+				"RMB057", "RMB073": original_width = 807
+			var scale := float(tex.get_width()) / original_width
+			var src: Rect2 = BOOK_FACES[key]
+			var face := AtlasTexture.new()
+			face.atlas = tex
+			face.region = Rect2((src.position * scale).round(), (src.size * scale).round())
+			face.filter_clip = true
+			tex = face
+		_tex_memo[path] = tex
+	return _tex_memo[path]
+
 static func from_dict(d: Dictionary, kind_hint: String = "") -> Resource:
 	if _script == null:
 		_script = load("res://godot/scripts/CardData.gd")
@@ -67,8 +100,5 @@ static func from_dict(d: Dictionary, kind_hint: String = "") -> Resource:
 			c.texture_path = db.card_image("", "back-room")
 		else:
 			c.texture_path = db.card_image(c.id, c.card_type, int(d.get("art", 1)))
-		if c.texture_path != "":
-			if not _tex_memo.has(c.texture_path):
-				_tex_memo[c.texture_path] = load(c.texture_path) if ResourceLoader.exists(c.texture_path) else null
-			c.texture = _tex_memo[c.texture_path]
+		c.texture = face_texture(c.texture_path)
 	return c

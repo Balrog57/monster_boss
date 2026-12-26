@@ -143,6 +143,7 @@
       "type": "trap",
       "damage": 1,
       "treasures": [
+        1,
         1
       ],
       "quantity": 1,
@@ -450,9 +451,8 @@
         3
       ],
       "quantity": 2,
-      "description": "When you build this Room, pay (c)(c) and draw two Spell cards.",
-      "set": "minibosses",
-      "gainCoin": 2
+      "description": "When you build this Room, pay (c)(c) and draw two Spell cards. You may not build this Room without paying its cost.",
+      "set": "minibosses"
     },
     {
       "id": "RMB037",

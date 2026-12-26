@@ -11,7 +11,7 @@ from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from cards_io import ROOT, load_cards
-from generate_placeholder_art import is_placeholder
+from card_art_check import is_placeholder
 
 SHEETS = [("bosses", "Boss"), ("rooms", "Salles"), ("spells", "Sorts"), ("heroes", "Héros"),
           ("items", "Objets"), ("minibosses", "Minibosses")]

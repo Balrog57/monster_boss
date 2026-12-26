@@ -126,6 +126,8 @@ static func can_build_room(player: Dictionary, G: Dictionary = {}, pid: int = -1
 		if hand_index >= hand.size():
 			return false
 		var card: Dictionary = hand[hand_index]
+		if card.get("id") == "RMB036" and Minibosses.spendable_coins(player) < 2:
+			return false # Loot Box, carte reproduite p. 5 du livret RMB
 		if not bool(card.get("isRoom", false)) or bool(card.get("isMiniboss", false)): # un miniboss n'est pas une salle (Minibosses.apply_build)
 			return false
 		if is_build_blocked(G):

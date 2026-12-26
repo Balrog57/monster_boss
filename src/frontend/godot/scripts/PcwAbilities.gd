@@ -2,7 +2,7 @@ class_name PcwAbilities
 extends RefCounted
 ## Les 6 cartes « The Player's Choice » (KSA) que l'APK ne joue pas : Ghoulyard (KSA008), Shark Tank (KSA009), Bone Crank (KSA010), Trash Compactor
 ## (KSA011), Agent of Evil (KSA012), Pixel Lincoln (KSA015). Absentes du paquet PlayerChoice de l'APK (qui n'a que 7 boss, 3 heros epiques, 1 sort) :
-## elles forment le pseudo-paquet `players-choice-wiki` (set des cartes), pose par Main quand « players-choice » est coche ET la case wiki aussi.
+## elles forment le pseudo-paquet `players-choice-wiki` (set des cartes), selectionne par sa propre tuile, independamment du paquet numerique.
 ## Source : texte des cartes (cards.json, wiki « List of Cards ») + FAQ de docs/rules/rules.md (Ghoulyard, Trash Compactor, Bone Crank, Pixel Lincoln).
 ## Le paquet `players-choice` seul garde les cartes de l'APK : rien d'ici n'agit sans la case wiki (les cartes ne sont pas dans les pioches).
 

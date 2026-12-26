@@ -43,10 +43,9 @@ func _ready() -> void:
 	_rng.randomize()
 	load_cards()
 
-## Paquets LIVRES : l'appli est un clone 1:1 de l'APK, seuls ces paquets sont jouables, galerie et menus compris. Les autres (minibosses, iod, tools, tools-wiki,
-## players-choice-wiki : art provisoire, pas de livret officiel ou non audites) restent implementes mais fermes. POUR REOUVRIR UN PAQUET : ajouter son id ICI
-## (et retirer ses fichiers de exclude_filter dans export_presets.cfg).
-const SHIPPED_SETS := ["base", "players-choice", "hidden-heroes", "next-level", "crash-landing"]
+## Catalogue commun au client Web et aux salons. tools-wiki active les effets des cartes tools.
+const SHIPPED_SETS := ["base", "players-choice", "hidden-heroes", "next-level", "crash-landing",
+	"tools", "tools-wiki", "players-choice-wiki"]
 
 ## Tests et oracle seulement : vrai = tous les paquets disponibles (comme avant la fermeture). Le changement relit cards.json.
 var ship_all := false:
@@ -70,6 +69,16 @@ func load_cards(path: String = "res://godot/data/cards.json") -> void:
 		return
 	_cards_path = path
 	var data: Dictionary = JSON.parse_string(f.get_as_text())
+	# Les anciens scénarios de règles conservent leur ordre de pioche. Ce fichier est exclu des exports.
+	if ship_all and FileAccess.file_exists("res://godot/tests/archived_sets.json"):
+		var archive: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://godot/tests/archived_sets.json"))
+		for section in archive:
+			if section == "nameMap":
+				data[section].merge(archive[section])
+			else:
+				for pair in archive[section]:
+					data[section].insert(int(pair[0]), pair[1])
+	_image_paths.clear()
 	bosses = _gate(data.get("bosses", []))
 	rooms = _gate(data.get("rooms", []))
 	spells = _gate(data.get("spells", []))

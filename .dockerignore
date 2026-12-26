@@ -12,6 +12,12 @@ boss-monster-2-*/
 .git
 **/.godot
 src/frontend/godot/build_web
+src/frontend/godot/tests
+src/frontend/assets/cards/*/IOD*
+src/frontend/assets/cards/*/RMB*
+src/frontend/assets/data/expansions/iod.json
+src/frontend/assets/data/expansions/minibosses.json
+src/frontend/assets/rules/minibosses
 
 # Docs, design, audits
 docs

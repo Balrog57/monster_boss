@@ -3,7 +3,37 @@
 Deux harnais : `apk.py` (regles / IA, contre l'oracle .NET `tools/apk-oracle`) et `image_diff.py` (image contre image, ci-dessous). L'ancien harnais
 JS <-> GDScript a ete supprime avec le code JS. Tout ce qui suit est **local** : les frames APK (`docs/reference/apk_orig*`), les captures Godot et les sorties sont ignorees par git.
 
+## Contrôle de livraison
+
+Pour rejouer les cas contrôlés avec le catalogue de 327 cartes, lancer ces commandes depuis la racine.
+
+```powershell
+python tools/verify_assets.py --strict-art
+python tools/sync_implemented.py --check
+python tools/run_godot_tests.py
+python tools/parity/apk.py --seeds 1 2 3 4 5 6 7 --players 2 3 4 --strict-ai
+python tools/parity/apk.py --tutorial
+python tools/parity/web_capture.py
+```
+
+Le mode strict inclut l’initialisation et les mesures IA. Une différence, une requête IA indisponible, une mutation de l’état par la mesure ou une carte non reconnue font échouer le contrôle. Le rapport distingue les décisions implicites et passives.
+
+## Comparaison complète dans Chromium
+
+Lancer `python tools/parity/web_capture.py` après import du projet, avec les modèles d’export Web de Godot et Chromium de Playwright installés. Le script exporte une copie temporaire du projet avec la scène de capture comme point d’entrée. Il vérifie la résolution et transmet les images du jeu à `image_diff.py` sans modifier le client jouable. Chaque exécution crée un nouveau dossier sous `docs/reference/web` et un rapport de même nom sous `tools/parity/out`.
+
+Les états contrôlés, les boss et les gestes proviennent de `capture_screens.gd`. Dans le scénario de liste publique, la scène simule le serveur absent sur le port 1. Les salons avec de vrais clients se testent séparément avec `tools/web_online_smoke.py`.
+
 ## image_diff.py : ecart image APK / Godot (phase 5)
+
+Pour mesurer les captures du navigateur, exporter le jeu puis lancer les deux commandes suivantes.
+
+```
+python tools/web_smoke.py --serve --shots docs/reference/web/smoke
+python tools/parity/image_diff.py --web-smoke --check
+```
+
+Le rapport couvre cinq menus, la défausse initiale et la pause en 1920 × 1080. Les réglages sont capturés sur FAST comme dans la référence Android. Les deux vues du plateau dépendent des boss et du tirage. Un changement de décor peut dépasser les seuils même si les commandes sont alignées. Conserver les mesures et comparer aussi à état identique. Pour examiner une seule paire, ajouter par exemple `--only=03_settings`.
 
 ```
 python tools/parity/image_diff.py --capture          # relance CaptureScreens (fenetre reelle, ~2 min) puis mesure + ecrit les PNG

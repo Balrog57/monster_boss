@@ -9,8 +9,7 @@ const NetCodec = preload("res://godot/scripts/NetCodec.gd")
 const MatchScript = preload("res://godot/scripts/Match.gd")
 const ProfileScript = preload("res://godot/scripts/Profile.gd")
 
-## Jetons reconnus dans create.sets (le jeu de base est toujours present, voir Match.new_match). Un jeton inconnu est ecarte en silence ; un jeton connu mais
-## ferme (hors CardDB.SHIPPED_SETS : minibosses, iod, tools, tools-wiki, players-choice-wiki) est REFUSE par Match.setup_error (`bad_setup`, voir `create`).
+## Jetons reconnus dans create.sets. Les jetons inconnus sont ignores et Match.setup_error valide les combinaisons.
 const KNOWN_SETS := ["players-choice", "hidden-heroes", "tools", "tools-wiki", "next-level", "minibosses", "crash-landing", "iod", "players-choice-wiki",
 	"classic-wiki", "hard-wiki", "choose-wiki", "machinations-wiki", "unlimited-wiki"] # derniers : variantes de jeu (Variants.gd), cases wiki
 ## Code de salon : 4 lettres comme l'APK (OnlineService.GetNewRoomName, RndWord(4)) ; sans I ni O (confusion avec 1 et 0).
@@ -79,13 +78,14 @@ func _ready() -> void:
 				"abandon-grace": abandon_grace_s = int(kv[1])
 				"public-idle": public_idle_s = int(kv[1])
 	Engine.max_fps = 60 # boucle headless : sinon l'image tourne a 100 % CPU
-	if start(port) != OK:
+	var address := "127.0.0.1" if OS.get_cmdline_user_args().has("--local-only") else "*"
+	if start(port, address) != OK:
 		push_error("Server : impossible d'ecouter sur le port %d" % port)
 		get_tree().quit(1)
 
-func start(p_port: int) -> Error:
+func start(p_port: int, address: String = "*") -> Error:
 	port = p_port
-	var err := _tcp.listen(port)
+	var err := _tcp.listen(port, address)
 	if err == OK:
 		print("SERVER listening on port %d" % port)
 	return err
