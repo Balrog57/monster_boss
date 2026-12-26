@@ -13,8 +13,7 @@ const WIKI_GATED := ["tools"]
 ## Paquets de l'APK (ExpansionScene) : le jeu de base est toujours present, les autres se combinent librement.
 ## Boutique supprimee. Tools utilise les effets du wiki.
 const APK_DECKS := [
-	{"id": "power-up", "name": "POWER-UP PACK", "info": "", "playable": false, "coming_soon": true, "art": "power_up_pack_front"}, # LocalMarket.cs:108-117 : bande COMING SOON, jamais selectionnable (le paquet n'existe pas dans l'APK)
-	{"id": "tools", "name": "TOOLS OF HERO KIND", "info": "20 item cards", "playable": true, "soon_when_closed": true, "art": "tools_of_hero_front", "desc": "Adds 20 Item cards. One Item is revealed each turn: Heroes carry Power-Ups, and killing them earns the Reward. Includes 4 Rooms and 1 Spell."},
+	{"id": "tools", "name": "TOOLS OF HERO KIND", "info": "20 item cards", "playable": true, "art": "tools_of_hero_front", "desc": "Adds 20 Item cards. One Item is revealed each turn: Heroes carry Power-Ups, and killing them earns the Reward. Includes 4 Rooms and 1 Spell."},
 	{"id": "players-choice", "name": "THE PLAYER'S CHOICE", "info": "7 bosses, 3 epic heroes, 1 spell", "playable": true, "art": "the_players_choice_front",
 		"details": ["7; NEW BOSSES", "3; NEW HEROS", "1; NEW SPELL"], # LocalMarket.cs:130-137 (Details, Info, DetailsExpanded)
 		"desc": "An 11-card digital mini-expansion that includes seven new Bosses, three challenging Epic Heroes, and a game-changing Spell. These hard-to-find cards were only printed once, so we're bringing them back in digital form for your enjoyment!"},
@@ -734,11 +733,12 @@ func _gray_mat() -> ShaderMaterial:
 func _is_wiki(d: Dictionary) -> bool:
 	return EXT_PACKS.has(d["id"])
 
-## Tuile listee : paquet livre, ou tuile « COMING SOON » de l'APK (POWER-UP, TOOLS) ; les paquets du wiki seulement avec la case.
+## Ne presenter que les paquets jouables dans cette configuration.
 func _tile_listed(d: Dictionary) -> bool:
-	if _is_wiki(d) and not use_extensions:
+	var id := str(d["id"])
+	if not use_extensions and (_is_wiki(d) or WIKI_GATED.has(id)):
 		return false
-	return CardDB.is_shipped(str(d["id"])) or bool(d.get("coming_soon", false)) or bool(d.get("soon_when_closed", false))
+	return CardDB.is_shipped(id)
 
 func show_setup(num_players: int, mode: String = "solo") -> void:
 	_apk_screen(func(): show_solo_count(mode, true), mode == "online" or mode == "public")
@@ -815,9 +815,7 @@ func _draw_tiles() -> void:
 
 func _draw_tile(d: Dictionary, pos: Vector2) -> void:
 	var id := str(d["id"])
-	var gated := not CardDB.is_shipped(id) or (WIKI_GATED.has(id) and not use_extensions) # THK : « COMING SOON » comme dans l'APK (LocalMarket.cs:119-127), jouable seulement si livre ET derriere la case wiki
-	var soon := bool(d.get("coming_soon", false)) or gated
-	var on := apk_decks.has(id) and not soon
+	var on := apk_decks.has(id)
 	var w := 285.0
 	var h := 453.0
 	var holder := Control.new() # la tuile entiere (fond, illustration, bande, details) grossit autour de son centre : PurchaseItemButton.cs:20-33
@@ -835,15 +833,10 @@ func _draw_tile(d: Dictionary, pos: Vector2) -> void:
 	holder.add_child(_tex("expansions/bg_expansion_selected.webp" if on else "expansions/bg_expansion.webp", Vector2.ZERO, Vector2(w, h)))
 	if d.has("art"):
 		var art := _tex("expansions/%s.webp" % d["art"], Vector2(15, 13), Vector2(249, 304))
-		if soon:
-			art.material = _gray_mat() # CardMaterial Amount 0 (PurchaseItemButton.cs:78) ; opacite 0,75
-			art.modulate.a = 0.75
 		holder.add_child(art)
 	else: # extension du wiki sans couverture : pas d'illustration, le nom tient lieu de couverture
 		holder.add_child(_lbl(str(d["name"]), 26, GOLD, Vector2(14, 20), Vector2(257, 280), FONT_A))
-	if soon:
-		holder.add_child(_tex("expansions/coming_soon_band.webp", Vector2(w, h) / 2.0 + Vector2(-136.5, -83.0 + 38.5), Vector2(273, 167))) # bande a +40 sous le centre (PurchaseItemButton.cs:73), x 0,963 comme le fond
-	elif d.has("details"): # PurchaseItemButton.cs:94-103 + PurchaseDetailEntity.cs : police arcadepix x1 (capitales de 14 px = pas de 14), « + » or, nombre or x 1,2, libelle blanc, a (-60, 60 + 14 n) du centre
+	if d.has("details"): # PurchaseItemButton.cs:94-103 + PurchaseDetailEntity.cs : police arcadepix x1 (capitales de 14 px = pas de 14), « + » or, nombre or x 1,2, libelle blanc, a (-60, 60 + 14 n) du centre
 		var n := 0
 		for line in d["details"]:
 			var parts: PackedStringArray = str(line).split(";")
@@ -856,8 +849,6 @@ func _draw_tile(d: Dictionary, pos: Vector2) -> void:
 			n += 1
 	elif not _is_wiki(d): # les infos des paquets du wiki sont trop longues : elles sont dans la fenetre « ? »
 		holder.add_child(_lbl(str(d.get("info", "")).to_upper(), 17, Color.WHITE, Vector2(14, 322), Vector2(257, 62), FONT_A))
-	if soon:
-		return # COMING SOON : ni selection ni « ? »
 	# Zones cliquables hors de la tuile agrandie ; aucun son (ExpansionScrollComponent ne joue rien) ; un glissement n'est pas un clic (TouchTap)
 	var toggle := func():
 		if _tmoved >= 12.0:

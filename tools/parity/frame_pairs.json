@@ -53,7 +53,7 @@
   {
    "apk": "apk_orig/ability_ai_played_room_ability_dracolich_lair_notice_top_right_green_timer.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee notice_opponent_has_played_a_room_ability_mimic_vault_glow"
+   "diagnostic": "extra_000"
   },
   {
    "apk": "apk_orig/ability_bottomless_pit_activated_red_glow_room_zoom_hero_in_room_timer_t9.png",
@@ -112,12 +112,12 @@
   {
    "apk": "apk_orig/ability_opponent_dark_lab_card_lifted_has_played_a_room_ability_bubble.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee notice_opponent_has_played_a_room_ability_mimic_vault_glow"
+   "diagnostic": "extra_002"
   },
   {
    "apk": "apk_orig/ability_two_room_abilities_zoom_jackpot_stash_recycling_center_pass_turn_behind.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee ability_bottomless_pit_activated_red_glow_room_zoom_hero_in_room_timer_t9"
+   "diagnostic": "extra_003"
   },
   {
    "apk": "apk_orig/adv_boss_dead_rip_tombstone_hero_card_stack_town_left.png",
@@ -162,17 +162,17 @@
   {
    "apk": "apk_orig/adv_drawn_spell_teleportation_zoom_center.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_longpress_card_zoom_preview"
+   "diagnostic": "extra_005"
   },
   {
    "apk": "apk_orig/adv_hero_enters_mimic_vault_enlarged_gold_glow.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_006"
   },
   {
    "apk": "apk_orig/adv_hero_in_room_succubus_spa_enlarged.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee adv_hero_in_room_witchs_kitchen_enlarged_damage_heart"
+   "diagnostic": "extra_007"
   },
   {
    "apk": "apk_orig/adv_hero_in_room_witchs_kitchen_enlarged_damage_heart.png",
@@ -217,22 +217,22 @@
   {
    "apk": "apk_orig/adv_hero_killed_bonus_spell_deck_draw_big_card_back_center.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_009"
   },
   {
    "apk": "apk_orig/adv_hero_killed_soul_gained_souls_row_half_lit_hero_card_in_slot.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee adv_t10_cleric_reaches_boss_wound_taken_boss_wounds_x5"
+   "diagnostic": "extra_010"
   },
   {
    "apk": "apk_orig/adv_hero_queue_5_heroes_fanned_in_town_cleric_in_zombie_prison_minus1_top.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee bait_phase_heroes_assigned_to_dungeons"
+   "diagnostic": "extra_011"
   },
   {
    "apk": "apk_orig/adv_hero_reaches_boss_attack_faded_heart.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_012"
   },
   {
    "apk": "apk_orig/adv_longpress_trepidation_zoom_clock_timer_icon_bar_opponent_side.png",
@@ -277,47 +277,47 @@
   {
    "apk": "apk_orig/adv_mage_enters_brainsucker_hive_heart_counter_2.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_014"
   },
   {
    "apk": "apk_orig/adv_mage_in_brainsucker_hive_heart5_timer_bar_ours.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee adv_timer_bar_full_green_above_hero_card"
+   "diagnostic": "extra_015"
   },
   {
    "apk": "apk_orig/adv_mage_in_dizzygas_hallway_spells_lit_gold_in_hand.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee adv_timer_bar_full_green_above_hero_card"
+   "diagnostic": "extra_016"
   },
   {
    "apk": "apk_orig/adv_mage_killed_heart_icon_flies_to_top_bar_hero_still_on_card.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_017"
   },
   {
    "apk": "apk_orig/adv_opponent_dungeon_attacked_boss_red_glow_hero_in_dark_lab_spells_grey.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_018"
   },
   {
    "apk": "apk_orig/adv_opponent_fighter_in_dracolich_lair_heart2_epic_heroes_header.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee adv_hero_in_room_witchs_kitchen_enlarged_damage_heart"
+   "diagnostic": "extra_019"
   },
   {
    "apk": "apk_orig/adv_opponent_hero_damage_minus1_heart_flying_top_center.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_020"
   },
   {
    "apk": "apk_orig/adv_our_dungeon_timer_bar_spell_trepidation_lit_gold_in_hand.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee adv_timer_bar_full_green_above_hero_card"
+   "diagnostic": "extra_021"
   },
   {
    "apk": "apk_orig/adv_room_damage_heart_minus1_floating_top_bar.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_022"
   },
   {
    "apk": "apk_orig/adv_t10_cleric_reaches_boss_wound_taken_boss_wounds_x5.png",
@@ -362,12 +362,12 @@
   {
    "apk": "apk_orig/adv_t2_mage_in_witchs_kitchen_hero_hp7_fear_spell_lit_gold.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee adv_hero_in_room_witchs_kitchen_enlarged_damage_heart"
+   "diagnostic": "extra_024"
   },
   {
    "apk": "apk_orig/adv_t3_cleric_in_our_succubus_spa_heart1_damage_minus1_opponent_timer.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee adv_hero_in_room_witchs_kitchen_enlarged_damage_heart"
+   "diagnostic": "extra_025"
   },
   {
    "apk": "apk_orig/adv_t8_full_state_5_rooms_each_side_hero_in_dark_lab_heart7_souls_x6.png",
@@ -412,12 +412,12 @@
   {
    "apk": "apk_orig/adv_thief_in_recycling_center_trap_room_heart5.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee adv_hero_in_room_witchs_kitchen_enlarged_damage_heart"
+   "diagnostic": "extra_027"
   },
   {
    "apk": "apk_orig/adv_thief_in_witchs_kitchen_minus1_heart_flies_to_top_bar.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_028"
   },
   {
    "apk": "apk_orig/adv_timer_bar_full_green_above_hero_card.png",
@@ -542,7 +542,7 @@
   {
    "apk": "apk_orig/adventure_waiting_timer_bar_over_dungeon.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee adv_timer_bar_full_green_above_hero_card"
+   "diagnostic": "extra_032"
   },
   {
    "apk": "apk_orig/bait_phase_heroes_assigned_to_dungeons.png",
@@ -587,22 +587,22 @@
   {
    "apk": "apk_orig/bait_phase_t2_cleric_to_our_dungeon_fool_to_ai.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee bait_phase_heroes_assigned_to_dungeons"
+   "diagnostic": "extra_034"
   },
   {
    "apk": "apk_orig/bait_t3_heroes_assigned_new_rooms_in_both_dungeons.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee bait_phase_heroes_assigned_to_dungeons"
+   "diagnostic": "extra_035"
   },
   {
    "apk": "apk_orig/bait_t4_fighter_to_ai_mage_to_ours_heroes_fly_to_dungeons.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_036"
   },
   {
    "apk": "apk_orig/bait_t5_room_deck_x0_rooms_revealed_heroes_dropping.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_037"
   },
   {
    "apk": "apk_orig/build_card_selected_in_hand.png",
@@ -647,7 +647,7 @@
   {
    "apk": "apk_orig/build_dark_laboratory_played_deck_card_draw_prompt.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_longpress_card_zoom_preview"
+   "diagnostic": "extra_039"
   },
   {
    "apk": "apk_orig/build_done_button_green_after_playing_room_t4.png",
@@ -692,12 +692,12 @@
   {
    "apk": "apk_orig/build_drag_card_valid_slot_highlight.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_dragging_card_over_slot_midway"
+   "diagnostic": "extra_041"
   },
   {
    "apk": "apk_orig/build_drag_over_occupied_slot_stack_target.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_dragging_card_over_slot_midway"
+   "diagnostic": "extra_042"
   },
   {
    "apk": "apk_orig/build_dragging_card_over_slot_midway.png",
@@ -742,32 +742,32 @@
   {
    "apk": "apk_orig/build_draw_prompt_deck_card.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_longpress_card_zoom_preview"
+   "diagnostic": "extra_044"
   },
   {
    "apk": "apk_orig/build_facedown_rooms_flying_in_both_dungeons.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_045"
   },
   {
    "apk": "apk_orig/build_hand_dealing_anim.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "extra_046"
   },
   {
    "apk": "apk_orig/build_longpress_card_zoom_preview.png",
    "godot": null,
-   "reason": "pas de capture Godot de cet etat dans le groupe par defaut de CaptureScreens (zoom sur appui long : groupe lot2b a lancer a part, fixture de partie differente) ; capture ancienne retiree pour ne pas garder un chiffre perime"
+   "diagnostic": "extra_047"
   },
   {
    "apk": "apk_orig/build_pass_warning_bubble_you_can_build_a_room_still_want_to_pass.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t7_pass_warning_bubble_8_card_hand_fan"
+   "diagnostic": "extra_048"
   },
   {
    "apk": "apk_orig/build_reveal_ai_recycling_center_dark_lab_in_our_dungeon_stack_peek.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee stacked_rooms_older_card_peeks_header_strip"
+   "diagnostic": "extra_049"
   },
   {
    "apk": "apk_orig/build_room_placed_facedown_done_button.png",
@@ -812,7 +812,7 @@
   {
    "apk": "apk_orig/build_stacked_room_facedown_over_older_hand_3cards.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee stacked_rooms_older_card_peeks_header_strip"
+   "diagnostic": "extra_051"
   },
   {
    "apk": "apk_orig/build_t1_empty_dungeons_5_slot_outlines_room_deck_pile_in_opponent_row.png",
@@ -935,27 +935,27 @@
   {
    "apk": "apk_orig/build_t2_hand_5cards_freeze_active_motivation_dim.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t3_hand_5cards_mage_thief_cleric_in_town"
+   "diagnostic": "extra_055"
   },
   {
    "apk": "apk_orig/build_t2_heroes_in_town_cards_left.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t3_hand_5cards_mage_thief_cleric_in_town"
+   "diagnostic": "extra_056"
   },
   {
    "apk": "apk_orig/build_t3_4heroes_in_town_stack_hand_4cards.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t3_hand_5cards_mage_thief_cleric_in_town"
+   "diagnostic": "extra_057"
   },
   {
    "apk": "apk_orig/build_t3_ai_built_bottomless_pit_third_room.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t3_hand_5cards_mage_thief_cleric_in_town"
+   "diagnostic": "extra_058"
   },
   {
    "apk": "apk_orig/build_t3_hand_5cards_3heroes_in_town_3_wide.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t3_hand_5cards_mage_thief_cleric_in_town"
+   "diagnostic": "extra_059"
   },
   {
    "apk": "apk_orig/build_t3_hand_5cards_mage_thief_cleric_in_town.png",
@@ -999,32 +999,32 @@
   {
    "apk": "apk_orig/build_t3_third_room_placed_facedown_room_deck_back_over_slot_done_button.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t1_first_room_placed_facedown_room_deck_back_done_button"
+   "diagnostic": "extra_061"
   },
   {
    "apk": "apk_orig/build_t4_hand_5_cards_all_advanced_greyscale_pass_turn_on_midline_boss_wound1.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t3_hand_5cards_mage_thief_cleric_in_town"
+   "diagnostic": "extra_062"
   },
   {
    "apk": "apk_orig/build_t4_hand_5cards_3heroes_in_town_fighter_mage_cleric.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t3_hand_5cards_mage_thief_cleric_in_town"
+   "diagnostic": "extra_063"
   },
   {
    "apk": "apk_orig/build_t4_hand_5cards_overlap_3heroes_left_wound1.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t3_hand_5cards_mage_thief_cleric_in_town"
+   "diagnostic": "extra_064"
   },
   {
    "apk": "apk_orig/build_t4_hand_hover_card_raised_unplayable_cards_grayscale_wounds2.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t3_hand_5cards_mage_thief_cleric_in_town"
+   "diagnostic": "extra_065"
   },
   {
    "apk": "apk_orig/build_t5_hand_6_cards_fan_3heroes_in_town_soul1.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t3_hand_5cards_mage_thief_cleric_in_town"
+   "diagnostic": "extra_066"
   },
   {
    "apk": "apk_orig/build_t5_hand_6_cards_wide_fan_playable_rooms_colored_spells_grey.png",
@@ -1109,7 +1109,7 @@
   {
    "apk": "apk_orig/build_t6_pass_warning_bubble_with_4_epic_heroes_town_red_unplayable_card.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t7_pass_warning_bubble_8_card_hand_fan"
+   "diagnostic": "extra_069"
   },
   {
    "apk": "apk_orig/build_t7_hand_8_cards_wide_fan_hero_column_overflow_scrolled.png",
@@ -1240,42 +1240,42 @@
   {
    "apk": "apk_orig/drag_advanced_room_monsters_ballroom_greyscale_zoom_cannot_place_empty_slot.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_dragging_card_over_slot_midway"
+   "diagnostic": "extra_073"
   },
   {
    "apk": "apk_orig/drag_motivation_spell_with_boss_card_zoom_pinned.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_dragging_card_over_slot_midway"
+   "diagnostic": "extra_074"
   },
   {
    "apk": "apk_orig/drag_neanderthal_cave_preview_overlapping_hand_t7.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_dragging_card_over_slot_midway"
+   "diagnostic": "extra_075"
   },
   {
    "apk": "apk_orig/drag_trap_room_over_occupied_slot_stack.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_dragging_card_over_slot_midway"
+   "diagnostic": "extra_076"
   },
   {
    "apk": "apk_orig/drag_trap_room_two_zoom_previews_dragged_plus_hovered.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_dragging_card_over_slot_midway"
+   "diagnostic": "extra_077"
   },
   {
    "apk": "apk_orig/drag_witchs_kitchen_dragging_big_preview_over_dungeon.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_dragging_card_over_slot_midway"
+   "diagnostic": "extra_078"
   },
   {
    "apk": "apk_orig/draw_card_center_zoom_preview.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_longpress_card_zoom_preview"
+   "diagnostic": "extra_079"
   },
   {
    "apk": "apk_orig/gameover_lose_frame_early.png",
    "godot": null,
-   "reason": "image transitoire d'une animation (vol de carte, fondu, glissade) : instant non reproductible a l'image pres"
+   "diagnostic": "winner_enter"
   },
   {
    "apk": "apk_orig/gameover_lose_opponent_is_the_winner_gold_crystals_ok_button.png",
@@ -1359,37 +1359,37 @@
   {
    "apk": "apk_orig/longpress_bottomless_pit_trap_zoom_hand_6_cards_t5.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_longpress_card_zoom_preview"
+   "diagnostic": "extra_083"
   },
   {
    "apk": "apk_orig/longpress_dark_laboratory_zoom_from_hand.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_longpress_card_zoom_preview"
+   "diagnostic": "extra_084"
   },
   {
    "apk": "apk_orig/longpress_fear_spell_zoom_build_phase_unplayable_greyscale.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_longpress_card_zoom_preview"
+   "diagnostic": "extra_085"
   },
   {
    "apk": "apk_orig/longpress_motivation_spell_zoom_greyscale_unplayable_in_build_phase.png",
    "godot": null,
-   "reason": "pas de capture Godot de cet etat dans le groupe par defaut de CaptureScreens (zoom sur appui long : groupe lot2b a lancer a part, fixture de partie differente) ; capture ancienne retiree pour ne pas garder un chiffre perime"
+   "diagnostic": "extra_086"
   },
   {
    "apk": "apk_orig/longpress_neanderthal_cave_zoom_hand_7_cards_t6.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_longpress_card_zoom_preview"
+   "diagnostic": "extra_087"
   },
   {
    "apk": "apk_orig/longpress_spell_kobold_strike_zoom_in_adventure.png",
    "godot": null,
-   "reason": "pas de capture Godot de cet etat dans le groupe par defaut de CaptureScreens (zoom sur appui long : groupe lot2b a lancer a part, fixture de partie differente) ; capture ancienne retiree pour ne pas garder un chiffre perime"
+   "diagnostic": "extra_088"
   },
   {
    "apk": "apk_orig/longpress_succubus_spa_zoom_5_card_hand_small_scale.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_longpress_card_zoom_preview"
+   "diagnostic": "extra_089"
   },
   {
    "apk": "apk_orig/longpress_succubus_spa_zoom_from_6_card_hand_first_turn.png",
@@ -1434,12 +1434,12 @@
   {
    "apk": "apk_orig/longpress_teleportation_zoom_over_hand_dimmed.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_longpress_card_zoom_preview"
+   "diagnostic": "extra_091"
   },
   {
    "apk": "apk_orig/menu_3_4_players_blocked_full_game_needed_buy_now_popup.png",
    "godot": null,
-   "reason": "boutique / ecran payant de l'APK : remplace par l'onglet des regles (difference 1 assumee)"
+   "replacement": "lot3_player_count_4_center"
   },
   {
    "apk": "apk_orig/menu_card_gallery_boss_cards_grid_left_tabs.png",
@@ -1628,17 +1628,17 @@
   {
    "apk": "apk_orig/overlay_choose_spell_to_discard_dark_laboratory_with_boss_zoom.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee discard_selected_gold_border_continue_diamond_button"
+   "diagnostic": "extra_099"
   },
   {
    "apk": "apk_orig/overlay_choose_spell_to_discard_two_drawn_spells_dim_backdrop.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee discard_selected_gold_border_continue_diamond_button"
+   "diagnostic": "extra_100"
   },
   {
    "apk": "apk_orig/overlay_discard_spell_selected_gold_border_continue_diamond_button.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee discard_selected_gold_border_continue_diamond_button"
+   "diagnostic": "extra_101"
   },
   {
    "apk": "apk_orig/reveal_rooms_flipped_faceup_after_done.png",
@@ -1683,17 +1683,17 @@
   {
    "apk": "apk_orig/spell_drag_midway_valid_targets_gold_border.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee spell_stack_motivation_in_center_with_green_timer_bar"
+   "diagnostic": "extra_103"
   },
   {
    "apk": "apk_orig/spell_drag_over_target_room.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee spell_stack_motivation_in_center_with_green_timer_bar"
+   "diagnostic": "extra_104"
   },
   {
    "apk": "apk_orig/spell_drag_preview_motivation_large.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee spell_stack_motivation_in_center_with_green_timer_bar"
+   "diagnostic": "extra_105"
   },
   {
    "apk": "apk_orig/spell_freeze_resolved_target_room_frozen_ice.png",
@@ -1737,7 +1737,7 @@
   {
    "apk": "apk_orig/spell_resolved_hand_all_rooms_lit_extra_build.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_t3_hand_5cards_mage_thief_cleric_in_town"
+   "diagnostic": "extra_107"
   },
   {
    "apk": "apk_orig/spell_stack_motivation_in_center_with_green_timer_bar.png",
@@ -1822,7 +1822,7 @@
   {
    "apk": "apk_orig/spellbattle_opponent_exhaustion_on_stack_center_timer_bar_counterspell_lit.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee spellbattle_has_played_a_spell_notice_top_right_exhaustion_stack"
+   "diagnostic": "extra_110"
   },
   {
    "apk": "apk_orig/stacked_rooms_older_card_peeks_header_strip.png",
@@ -1931,7 +1931,7 @@
   {
    "apk": "apk_orig/zoom_preview_advanced_room_dracolich.png",
    "godot": null,
-   "reason": "contenu de la partie APK (cartes / heros / salles differents), interface identique a la frame appariee build_longpress_card_zoom_preview"
+   "diagnostic": "extra_114"
   },
   {
    "apk": "apk_orig2/00_launch.png",
@@ -1977,7 +1977,7 @@
   {
    "apk": "apk_orig2/02_options.png",
    "godot": null,
-   "reason": "boutons en cascade (fondu + glissade de 50 px, OptionsScene.ShowButtons) : frame transitoire ; l'etat stable est 04_back_options"
+   "diagnostic": "options_enter"
   },
   {
    "apk": "apk_orig2/03_settings.png",
@@ -2073,22 +2073,22 @@
   {
    "apk": "apk_orig2/levelup_06.png",
    "godot": null,
-   "reason": "LEVEL UP : vol des cartes / entree de la banniere, frame transitoire (animation)"
+   "diagnostic": "levelup_pre_choice"
   },
   {
    "apk": "apk_orig2/levelup_07.png",
    "godot": null,
-   "reason": "LEVEL UP : vol des cartes / entree de la banniere, frame transitoire (animation)"
+   "diagnostic": "levelup_band"
   },
   {
    "apk": "apk_orig2/levelup_08.png",
    "godot": null,
-   "reason": "LEVEL UP : vol des cartes / entree de la banniere, frame transitoire (animation)"
+   "diagnostic": "levelup_flight"
   },
   {
    "apk": "apk_orig2/levelup_09.png",
    "godot": null,
-   "reason": "LEVEL UP : vol des cartes / entree de la banniere, frame transitoire (animation)"
+   "diagnostic": "levelup_arrival"
   },
   {
    "apk": "apk_orig2/levelup_10.png",
@@ -2322,7 +2322,7 @@
   {
    "apk": "apk_orig2/mp_newgame.png",
    "godot": null,
-   "reason": "ecran SELECT EXPANSIONS en ligne de l'APK (extensions verrouillees : Coming Soon / Buy now / Unlock it, boutique) : remplace par les extensions du wiki et les salles (differences 1 a 3) ; pas de capture Godot equivalente"
+   "replacement": "online_expansions_free"
   },
   {
    "apk": "apk_orig2/mp_ok.png",
@@ -2385,7 +2385,7 @@
   {
    "apk": "apk_orig2/quit1.png",
    "godot": null,
-   "reason": "plateau pendant le fondu de sortie (popup pas encore la) : transitoire"
+   "diagnostic": "quit_enter"
   },
   {
    "apk": "apk_orig2/quit2.png",
@@ -2477,12 +2477,12 @@
   {
    "apk": "apk_orig2/tut_101.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_adv23_detail"
   },
   {
    "apk": "apk_orig2/tut_102.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_adv23_detail"
   },
   {
    "apk": "apk_orig2/tut_103.png",
@@ -2614,7 +2614,7 @@
   {
    "apk": "apk_orig2/tut_116.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_adv27"
   },
   {
    "apk": "apk_orig2/tut_117.png",
@@ -2673,7 +2673,7 @@
   {
    "apk": "apk_orig2/tut_122.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_adv28"
   },
   {
    "apk": "apk_orig2/tut_123.png",
@@ -2687,12 +2687,12 @@
   {
    "apk": "apk_orig2/tut_124.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_adv29"
   },
   {
    "apk": "apk_orig2/tut_125.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_adv29"
   },
   {
    "apk": "apk_orig2/tut_126.png",
@@ -2706,17 +2706,17 @@
   {
    "apk": "apk_orig2/tut_127.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "tut_draw_end"
   },
   {
    "apk": "apk_orig2/tut_128.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_adv25"
   },
   {
    "apk": "apk_orig2/tut_129.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_adv25"
   },
   {
    "apk": "apk_orig2/tut_13.png",
@@ -2882,27 +2882,27 @@
   {
    "apk": "apk_orig2/tut_30.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_build1"
   },
   {
    "apk": "apk_orig2/tut_31.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_build1"
   },
   {
    "apk": "apk_orig2/tut_32.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_build1"
   },
   {
    "apk": "apk_orig2/tut_33.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_build1"
   },
   {
    "apk": "apk_orig2/tut_34_drag.png",
    "godot": null,
-   "reason": "tutoriel : glisser d'une carte en cours (instant du geste, carte tenue au doigt)"
+   "diagnostic": "tut_after_discard"
   },
   {
    "apk": "apk_orig2/tut_35.png",
@@ -2934,12 +2934,12 @@
   {
    "apk": "apk_orig2/tut_38.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_build1"
   },
   {
    "apk": "apk_orig2/tut_39_drag.png",
    "godot": null,
-   "reason": "tutoriel : glisser d'une carte en cours (instant du geste, carte tenue au doigt)"
+   "diagnostic": "tut_hover_first"
   },
   {
    "apk": "apk_orig2/tut_40.png",
@@ -2953,7 +2953,7 @@
   {
    "apk": "apk_orig2/tut_41_drag.png",
    "godot": null,
-   "reason": "tutoriel : glisser d'une carte en cours (instant du geste, carte tenue au doigt)"
+   "diagnostic": "tut_hover_first"
   },
   {
    "apk": "apk_orig2/tut_42.png",
@@ -2976,7 +2976,7 @@
   {
    "apk": "apk_orig2/tut_44.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_build1"
   },
   {
    "apk": "apk_orig2/tut_45.png",
@@ -2999,17 +2999,17 @@
   {
    "apk": "apk_orig2/tut_47.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_done1"
   },
   {
    "apk": "apk_orig2/tut_48.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_done1"
   },
   {
    "apk": "apk_orig2/tut_49.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_done1"
   },
   {
    "apk": "apk_orig2/tut_50.png",
@@ -3059,22 +3059,22 @@
   {
    "apk": "apk_orig2/tut_55.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_done2"
   },
   {
    "apk": "apk_orig2/tut_56.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_done2"
   },
   {
    "apk": "apk_orig2/tut_57.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_done2"
   },
   {
    "apk": "apk_orig2/tut_58.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "tut_draw_flip"
   },
   {
    "apk": "apk_orig2/tut_59.png",
@@ -3206,27 +3206,27 @@
   {
    "apk": "apk_orig2/tut_72.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_done3"
   },
   {
    "apk": "apk_orig2/tut_73.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_done3"
   },
   {
    "apk": "apk_orig2/tut_74.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_done3"
   },
   {
    "apk": "apk_orig2/tut_75.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_done3"
   },
   {
    "apk": "apk_orig2/tut_76.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_adv23"
   },
   {
    "apk": "apk_orig2/tut_77.png",
@@ -3346,7 +3346,7 @@
   {
    "apk": "apk_orig2/tut_89.png",
    "godot": null,
-   "reason": "tutoriel : plateau entre deux bulles ou transition (vol de carte, fondu) ; aucune capture Godot de cet instant (meme plateau que les paires tutoriel voisines)"
+   "diagnostic": "gap_adv23"
   },
   {
    "apk": "apk_orig2/tut_90.png",

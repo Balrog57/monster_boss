@@ -203,7 +203,7 @@ def main():
             w.writerow([r["p"]["apk"], r["p"]["godot"], r["p"].get("kind", ""), "%.3f" % q["mean"], "%.2f" % q["pct"], "%.2f" % q["cell"], "" if q["chrome"] is None else "%.2f" % q["chrome"], "%.4f" % q["ssim"], l.get("max_mean", ""), l.get("max_cell", ""), l.get("max_chrome", ""), "; ".join("%s %s" % (n, dv) for n, _, _, dv in q["probes"]), " ".join(r["fails"])])
     n_apk = len(cfg["pairs"])
     md = ["# Ecart image APK / navigateur" if web else "# Ecart image APK / Godot (phase 5)", "",
-          "%d frames APK : %d appariees (%d mesurees, %d capture manquante), %d non comparables." % (n_apk, len(rows) + len(missing), len(rows), len(missing), len(skipped)), "",
+          "%d frames APK : %d appariees (%d mesurees, %d capture manquante), %d suivies séparément dans corpus.py." % (n_apk, len(rows) + len(missing), len(rows), len(missing), len(skipped)), "",
           "| # | frame APK | capture Godot | kind | moyenne | % > 16 | pire cellule | chrome | SSIM | seuil (moy/%/cell/chrome) | echec |", "|---|---|---|---|---:|---:|---:|---:|---:|---|---|"]
     for i, r in enumerate(rows, 1):
         q, l = r["res"], r["lim"]
@@ -214,8 +214,9 @@ def main():
         md += ["", "## Captures manquantes", ""] + ["- %s -> %s%s.png" % (p["apk"], prefix, p["godot"]) for p in missing]
     reasons = {}
     for p in skipped:
-        reasons.setdefault(p.get("reason", "?"), []).append(p["apk"])
-    md += ["", "## Non comparables", ""]
+        label = "Comparaison intégrale" if p.get("diagnostic") else "Remplacement fonctionnel"
+        reasons.setdefault(label, []).append(p["apk"])
+    md += ["", "## Inventaire complémentaire", ""]
     for k, v in sorted(reasons.items(), key=lambda kv: -len(kv[1])):
         md.append("- %d : %s" % (len(v), k))
     open(os.path.join(OUT, tag + ".md"), "w", encoding="utf8").write("\n".join(md) + "\n")

@@ -51,7 +51,7 @@ from web_smoke import ALLOW, NO_AUDIO_ALLOW, pt, wait_for_game_boot  # noqa: E40
 
 SHOTS_DEFAULT = os.path.join(ROOT, "docs", "reference", "web", "online")
 URL = "http://127.0.0.1:%d/"
-TILE_X = {pack: 786 + 331 * i for i, pack in enumerate((
+TILE_X = {pack: 455 + 331 * i for i, pack in enumerate((
     "tools", "players-choice", "hidden-heroes", "next-level", "crash-landing",
     "players-choice-wiki",
 ))}
@@ -494,7 +494,7 @@ class Client:
         if any(TILE_X[p] >= 1600 for p in packs):
             for _ in range(2):
                 self.drag(1600, 700, 350, 700, 1.5)
-            offset = 1368 - 331 * (len(TILE_X) + 1)  # Power-Up compris
+            offset = 1368 - 331 * len(TILE_X)
             for p in packs:
                 if TILE_X[p] >= 1600:
                     self.click(TILE_X[p] + offset, 600, 1.0)

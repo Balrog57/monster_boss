@@ -80,7 +80,7 @@ def capture(site, out):
             page.on("console", receive)
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(f"http://127.0.0.1:{server.server_port}/")
-            deadline = time.monotonic() + 1200
+            deadline = time.monotonic() + 2400
             while not done and time.monotonic() < deadline:
                 page.wait_for_timeout(250)
             browser.close()
@@ -97,5 +97,11 @@ if __name__ == "__main__":
     print(out, flush=True)
     with tempfile.TemporaryDirectory(prefix="bm-capture-") as tmp:
         capture(export(Path(tmp) / "project"), out)
-    sys.exit(subprocess.call([sys.executable, str(Path(__file__).with_name("image_diff.py")),
-                              "--check", f"--godot-dir=web/{out.name}", f"--tag={out.name}"]))
+    baseline = subprocess.call([sys.executable, str(Path(__file__).with_name("image_diff.py")),
+                                "--check", f"--godot-dir=web/{out.name}", f"--tag={out.name}"])
+    args = [sys.executable, str(Path(__file__).with_name("corpus.py")), str(out)]
+    cycles = dest / "evidence226"
+    if cycles.is_dir():
+        args.extend(["--cycles", str(cycles)])
+    corpus = subprocess.call(args)
+    sys.exit(baseline or corpus)

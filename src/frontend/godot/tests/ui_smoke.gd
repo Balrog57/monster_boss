@@ -3544,18 +3544,26 @@ func _check_apk_gaps() -> void:
 	_check(ghost != null and ghost.visible and fcard._frozen == null, "degel : le voile de glace doit rester le temps de son fondu")
 	fcard.queue_free()
 	# --- choix de cartes : carrousel central ; autre chose que des cartes : boutons pierre
+	var was_skip: bool = board.skip_animations
+	board.skip_animations = false
 	G["pendingChoice"] = {"type": "ui-test", "playerId": 0, "message": "Choose one Hero", "optional": true, "options": [{"card": town[0]}, {"card": town[1]}, {"card": town[2]}]}
 	board.refresh()
 	await get_tree().process_frame
 	var btn: Button = board._popup.get_node_or_null("CardsContinue") if board._popup != null else null
 	if _check(board._popup_kind == "choice" and btn != null, "choix de cartes : pas de carrousel (popup=%s)" % board._popup_kind):
 		var cards: Array = board._popup.get_children().filter(func(c): return c is CardUI)
+		_check(btn.disabled and cards.all(func(c): return c.position.y >= 1080), "carrousel : les cartes attendent sous le plateau")
+		await _wait(0.35)
+		_check(btn.disabled and cards.all(func(c): return c.position.y >= 1080), "carrousel : depart avant le delai de 600 ms")
+		await _wait(1.7)
+		_check(not btn.disabled and cards.all(func(c): return absf(c.position.y - board.DISCARD_TOP) <= 0.11), "carrousel : arrivee des trois cartes")
 		_check(cards.size() == 3 and btn.visible and btn.text == "SKIP", "carrousel : %d cartes, bouton %s/%s (3, SKIP attendus)" % [cards.size(), btn.visible, btn.text])
 		for c in cards:
 			_check(Rect2(0, 0, 1920, 1080).encloses((c as Control).get_global_rect()), "carrousel : carte hors ecran %s" % (c as Control).get_global_rect())
 		(cards[1] as CardUI).card_clicked.emit(null)
 		_check(btn.text == "CONTINUE" and _glow(cards[1]) and not _glow(cards[0]), "carrousel : la carte choisie n'a pas de halo / CONTINUE absent")
 		_cov("cards_carousel")
+	board.skip_animations = was_skip
 	G["pendingChoice"] = {"type": "ui-test", "playerId": 0, "message": "Pick a side", "options": [{"label": "Left"}, {"label": "Right"}]}
 	board.refresh()
 	await get_tree().process_frame
@@ -4091,7 +4099,7 @@ func _check_shipped_menus() -> void:
 	_check(main.use_extensions and fresh.has("next-level") and fresh.has("crash-landing") and main.find_children("*", "CheckBox", true, false).is_empty(), "Main neuf : use_extensions vrai, tuiles %s, aucune CheckBox dans OPTIONS" % str(fresh))
 	main.use_extensions = true
 	var listed: Array = main.APK_DECKS.filter(main._tile_listed).map(func(d): return str(d["id"]))
-	_check(listed == ["power-up", "tools", "players-choice", "hidden-heroes", "next-level", "crash-landing", "players-choice-wiki"], "tuiles livrees : %s" % str(listed))
+	_check(listed == ["tools", "players-choice", "hidden-heroes", "next-level", "crash-landing", "players-choice-wiki"], "tuiles livrees : %s" % str(listed))
 	var art_ok := true
 	for d in main.APK_DECKS:
 		if d.has("art") and not ResourceLoader.exists("res://assets/ui/expansions/%s.webp" % d["art"]):
@@ -5335,14 +5343,16 @@ func _check_apk_anims() -> void:
 	board._drag = {}
 	pl.queue_free()
 	_cov("drag_pull")
-	# CardMoveBehavior : lerp 0,009 x ms par image (14,4 % a 16 ms), cible atteinte exactement
+	# CardMoveBehavior : lerp 0,009 x ms par image (14,4 % a 16 ms), arret au seuil de 0,1 pixel
 	var mv := Control.new()
 	add_child(mv)
+	for sample in [[8.33,0.072],[16.67,0.144],[33.33,0.297],[125.0,1.0]]:
+		_check(is_equal_approx(CardUI.move_amount(sample[0] / 1000.0), sample[1]), "CardMoveBehavior %s ms" % sample[0])
 	CardUI.lerp_vers(mv, "position:y", 100.0)
 	await _wait(0.1)
 	_check(mv.position.y > 40.0 and mv.position.y < 90.0, "survol : le lerp doit etre en cours apres 0,1 s (%.1f)" % mv.position.y)
-	await _wait(0.6)
-	_check(mv.position.y == 100.0, "survol : le lerp doit atteindre sa cible (%.1f)" % mv.position.y)
+	await _wait(0.95)
+	_check(absf(mv.position.y - 100.0) <= 0.1, "survol : le lerp doit atteindre sa cible (%.1f)" % mv.position.y)
 	mv.queue_free()
 	_cov("hover_lerp")
 	# ville : un heros reste en ville quand le premier part (leurre) : il glisse a sa nouvelle place au lieu de sauter

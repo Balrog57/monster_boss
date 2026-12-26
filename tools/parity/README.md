@@ -24,6 +24,8 @@ Lancer `python tools/parity/web_capture.py` après import du projet, avec les mo
 
 Les états contrôlés, les boss et les gestes proviennent de `capture_screens.gd`. Dans le scénario de liste publique, la scène simule le serveur absent sur le port 1. Les salons avec de vrais clients se testent séparément avec `tools/web_online_smoke.py`.
 
+Le second rapport `corpus.md` se trouve dans le dossier Chromium. Il mesure sans masque les 261 paires et vérifie que les deux écrans gratuits de remplacement existent. Pour demander l’identité RVB et tester le cycle de King Croak avec les prises Android fournies, exécuter `python tools/parity/corpus.py DOSSIER_CHROMIUM --cycles docs/reference/web/evidence226 --strict`. Une différence de couleur sur un seul pixel entraîne un code de sortie non nul en mode strict. Les seuils de régression sont indépendants de ce critère.
+
 ## image_diff.py : ecart image APK / Godot (phase 5)
 
 Pour mesurer les captures du navigateur, exporter le jeu puis lancer les deux commandes suivantes.
@@ -45,7 +47,7 @@ python tools/parity/image_diff.py --tighten         # serre TOUS les plafonds a 
 ```
 
 - **Entree** : `frame_pairs.json` (source versionnee, a editer a la main). Une entree par frame APK (263) : `godot` = nom de la capture (`docs/reference/godot_screens/godot_<nom>.png`,
-  produite par `src/frontend/godot/tests/capture_screens.gd`) ou `null` + `reason` (animation, contenu de partie sans capture equivalente, boutique...). Une paire peut porter des
+  produite par `src/frontend/godot/tests/capture_screens.gd`) ou `null` avec `diagnostic` (112 vues complémentaires) ou `replacement` (deux écrans payants remplacés). Une paire peut porter des
   `mask` ([x, y, l, h, raison] : zone exclue, toujours avec sa raison), des `probes` (patch RGB moyen a comparer, tolerance), des plafonds propres `max_mean` / `max_pct` / `max_cell` / `max_chrome`
   (+ `limit_reason`). `kinds` donne les defauts : `ui` (ecrans de menu : moyenne <= 2 / 255, aucune cellule > 11), `board` (plateau : `chrome` = rectangles du decor fixe, plafonds geles par `--freeze`),
   `tutorial` (idem). Les captures 1600x1000 / 1440x1080 / 2560x1080 ne sont pas comparees (le rognage central n'a pas de sens apres mise a l'echelle).

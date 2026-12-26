@@ -4048,7 +4048,7 @@ func _popup_cards(kind: String, title: String, items: Array, skip_cb: Callable =
 	var pop := _popup_begin(kind, 0.0)
 	var band := _carousel_band(pop)
 	var globe := _img(pop, UI_DIR + "top_globe.webp", Vector2(PLAY_CX - 440, 150)) # levelup_14 : bulle x 510..1430
-	var animate := kind == "target" and not skip_animations
+	var animate := kind in ["target", "choice"] and not skip_animations
 	# g2_t6, 13,0–14,8 s : le sort reste visible pendant le choix.
 	# La pile logique et sa barre attendent encore la confirmation.
 	var lead := 0.0

@@ -35,9 +35,10 @@ func _zrect() -> String: # cadre du zoom en cours (repere F) : pile = carte du d
 
 var _web_images := {}
 
-func _shot(name: String) -> void:
+func _shot(name: String, settle_frames := 3, batch := false) -> void:
 	print("SHOT ", name, " ", _zrect())
-	await _frames(3)
+	if settle_frames > 0:
+		await _frames(settle_frames)
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image() # taille native de la fenetre (--resolution) : plus de remise a l'echelle en 1920 x 1080
 	if want_size != Vector2i.ZERO and img.get_size() != want_size and not size_warned:
@@ -48,7 +49,7 @@ func _shot(name: String) -> void:
 		# Differer la compression entre les trois instants du meme mouvement
 		# pour ne pas avancer l'horloge du leurre pendant l'encodage PNG.
 		_web_images[name] = img
-		if name not in ["reveal_rooms_flipped_faceup_after_done", "bait_phase_heroes_flying_to_dungeons"]:
+		if not batch and name not in ["reveal_rooms_flipped_faceup_after_done", "bait_phase_heroes_flying_to_dungeons"]:
 			for key in _web_images:
 				var data := Marshalls.raw_to_base64((_web_images[key] as Image).save_png_to_buffer())
 				for offset in range(0, data.length(), 49152):
@@ -78,6 +79,14 @@ func _ready() -> void:
 			only = a.substr(7)
 	AudioServer.set_bus_mute(0, true)
 	await _wait(0.3)
+	if only == "extra":
+		await _extra_boards()
+		get_tree().quit(0)
+		return
+	if only == "sequence":
+		await _sequences()
+		get_tree().quit(0)
+		return
 	if only == "book":
 		CardDB.ship_all = true
 		var ids := CardData.BOOK_FACES.keys()
@@ -190,6 +199,8 @@ func _ready() -> void:
 	await _lot3_shots() # quit2, mp_newgame
 	await _gesture_shots() # zooms au geste (appui long / tap)
 	await _lot6b_shots() # file d'entree, DONE a minuterie, horloge de la barre
+	await _extra_boards()
+	await _sequences()
 	print("ALL GODOT SCREENS CAPTURED: ", n_shots)
 	if not OS.has_feature("web"):
 		get_tree().quit(0) # Playwright ferme lui-meme la page Web et son contexte audio
@@ -1640,8 +1651,21 @@ func _tut_scene(ov, key: String) -> void:
 		if TUTORIAL_SHOTS.has(tag):
 			await _tut_pump(ov, 0.4) # fondu d'ouverture termine, mains en place
 			await _shot(str(TUTORIAL_SHOTS[tag]))
+			if tag == "intro1:1":
+				# Même horloge que le jeu, un cycle entier sans pilotage par la fréquence du navigateur.
+				var start: float = ov._king_t
+				for sample in 7:
+					var pose := int(ov._king_t * 8.0) % 7
+					if ov._king.texture.region.position != ov.KING_REGIONS[pose]:
+						push_error("Pose de tutoriel inattendue")
+					await _shot("king_pose_%d" % pose, 1, sample < 6)
+					ov.step(0.125)
+				if not is_equal_approx(ov._king_t - start, 0.875):
+					push_error("Duree du cycle de tutoriel incorrecte")
 		idx += 1
 		ov.tap()
+		if ov._scene == null:
+			await _between_dialogues(key)
 		await _tut_pump(ov, 0.1)
 
 ## Un geste du joueur simule une fois les consignes terminees : choix en attente, reponse a la pile, construction, passe.
@@ -1730,10 +1754,18 @@ func _tutorial_shots() -> void:
 				await _tut_pump(ov, 1.0)
 				await _shot("tutorial_discard_continue") # tut_26 de l'APK : CONTINUE + « HIT CONTINUE, MINION »
 				board._on_discard_confirm()
+				await _shot("tut_after_discard", 1)
 			continue
 		var fid: String = ov._forced_id()
 		if fid != "":
 			var hi: int = ov._hand_idx(fid)
+			if hi >= 0 and not _seen_hover and fid == ov.FIRST_ROOM and ov._done.has("build1"):
+				_seen_hover = true
+				var pit := int(ov._hand_idx(ov.THIRD_ROOM))
+				(_hand_cards()[pit] as CardUI).set_hovered(true)
+				await _wait(0.75)
+				await _shot("tut_hover_first")
+				(_hand_cards()[pit] as CardUI).set_hovered(false)
 			if fid == "BMA041":
 				if not ov._done.has("adv27"):
 					continue # les scenes p26 puis p27 passent d'abord (la partie est figee)
@@ -1831,3 +1863,288 @@ func _plateau_tuto_shots() -> void:
 	await _shot("opening_t170_cards_arriving")
 	await _wait(1.2)
 	await _shot("opening_t300_all_cards")
+
+# Captures hors bulle, avant la reprise de l'horloge manuelle.
+var _seen_hover := false
+func _between_dialogues(key: String) -> void:
+	if key not in ["build1","done1","done2","done3","adv23","adv23+","adv27","adv28","adv29","adv25"]:
+		return
+	await _shot("gap_" + key.replace("+","_detail"), 2)
+	if key == "adv25":
+		board._show_draw([_base_card(11)])
+		await _wait(1.0)
+		await _shot("tut_draw_end",0)
+		board._draw_clear()
+	if key == "done2":
+		# La carte du tutoriel est la même que celle choisie par le scénario.
+		board._show_draw([_base_card(22)])
+		await _wait(0.65)
+		await _shot("tut_draw_flip",0)
+		board._draw_clear()
+
+func _sequences() -> void:
+	await _teardown()
+	main_scene = load("res://godot/scenes/Main.tscn").instantiate()
+	add_child(main_scene)
+	await _wait(0.5)
+	main_scene.show_options()
+	await _wait(0.35)
+	await _shot("options_enter",0)
+	main_scene.show_setup(2,"online")
+	await _wait(0.6)
+	await _shot("online_expansions_free")
+	main_scene.queue_free()
+	main_scene = null
+	await _new_game()
+	_hand_n(2)
+	_arrange(_me(), [18,16,27,30,31])
+	_arrange(_foe(), [12,25,24])
+	_heroes_town(4)
+	await _settle()
+	await _shot("levelup_pre_choice")
+	board.skip_animations = false
+	var choices := []
+	for id in [42,15,12,53]:
+		choices.append({"card":_base_card(id)})
+	board._popup_cards("choice",board._source_title("BMA003","LEVEL UP"),choices)
+	await _wait(0.35)
+	await _shot("levelup_band",0,true)
+	await _wait(0.48)
+	await _shot("levelup_flight",0,true)
+	await _wait(0.32)
+	await _shot("levelup_arrival",0)
+	await _new_game()
+	_me().boss = _boss_dict("BMA003")
+	_foe().boss = _boss_dict("BMA002")
+	_hand_n(2)
+	await _settle()
+	board._open_quit_confirm()
+	await _shot("quit_enter",0)
+	await _new_game()
+	_hand_n(5)
+	board.skip_animations = false
+	gm.G.gameOver = {"winner":0,"reason":"souls"}
+	_foe().eliminated = true
+	_foe().manuallyKilled = true
+	board.refresh()
+	await _wait(0.45)
+	await _shot("winner_enter",0)
+	await _teardown()
+
+# Chaque ligne décrit un état observable de la référence, jamais un résultat attendu.
+# Ordre des salles depuis le boss, puis main, taille de la ville et geste éventuel.
+const EXTRA_STATES := {
+	0: [[13,24,31,27],[21,22,29],[22,13,29,27,54,53],3],
+	2: [[13,24,31,22],[21,22,29],[22,13,29,27,54,43],4],
+	3: [[13,30,31,27],[21,22,29],[22,13,29,27,54,53],4],
+	5: [[13,24,31],[21,22,24],[22,13,29,54],1],
+	6: [[12,24,36],[21],[22,22,13,50],2],
+	7: [[12,24],[11],[22,22,13,50],1],
+	9: [[13,24,31],[21,22,24],[22,13,29,54],1],
+	10: [[13,24,31],[21,22,24],[22,13,29,54],1],
+	11: [[13,24,31,22],[21,22,29,39],[22,13,29,27,54,18,50,53,43],1],
+	12: [[12,24,36],[21],[22,22,13,50],1],
+	14: [[13,24,31],[21,22,24],[22,13,29,54],1],
+	15: [[12,24,31],[21,22],[22,13,29,54],2],
+	16: [[13,24,31,27],[21,22,29],[22,13,27,54,53],3],
+	17: [[13,24,31],[21,22,24],[22,13,29,54],1],
+	18: [[13,24,31,27,22],[21,22,29],[22,13,27,18,53,43],3],
+	19: [[13,24,31,27,22],[21,22,29],[22,27,18,54,53],1],
+	20: [[13,24,31,27],[21,22,29],[22,13,27,54,53],3],
+	21: [[12,24,31],[21,22],[22,13,29,54],2],
+	22: [[12,24,36],[21],[22,22,13,50],1],
+	24: [[12,24],[12,18],[31,20,50,45],1],
+	25: [[12,24,22],[12,18,9],[31,20,50,45],1],
+	27: [[12,24],[21,22,31],[22,13,29,54],2],
+	28: [[12,24,31],[21,22],[22,13,29,54],2],
+	32: [[12,24,27],[11],[22,22,13,21,50],2],
+	34: [[12,24,36],[21],[22,22,13,50],2],
+	35: [[12,24,31],[21,22],[22,13,29,54],3],
+	36: [[13,24,31],[21,22,24],[22,13,29,54],3],
+	37: [[13,24,31,27],[21,22,29],[22,13,27,54,53],3],
+	39: [[12,24,36],[21,22],[22,13,29,54],4],
+	41: [[],[],[9,22,50,46],0],
+	42: [[12],[9],[22,11,50,46],2],
+	44: [[],[],[22,9,22,50,46],0],
+	45: [[12],[9],[22,11,50,46],2],
+	46: [[],[],[22,9,22,50,46],0],
+	47: [[],[],[22,9,22,50,46],0],
+	48: [[12,24,36],[21],[22,22,13,50],3],
+	49: [[12,24],[21,22],[22,13,29,54],3],
+	51: [[12],[22],[22,22,50],3],
+	55: [[12],[9],[22,22,11,50,46],2],
+	56: [[12],[9],[22,22,11,50,46],2],
+	57: [[12,24],[11],[22,22,13,50],4],
+	58: [[12,24,27],[11],[22,22,13,21,50],1],
+	59: [[12,24],[12,18],[31,20,9,50,45],3],
+	61: [[12,24],[12,18,9],[31,20,50,45],3],
+	62: [[12,24,22],[12,18,9],[31,20,31,50,45],2],
+	63: [[12,24,31],[21,22],[22,13,29,24,54],3],
+	64: [[12,24],[11],[22,22,13,21,50],3],
+	65: [[12,24,31],[21,22],[22,13,29,24,54],3],
+	66: [[13,24,31],[21,22,24],[22,13,29,27,54,53],2],
+	69: [[13,24,31,27],[21,22,29],[22,13,27,18,54,53,43],4],
+	73: [[12,24],[12,18],[31,20,9,50,45],3],
+	74: [[12,24,36],[21],[22,22,13,50],3],
+	75: [[13,24,31,27,22],[21,22,29],[22,27,18,54,53],2],
+	76: [[12,24,36],[21],[22,22,13,50],3],
+	77: [[12,24,31],[21,22],[22,13,29,24,54],3],
+	78: [[12,24,31],[21,22],[22,13,29,24,54],3],
+	79: [[12],[9],[22,22,50,46],2],
+	83: [[13,24,31],[21,22,24],[22,13,29,27,54,53],2],
+	84: [[12,24,36],[21],[22,22,13,50],3],
+	85: [[12,24],[12],[31,20,9,50,45],3],
+	86: [[],[],[9,12,22,50],0],
+	87: [[13,24,31,27],[21,22,29],[22,13,27,18,54,53,43],3],
+	88: [[12,24,31],[21,22],[22,13,29,54],2],
+	89: [[],[],[22,9,12,50,46],0],
+	91: [[13,24,31,27],[21,22,29],[22,13,27,18,54,53,43],4],
+	99: [[12,24,31],[21,22],[22,13,29,54,49],3],
+	100: [[12,24,31],[21,22],[22,13,29,54,49],3],
+	101: [[12,24,31],[21,22],[22,13,29,54,49],3],
+	103: [[12],[9],[22,22,11,50,46],2],
+	104: [[12],[9],[22,22,11,50,46],2],
+	105: [[12,24,36],[21],[22,22,13,50],3],
+	107: [[12,24,36],[21],[22,22,13,29],3],
+	110: [[13,24,31,27],[21,22,29],[22,13,27,18,54,53,43],3],
+	114: [[12,24],[11],[22,22,13,50],3]
+}
+
+func _base_card(number: int) -> Dictionary:
+	var id := "BMA%03d" % number
+	var pool: Array = CardDB.rooms if number < 40 else (CardDB.spells if number < 56 else CardDB.heroes)
+	for c in pool:
+		if c.id == id:
+			var card: Dictionary = c.duplicate(true)
+			if number < 40:
+				card.isRoom = true
+				card.faceDown = false
+			elif number < 56:
+				card.isSpell = true
+			return card
+	push_error("Carte de reference absente " + id)
+	return {}
+
+func _arrange(player: Dictionary, ids: Array) -> void:
+	player.dungeon.clear()
+	for number in ids:
+		player.dungeon.push_front([_base_card(number)])
+
+func _hold_card(index: int, pos: Vector2) -> void:
+	var c: CardUI = _hand_cards()[index]
+	board._press = {"card": c, "idx": index, "pos": c.get_global_rect().get_center()}
+	board._drag_begin()
+	if board._drag.is_empty():
+		(_hand_cards()[index] as CardUI).set_hovered(true)
+	else:
+		board._drag_move(pos)
+		# Le traitement automatique du plateau est suspendu dans cette scène.
+		for i in 30:
+			board._drag_tilt(1.0 / 60.0)
+		board._drag_move(pos)
+
+func _extra_boards() -> void:
+	for key in EXTRA_STATES:
+		await _new_game()
+		var spec: Array = EXTRA_STATES[key]
+		_arrange(_me(), spec[1])
+		_arrange(_foe(), spec[0])
+		_me().hand = spec[2].map(_base_card)
+		_foe().hand = [_base_card(50)]
+		_heroes_town(spec[3], key in [11,18,19,69,87,91,110])
+		var g: Dictionary = gm.G
+		g.setupBuild = spec[0].is_empty()
+		g.phase = "build"
+		g.activePlayer = 0
+		g.erase("buildWindow")
+		if key in [41,44,46,47,86,89] and _foe().dungeon.is_empty():
+			_arrange(_foe(),[12])
+			_foe().dungeon[0].back().faceDown = true
+			g.setupBuild = false
+		if key in [99,100,101]:
+			g.phase = "bait"
+		if key in [42,45,51]:
+			_me().dungeon[0].push_front(_base_card(9))
+		if key in [45,51,61]:
+			_me().dungeon[0].back().faceDown = true
+			_me().buildsThisTurn = 1
+		if key in [62,64,65]:
+			_me().wounds = [{"name":"Fighter","wounds":2 if key == 65 else 1}]
+		if key in [10,66]:
+			_me().souls = [CardDB.soul_entry(_base_card(56))]
+		if key < 34 or key in [88,110]:
+			g.phase = "adventure"
+			var lane := 1 if key in [6,7,11,12,18,19,20,22,24,28,32] else 0
+			var index := int({7:1,14:2,15:1,17:2,19:4,22:2,25:2,28:1}.get(key,0))
+			var hero := _base_card(74 if key in [27,28] else (56 if key in [11,25,32] else 68))
+			var hp := int({14:2,19:2,24:7,25:1}.get(key,5))
+			g.activePlayer = lane
+			if key not in [5,9,10,12,110]:
+				g.adventure = {"playerId":lane,"hero":hero,"roomIndex":index,"hp":hp,"pause":"post-damage"}
+				g.adventurePausePassed = {1:true,"1":true}
+			_foe().entrance = [_base_card(56)]
+			if key == 11:
+				for i in 4:
+					_foe().entrance.append(_base_card(60+i))
+			if lane == 0:
+				_me().entrance = [hero]
+		if key in [34,35,36,37]:
+			g.phase = "adventure"
+			_me().entrance = [_base_card(56)]
+			_foe().entrance = [_base_card(80)]
+		if key == 110:
+			g.stack = [{"id":"spell-1","type":"spell","playerId":1,"card":_base_card(44),"target":{},"resolved":false}]
+			g.stackPassed = {"1":true,1:true}
+			g.stackReturnPlayer = 1
+			g.stackActivePlayer = 0
+		await _settle()
+		if g.get("adventure",{}).has("hero"):
+			var adv: Dictionary = g.adventure
+			board._set_focus(adv.playerId, adv.roomIndex)
+			board._hero_pawn = board._create_hero_pawn(adv.hero, adv.hp)
+			board.hero_crossing_layer.add_child(board._hero_pawn)
+			board._hero_pawn.global_position = board._step_target(adv.playerId,adv.roomIndex)
+			board._process(0.15)
+			if key in [17,20,22,25,28]:
+				board._show_floating_dmg(board._hero_pawn,1)
+		var hover := {47:2,73:1,75:2,78:3,83:3,84:1,85:4,86:3,87:3,89:2,91:5,105:3}
+		if hover.has(key):
+			(_hand_cards()[hover[key]] as CardUI).set_hovered(true)
+			await _wait(0.8)
+		var drag := {41:[0,1210,680],42:[0,1210,741],74:[3,1170,679],76:[0,1200,687],77:[3,919,604],103:[3,1150,651],104:[3,1230,260]}
+		if drag.has(key):
+			var move: Array = drag[key]
+			await _hold_card(move[0],Vector2(move[1],move[2]))
+		match key:
+			0,2:
+				board._notice_reset()
+				board._notice_ai(1, {"type":"activateRoom","args":[3 if key == 0 else 0]})
+				if key == 0:
+					board._notice_zoom(_base_card(13))
+					await _wait(0.35)
+			3:
+				board._zoom_stack([_base_card(31),_base_card(30)],Vector2(960,480),Vector2(350,490),1.3)
+				await _wait(0.4)
+			5,9,39,79,88,114:
+				board._show_draw([_base_card({5:53,9:53,39:54,79:13,88:49,114:13}[key])])
+				await _wait(0.51 if key == 9 else 1.08)
+			74:
+				board._boss_zoom(1)
+				await _wait(0.45)
+			77:
+				board._slot_zoom(0,0)
+				await _wait(0.4)
+			48,69:
+				board._warn_show()
+			99,100,101:
+				board._popup_cards("choice",board._source_title("BMA022","Dark Laboratory"),[{"card":_base_card(54)},{"card":_base_card(49)}])
+				if key == 101:
+					var pick: Array = board._popup.get_children().filter(func(node): return node is CardUI)
+					pick[0].card_clicked.emit(null)
+				if key == 99:
+					board._boss_zoom(1)
+				await _wait(0.4)
+			110:
+				board._notice_ai(1, {"type":"playSpell","args":[]})
+		await _shot("extra_%03d" % key)
+	await _teardown()

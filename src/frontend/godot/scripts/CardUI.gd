@@ -280,11 +280,30 @@ static func lerp_vers(n: Node, prop: String, cible) -> void:
 	var cle := "lerp_" + prop.replace(":", "_")
 	if n.has_meta(cle) and is_instance_valid(n.get_meta(cle)):
 		(n.get_meta(cle) as Tween).kill()
-	var dep = n.get_indexed(prop)
+	var tolerance := 0.1
+	if prop == "scale":
+		tolerance = 0.01
+	elif prop == "rotation_degrees":
+		tolerance = rad_to_deg(0.001)
 	var tw := n.create_tween()
 	n.set_meta(cle, tw)
-	tw.tween_method(func(t: float): n.set_indexed(prop, lerp(dep, cible, 1.0 - pow(0.856, t / 0.016))), 0.0, 0.48, 0.48) # 0,856 = 1 - 0,009 x 16
-	tw.tween_callback(func(): n.set_indexed(prop, cible))
+	# Le temps du Tween tient compte des pauses. Une nouvelle cible repart
+	# de la valeur courante, comme UpdateAbsolute dans CardMoveBehavior.
+	var clock := [0.0]
+	tw.tween_method(func(t: float):
+		var current = n.get_indexed(prop)
+		var distance: float = current.distance_to(cible) if current is Vector2 else absf(current - cible)
+		if distance <= tolerance:
+			(n.get_meta(cle) as Tween).kill()
+			n.remove_meta(cle)
+			return
+		var amount := move_amount(t - clock[0])
+		clock[0] = t
+		n.set_indexed(prop, lerp(current, cible, amount))
+	, 0.0, 2.0, 2.0)
+
+static func move_amount(delta: float) -> float:
+	return clampf(floorf(delta * 1000.0 + 0.0001) * 0.009, 0.0, 1.0)
 
 ## Carte de la main : BoardUI choisit la carte survolee (CardHoverBehavior.ResolveCollision : centre le plus proche du pointeur parmi celles qui se chevauchent)
 ## et appelle set_hovered ; l'entree / sortie native du controle (la carte du dessus) est alors ignoree.

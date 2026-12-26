@@ -2,18 +2,22 @@
 
 ## Version livrée avec 327 cartes
 
+**La conformité visuelle à 100 % n’est pas établie.** Sur les 261 paires sans masque, aucune n’est identique en RVB. La médiane des écarts moyens de luminosité est de 6,34 sur 255. Les 149 paires historiques respectent leurs seuils. Les 112 mesures complémentaires n’ont pas de seuil de tolérance ajouté.
+
+Les plus grands écarts du complément concernent les cartes qui arrivent au passage de niveau (24,56), le zoom de Jackpot Stash et Recycling Center (24,53), les deux aperçus pendant un glissement (23,38) et la transition avant le sort du tutoriel (22,87). La pioche du tutoriel montre aussi une différence de perspective au retournement. Les captures des deux menus gratuits confirment la disparition des offres payantes. Le jeu ne présente plus la tuile Power-Up annoncée sans paquet jouable.
+
 La référence est l’APK 2.2.6, version Android 131298. Godot 4.7.2 utilise Rules à la place de la boutique, les salons Web pour le multijoueur et six compléments facultatifs. Rise of the Minibosses et Implements of Destruction ont été retirées en entier, soit 150 cartes. Les anciennes règles restent vérifiables avec les données de test hors distribution. Les 97 images provisoires et leur générateur ont été supprimés.
 
 | Vérification | Critère et résultat |
 |---|---|
 | Catalogue | 327 cartes implémentées et 327 textures chargées, aucune image provisoire. Le serveur refuse les identifiants des deux paquets retirés, y compris à deux joueurs. |
 | Régression | 26 suites Godot réussies sur 26. Les sept sélections réseau hors base, dont Tools avec et sans effets wiki, atteignent une fin de partie. Les anciens scénarios de règles chargent leur propre archive locale, exclue des images Docker et de l’export Web. |
-| Chromium en 1920 × 1080 | 149 comparaisons sur 149 réussies après les corrections. Aucune image attendue manquante. Les 114 autres vues Android restent hors mesure pour les raisons détaillées plus bas. |
+| Chromium en 1920 × 1080 | Les contrôles historiques portent sur 149 vues. Le [relevé intégral](parite-263.md) distingue les 112 comparaisons complémentaires et les deux écrans d’achat remplacés. |
 | Jeu de base | Graines 1 à 7 à deux, trois et quatre joueurs. Les 21 parties ont atteint leur terme. Les 2 758 contrôles d’état et les 21 initialisations concordent avec le code de l’APK. |
 | IA | Le contrôle `--strict-ai` donne 25 232 mesures concordantes, dont 11 170 ensembles de coups utilisables et autant d’ensembles retenus par l’IA. Aucune requête indisponible, aucune mutation par le test. La mesure distingue les décisions de cible de la pioche du pas suivant et prend en compte les réponses après Counterspell. |
 | Tutoriel | Trois relectures de quatre tours par l’oracle et 19 étapes du parcours d’interface sans saut. La première bulle laisse vides les compteurs adverses de blessures et de sorts jusqu’à la révélation du boss. |
 | Menus Android rejoués | Mesure en 1920 × 1080 contre Chromium. Écarts moyens sur 255 pour le titre 0,92, le menu 1,56, les options 1,42, la vitesse rapide 1,50 et le nombre de joueurs 2,28. Les cinq mesures passent les seuils existants. La zone Rules est exclue du menu principal. |
-| Animation de l’introduction | La première bulle donne 3,04 sur 255. Pour la seconde, cinq captures successives face à la même image Web donnent 6,35, 3,27, 3,93, 4,13 et 5,36. Deux dépassent le plafond de 4,5. Les deux moteurs utilisent sept poses à huit images par seconde, selon `TutorialIntroScene.CreateKingCroack` et `TutorialOverlay.KING_REGIONS`. La phase de l’animation reste libre. |
+| Animation de l’introduction | Face à une image fixe, deux des cinq prises Android dépassaient 4,5 sur 255. Le [relevé intégral](parite-263.md) compare chaque prise à la pose correspondante du cycle de sept images, à 8 images/s. Le déphasage au démarrage reste libre. |
 
 Cette attestation porte sur les cas mesurés. Les comparaisons utilisent les masques de contenu et les tolérances de `tools/parity/frame_pairs.json`. Les animations peuvent différer selon l’instant de capture, notamment le mouvement du personnage dans la seconde bulle du tutoriel. Les 739 décisions implicites et les 3 932 décisions passives comptabilisées séparément par le harnais ne sont pas certifiées individuellement. Les extensions wiki et les salons Web sont testés selon leurs propres règles.
 
@@ -37,7 +41,23 @@ Le jeu se lance avec `python tools/web_serve.py --rooms` après export. La page 
 
 La scène de comparaison du début de l’aventure conserve le voleur et le fou en ville comme sur la capture Android. La partie jouée avec la graine du test attire les deux héros. Sa capture distincte `adventure_phase_banner_live` attend l’apparition du bandeau et documente la transition. Elle ne sert pas au calcul de l’écart entre les deux plateaux.
 
-Les 114 images sans équivalent dans la matrice se répartissent entre 58 situations où les cartes diffèrent, 51 transitions ou instants d’animation, trois aperçus de cartes et deux écrans liés à la boutique ou au déverrouillage des extensions. La comparaison par seuils ne garantit ni une identité pixel par pixel ni l’égalité de toutes les durées.
+## Chronométrage de fin de partie
+
+Sur cette exécution de `UiSmoke` en Godot local à vitesse normale, les trois durées restent dans les tolérances du test. La colonne Android provient des films de référence. Ces mesures incluent les délais de rendu et varient d’une exécution à l’autre.
+
+| Événement | Android | Godot | Écart |
+|---|---:|---:|---:|
+| Défaite | 4,333 s | 4,262 s | −71 ms |
+| Victoire | 4,112 s | 4,163 s | +51 ms |
+| Dernier héros de l’IA après élimination du joueur | 3,733 s | 3,834 s | +101 ms |
+
+## Reproduction du contrôle visuel
+
+Lancer `python tools/parity/web_capture.py` avec les références Android dans `docs/reference/apk_orig` et `docs/reference/apk_orig2`. Le script exporte la scène de test, relève les images de Chromium et vérifie les seuils historiques. Il écrit également `corpus.md` dans le dossier de captures. Pour exiger l’égalité de chaque pixel en couleur, lancer `python tools/parity/corpus.py DOSSIER_CHROMIUM --strict --cycles docs/reference/web/evidence226`. Les cinq prises du cycle doivent alors être présentes. Le contrôle strict signale tout écart même sur les paires qui passent les seuils historiques.
+
+Les 114 références complémentaires comprennent 74 plateaux, sept vues de menus, de résultat et de transition, 31 vues du tutoriel et deux écrans de déverrouillage retirés. Les mains et les donjons sont reconstitués dans `EXTRA_STATES`. Le numéro de chaque scène reste celui de son entrée initiale dans `frame_pairs.json`, en partant de zéro. Les comparaisons utilisent le chemin Android et le nom de la scène. Plusieurs instants très rapprochés sont comparés au même état du tutoriel. Les écarts de contenu et de position restent visibles dans les mesures.
+
+Les déplacements de cartes suivent `CardMoveBehavior.UpdateAbsolute`. À chaque image, le coefficient vaut 0,009 fois le nombre entier de millisecondes écoulées, limité à 1. Les seuils d’arrêt sont 0,1 pixel, 0,001 radian et 0,01 pour l’échelle. Le sélecteur de choix utilise aussi le délai de 600 ms du sélecteur de cibles avant l’arrivée échelonnée des cartes. Les tests de l’interface vérifient le délai, l’arrivée et la sélection.
 
 ## Premier contrôle local du 26 décembre 2026
 
@@ -227,7 +247,7 @@ Tools of Hero-Kind | 25 / 26 | 25 APK hors export | 20 objets, 4 salles et 1 sor
 Rise of the Minibosses | 121 / 166 | 14 wiki, 107 provisoires | 77/79 hors héros et miniboss en simulation interne. Minotaur Catacombs et Kazanna non vus. 51 révélations, 109 promotions. | Fermé, non joué
 Implements of Destruction | 29 / 29 | 28 wiki, Laser Drill provisoire | Catalogue conforme au fichier local. Effets complets en partie non vérifiés. | Fermé, non joué
 Player’s Choice wiki | 6 / 6 | 6 wiki hors export | Complément distinct du paquet APK. Catalogue conforme au fichier local. Effets complets non vérifiés. | Fermé, non joué
-Power-Up Pack | Aucun paquet local | Tuile uniquement | COMING SOON. Aucune carte à vérifier dans le catalogue. | Indisponible
+Power-Up Pack | Aucun paquet local | Tuile retirée | Aucune carte dans le catalogue. | Indisponible
 
 Les cartes absentes des journaux de simulation ont passé les tests ciblés. Voir les assertions 980, 1021, 1027 et 1038 pour les quatre boss TNL, 1490 et 1502 pour les boss CRL, 1857 et 1918 pour Kazanna et Minotaur Catacombs. Kazanna de RMB est distincte de TNL007.
 
