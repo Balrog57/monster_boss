@@ -5243,11 +5243,14 @@ func _drag_begin() -> void:
 	# APK (CardExtractBehavior.ExtractCard) : la carte tiree reprend l'echelle de la main (ToScale = NormalScale, rotation 0), cadre noir fin ;
 	# la grande apercu 350 x 490 est le zoom de pile / de tap, pas le glisser.
 	var prev := UiKit.zoom_card(hand[idx], HAND_CARD, greyed, 4.0)
-	prev.modulate = Color(1, 1, 1, 0.96)
 	# X-P06, CardShadowBehavior.cs : card_shadow sous la carte, decalee de (40, 70) a l'echelle 0,5 (Lerp sur 0,37..0,5), opacite 0,75, meme echelle que la carte
 	var shadow := _img(_ui_layer, "res://assets/ui/ingame/card_shadow.webp", Vector2.ZERO, HAND_CARD)
 	shadow.modulate.a = 0.75
 	_ui_layer.add_child(prev)
+	# CardMoveBehavior.UpdateAbsolute part du zoom courant lors de l'extraction.
+	prev.pivot_offset = prev.size / 2.0
+	if is_instance_valid(ci):
+		prev.scale = ci.scale
 	_drag = {"idx": idx, "preview": prev, "frames": [], "shadow": shadow}
 	# CardRotationBehavior.UpdateCardDragEffect (cs:84-96) : a l'appui le centre de la carte glisse vers le doigt (Lerp a 18 x dt par image) jusqu'a l'atteindre (carre < 0,01), puis la suit
 	var from = (ci as Control).get_global_transform() * ((ci as Control).size / 2.0) if is_instance_valid(ci) else _press.get("from")
@@ -5273,12 +5276,16 @@ func _drag_tilt(delta := 1.0 / 60.0) -> void:
 	var dx: float = float(_drag.get("lx", prev.position.x)) - prev.position.x
 	_drag["lx"] = prev.position.x
 	prev.pivot_offset = prev.size / 2.0
-	prev.scale.x = cos(clampf(dx * 0.005, -0.3927, 0.3927))
+	var zoom := lerpf(prev.scale.y, 1.0, CardUI.move_amount(delta))
+	if absf(zoom - 1.0) < 0.01:
+		zoom = 1.0
+	prev.scale = Vector2(zoom * cos(clampf(dx * 0.005, -0.3927, 0.3927)), zoom)
 	_drag_shadow()
 
 func _drag_move(pos: Vector2) -> void:
 	var prev: Control = _drag["preview"]
-	var goal := Vector2(clampf(pos.x - prev.size.x / 2.0, 0.0, 1920.0 - prev.size.x), clampf(pos.y - prev.size.y * 0.62, 0.0, 1080.0 - prev.size.y))
+	# CardRotationBehavior.cs:89 garde le centre sous le doigt, meme au bord.
+	var goal := pos - prev.size / 2.0
 	_drag["goal"] = goal
 	if not bool(_drag.get("pull", false)):
 		prev.position = goal
@@ -5293,7 +5300,7 @@ func _drag_shadow() -> void:
 	var prev: Control = _drag["preview"]
 	sh.pivot_offset = HAND_CARD / 2.0
 	sh.position = prev.position + prev.size / 2.0 - HAND_CARD / 2.0 + Vector2(40, 70)
-	sh.scale.x = prev.scale.x
+	sh.scale = prev.scale
 
 ## (Re)allume les cibles du glisser : emplacements de salle acceptes (le prochain emplacement libre + les salles recouvrables) ou
 ## zones du plateau des cibles d'un sort. Appele au debut du glisser et apres chaque rafraichissement (les noeuds changent).
@@ -5309,7 +5316,13 @@ func _drag_refresh() -> void:
 		return
 	var cards := hand_layer.get_children().filter(func(c): return not c.is_queued_for_deletion())
 	if idx < cards.size():
-		(cards[idx] as Control).modulate.a = 0.3 # la carte quitte la main
+		# CardExtractBehavior.ExtractCard deplace la carte hors de la main.
+		# Garder sa place dans la disposition sans dessiner un second exemplaire.
+		var source := cards[idx] as Control
+		if _drag.get("source") != source:
+			_drag["source"] = source
+			_drag["alpha"] = source.modulate.a
+		source.modulate.a = 0.0
 	var seen := {}
 	if bool((hand[idx] as Dictionary).get("isRoom", false)):
 		var dungeon: Array = ((game_manager.G["players"] as Dictionary)[_my_pid()] as Dictionary).get("dungeon", [])
@@ -5402,6 +5415,8 @@ func _drag_clear() -> void:
 	for f in (_drag["frames"] as Array):
 		if is_instance_valid(f):
 			(f as Node).queue_free()
+	if is_instance_valid(_drag.get("source")):
+		(_drag["source"] as Control).modulate.a = _drag["alpha"]
 	if is_instance_valid(_drag["preview"]):
 		(_drag["preview"] as Node).queue_free()
 	if is_instance_valid(_drag.get("shadow")):

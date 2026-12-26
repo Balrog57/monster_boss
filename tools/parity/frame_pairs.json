@@ -687,7 +687,8 @@
    "max_cell": 60.1,
    "max_chrome": 6.1,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 4.3, pire cellule 52) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 4.3, pire cellule 52) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_040"
   },
   {
    "apk": "apk_orig/build_drag_card_valid_slot_highlight.png",
@@ -1955,7 +1956,8 @@
    ],
    "max_mean": 1.4,
    "max_cell": 2.9,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_115"
   },
   {
    "apk": "apk_orig2/01_mainmenu.png",
@@ -1972,7 +1974,8 @@
    ],
    "max_mean": 2.2,
    "max_cell": 10.5,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_116"
   },
   {
    "apk": "apk_orig2/02_options.png",
@@ -2009,7 +2012,8 @@
    ],
    "max_mean": 2.4,
    "max_cell": 11.2,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_119"
   },
   {
    "apk": "apk_orig2/05_credits_t1.png",
@@ -2059,7 +2063,8 @@
    ],
    "max_mean": 2.4,
    "max_cell": 11.2,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_123"
   },
   {
    "apk": "apk_orig2/10_tut_a.png",
@@ -2068,7 +2073,8 @@
    "match": 3.6,
    "max_mean": 5.1,
    "max_cell": 35.8,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_124"
   },
   {
    "apk": "apk_orig2/levelup_06.png",
@@ -2292,7 +2298,8 @@
    ],
    "max_mean": 2.2,
    "max_cell": 10.5,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_133"
   },
   {
    "apk": "apk_orig2/mp1.png",
@@ -2309,7 +2316,8 @@
    "kind": "ui",
    "max_mean": 2.2,
    "max_cell": 8.3,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_135"
   },
   {
    "apk": "apk_orig2/mp_friends.png",
@@ -2380,7 +2388,8 @@
    "max_mean": 7.6,
    "max_cell": 36.5,
    "max_chrome": 3.1,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_140"
   },
   {
    "apk": "apk_orig2/quit1.png",
@@ -2462,7 +2471,8 @@
    ],
    "max_mean": 1.4,
    "max_cell": 2.9,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_143"
   },
   {
    "apk": "apk_orig2/tut_100.png",
@@ -2472,17 +2482,20 @@
    "max_mean": 6.5,
    "max_cell": 38.2,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 5.3, pire cellule 33) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 5.3, pire cellule 33) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_144"
   },
   {
    "apk": "apk_orig2/tut_101.png",
    "godot": null,
-   "diagnostic": "gap_adv23_detail"
+   "diagnostic": "gap_adv23_detail",
+   "sample": "take_145"
   },
   {
    "apk": "apk_orig2/tut_102.png",
    "godot": null,
-   "diagnostic": "gap_adv23_detail"
+   "diagnostic": "gap_adv23_detail",
+   "sample": "take_146"
   },
   {
    "apk": "apk_orig2/tut_103.png",
@@ -2492,7 +2505,8 @@
    "max_mean": 6.8,
    "max_cell": 38.1,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 5.6, pire cellule 33) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 5.6, pire cellule 33) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_147"
   },
   {
    "apk": "apk_orig2/tut_104.png",
@@ -2501,7 +2515,8 @@
    "match": 2.0,
    "max_mean": 3.7,
    "max_cell": 30.1,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_148"
   },
   {
    "apk": "apk_orig2/tut_105.png",
@@ -2510,7 +2525,8 @@
    "match": 1.7,
    "max_mean": 3.4,
    "max_cell": 17.2,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_149"
   },
   {
    "apk": "apk_orig2/tut_106.png",
@@ -2519,7 +2535,8 @@
    "match": 1.9,
    "max_mean": 3.6,
    "max_cell": 26.4,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_150"
   },
   {
    "apk": "apk_orig2/tut_107.png",
@@ -2528,7 +2545,8 @@
    "match": 1.7,
    "max_mean": 3.4,
    "max_cell": 16.5,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_151"
   },
   {
    "apk": "apk_orig2/tut_108.png",
@@ -2537,7 +2555,8 @@
    "match": 1.8,
    "max_mean": 3.6,
    "max_cell": 23.4,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_152"
   },
   {
    "apk": "apk_orig2/tut_109.png",
@@ -2546,7 +2565,8 @@
    "match": 2.0,
    "max_mean": 3.7,
    "max_cell": 27.9,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_153"
   },
   {
    "apk": "apk_orig2/tut_11.png",
@@ -2555,7 +2575,8 @@
    "match": 2.9,
    "max_mean": 4.6,
    "max_cell": 31.4,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_154"
   },
   {
    "apk": "apk_orig2/tut_110.png",
@@ -2564,7 +2585,8 @@
    "match": 2.1,
    "max_mean": 4.9,
    "max_cell": 40.0,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_155"
   },
   {
    "apk": "apk_orig2/tut_111.png",
@@ -2573,7 +2595,8 @@
    "match": 2.2,
    "max_mean": 4.9,
    "max_cell": 40.0,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_156"
   },
   {
    "apk": "apk_orig2/tut_112.png",
@@ -2582,7 +2605,8 @@
    "match": 2.2,
    "max_mean": 5.0,
    "max_cell": 40.0,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_157"
   },
   {
    "apk": "apk_orig2/tut_113.png",
@@ -2591,7 +2615,8 @@
    "match": 2.2,
    "max_mean": 4.9,
    "max_cell": 40.0,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_158"
   },
   {
    "apk": "apk_orig2/tut_114.png",
@@ -2600,7 +2625,8 @@
    "match": 2.2,
    "max_mean": 5.0,
    "max_cell": 40.0,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_159"
   },
   {
    "apk": "apk_orig2/tut_115.png",
@@ -2609,12 +2635,14 @@
    "match": 2.2,
    "max_mean": 5.0,
    "max_cell": 40.0,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_160"
   },
   {
    "apk": "apk_orig2/tut_116.png",
    "godot": null,
-   "diagnostic": "gap_adv27"
+   "diagnostic": "gap_adv27",
+   "sample": "take_161"
   },
   {
    "apk": "apk_orig2/tut_117.png",
@@ -2623,7 +2651,8 @@
    "match": 2.2,
    "max_mean": 5.3,
    "max_cell": 47.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_162"
   },
   {
    "apk": "apk_orig2/tut_118.png",
@@ -2632,7 +2661,8 @@
    "match": 2.0,
    "max_mean": 5.1,
    "max_cell": 38.7,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_163"
   },
   {
    "apk": "apk_orig2/tut_119.png",
@@ -2641,7 +2671,8 @@
    "match": 2.2,
    "max_mean": 5.3,
    "max_cell": 47.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_164"
   },
   {
    "apk": "apk_orig2/tut_12.png",
@@ -2659,7 +2690,8 @@
    "match": 2.1,
    "max_mean": 5.2,
    "max_cell": 38.7,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_166"
   },
   {
    "apk": "apk_orig2/tut_121.png",
@@ -2668,7 +2700,8 @@
    "match": 2.2,
    "max_mean": 5.3,
    "max_cell": 47.5,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_167"
   },
   {
    "apk": "apk_orig2/tut_122.png",
@@ -2687,12 +2720,14 @@
   {
    "apk": "apk_orig2/tut_124.png",
    "godot": null,
-   "diagnostic": "gap_adv29"
+   "diagnostic": "gap_adv29",
+   "sample": "take_170"
   },
   {
    "apk": "apk_orig2/tut_125.png",
    "godot": null,
-   "diagnostic": "gap_adv29"
+   "diagnostic": "gap_adv29",
+   "sample": "take_171"
   },
   {
    "apk": "apk_orig2/tut_126.png",
@@ -2711,12 +2746,14 @@
   {
    "apk": "apk_orig2/tut_128.png",
    "godot": null,
-   "diagnostic": "gap_adv25"
+   "diagnostic": "gap_adv25",
+   "sample": "take_174"
   },
   {
    "apk": "apk_orig2/tut_129.png",
    "godot": null,
-   "diagnostic": "gap_adv25"
+   "diagnostic": "gap_adv25",
+   "sample": "take_175"
   },
   {
    "apk": "apk_orig2/tut_13.png",
@@ -2725,7 +2762,8 @@
    "match": 2.9,
    "max_mean": 4.6,
    "max_cell": 31.5,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_176"
   },
   {
    "apk": "apk_orig2/tut_14.png",
@@ -2734,7 +2772,8 @@
    "match": 2.8,
    "max_mean": 4.8,
    "max_cell": 46.4,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_177"
   },
   {
    "apk": "apk_orig2/tut_15.png",
@@ -2744,7 +2783,8 @@
    "max_mean": 9.1,
    "max_cell": 82.8,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 7.6, pire cellule 72) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 7.6, pire cellule 72) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_178"
   },
   {
    "apk": "apk_orig2/tut_16.png",
@@ -2763,7 +2803,8 @@
    "match": 2.9,
    "max_mean": 4.6,
    "max_cell": 31.5,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_180"
   },
   {
    "apk": "apk_orig2/tut_18.png",
@@ -2782,7 +2823,8 @@
    "match": 3.7,
    "max_mean": 5.4,
    "max_cell": 37.1,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_182"
   },
   {
    "apk": "apk_orig2/tut_20.png",
@@ -2792,7 +2834,8 @@
    "max_mean": 6.7,
    "max_cell": 68.4,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 5.5, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 5.5, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_183"
   },
   {
    "apk": "apk_orig2/tut_21.png",
@@ -2801,7 +2844,8 @@
    "match": 2.8,
    "max_mean": 5.2,
    "max_cell": 53.8,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_184"
   },
   {
    "apk": "apk_orig2/tut_22.png",
@@ -2810,7 +2854,8 @@
    "match": 1.9,
    "max_mean": 4.9,
    "max_cell": 42.9,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_185"
   },
   {
    "apk": "apk_orig2/tut_23.png",
@@ -2820,7 +2865,8 @@
    "max_mean": 8.5,
    "max_cell": 50.8,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 7.1, pire cellule 44) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 7.1, pire cellule 44) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_186"
   },
   {
    "apk": "apk_orig2/tut_24.png",
@@ -2830,7 +2876,8 @@
    "max_mean": 7.7,
    "max_cell": 31.2,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 6.4, pire cellule 27) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 6.4, pire cellule 27) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_187"
   },
   {
    "apk": "apk_orig2/tut_25.png",
@@ -2840,7 +2887,8 @@
    "max_mean": 8.3,
    "max_cell": 50.8,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 6.9, pire cellule 44) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 6.9, pire cellule 44) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_188"
   },
   {
    "apk": "apk_orig2/tut_26.png",
@@ -2859,7 +2907,8 @@
    "match": 2.7,
    "max_mean": 4.9,
    "max_cell": 27.3,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_190"
   },
   {
    "apk": "apk_orig2/tut_28.png",
@@ -2868,7 +2917,8 @@
    "match": 2.2,
    "max_mean": 4.7,
    "max_cell": 26.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_191"
   },
   {
    "apk": "apk_orig2/tut_29.png",
@@ -2877,27 +2927,32 @@
    "match": 2.1,
    "max_mean": 4.8,
    "max_cell": 26.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_192"
   },
   {
    "apk": "apk_orig2/tut_30.png",
    "godot": null,
-   "diagnostic": "gap_build1"
+   "diagnostic": "gap_build1",
+   "sample": "take_193"
   },
   {
    "apk": "apk_orig2/tut_31.png",
    "godot": null,
-   "diagnostic": "gap_build1"
+   "diagnostic": "gap_build1",
+   "sample": "take_194"
   },
   {
    "apk": "apk_orig2/tut_32.png",
    "godot": null,
-   "diagnostic": "gap_build1"
+   "diagnostic": "gap_build1",
+   "sample": "take_195"
   },
   {
    "apk": "apk_orig2/tut_33.png",
    "godot": null,
-   "diagnostic": "gap_build1"
+   "diagnostic": "gap_build1",
+   "sample": "take_196"
   },
   {
    "apk": "apk_orig2/tut_34_drag.png",
@@ -2911,7 +2966,8 @@
    "match": 2.3,
    "max_mean": 5.4,
    "max_cell": 24.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_198"
   },
   {
    "apk": "apk_orig2/tut_36_drag.png",
@@ -2920,7 +2976,8 @@
    "match": 2.3,
    "max_mean": 5.4,
    "max_cell": 24.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_199"
   },
   {
    "apk": "apk_orig2/tut_37.png",
@@ -2929,17 +2986,20 @@
    "match": 2.3,
    "max_mean": 5.4,
    "max_cell": 24.7,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_200"
   },
   {
    "apk": "apk_orig2/tut_38.png",
    "godot": null,
-   "diagnostic": "gap_build1"
+   "diagnostic": "gap_build1",
+   "sample": "take_201"
   },
   {
    "apk": "apk_orig2/tut_39_drag.png",
    "godot": null,
-   "diagnostic": "tut_hover_first"
+   "diagnostic": "tut_hover_first",
+   "sample": "take_202"
   },
   {
    "apk": "apk_orig2/tut_40.png",
@@ -2948,12 +3008,14 @@
    "match": 2.3,
    "max_mean": 5.4,
    "max_cell": 24.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_203"
   },
   {
    "apk": "apk_orig2/tut_41_drag.png",
    "godot": null,
-   "diagnostic": "tut_hover_first"
+   "diagnostic": "tut_hover_first",
+   "sample": "take_204"
   },
   {
    "apk": "apk_orig2/tut_42.png",
@@ -2962,7 +3024,8 @@
    "match": 2.3,
    "max_mean": 5.4,
    "max_cell": 24.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_205"
   },
   {
    "apk": "apk_orig2/tut_43.png",
@@ -2971,12 +3034,14 @@
    "match": 2.3,
    "max_mean": 5.3,
    "max_cell": 24.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_206"
   },
   {
    "apk": "apk_orig2/tut_44.png",
    "godot": null,
-   "diagnostic": "gap_build1"
+   "diagnostic": "gap_build1",
+   "sample": "take_207"
   },
   {
    "apk": "apk_orig2/tut_45.png",
@@ -2985,7 +3050,8 @@
    "match": 2.8,
    "max_mean": 4.8,
    "max_cell": 35.4,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_208"
   },
   {
    "apk": "apk_orig2/tut_46.png",
@@ -2994,22 +3060,26 @@
    "match": 1.7,
    "max_mean": 4.4,
    "max_cell": 45.0,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_209"
   },
   {
    "apk": "apk_orig2/tut_47.png",
    "godot": null,
-   "diagnostic": "gap_done1"
+   "diagnostic": "gap_done1",
+   "sample": "take_210"
   },
   {
    "apk": "apk_orig2/tut_48.png",
    "godot": null,
-   "diagnostic": "gap_done1"
+   "diagnostic": "gap_done1",
+   "sample": "take_211"
   },
   {
    "apk": "apk_orig2/tut_49.png",
    "godot": null,
-   "diagnostic": "gap_done1"
+   "diagnostic": "gap_done1",
+   "sample": "take_212"
   },
   {
    "apk": "apk_orig2/tut_50.png",
@@ -3018,7 +3088,8 @@
    "match": 2.8,
    "max_mean": 4.6,
    "max_cell": 25.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_213"
   },
   {
    "apk": "apk_orig2/tut_51.png",
@@ -3027,7 +3098,8 @@
    "match": 2.4,
    "max_mean": 4.6,
    "max_cell": 24.8,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_214"
   },
   {
    "apk": "apk_orig2/tut_52.png",
@@ -3036,7 +3108,8 @@
    "match": 2.2,
    "max_mean": 4.5,
    "max_cell": 24.8,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_215"
   },
   {
    "apk": "apk_orig2/tut_53.png",
@@ -3045,7 +3118,8 @@
    "match": 2.2,
    "max_mean": 4.6,
    "max_cell": 24.8,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_216"
   },
   {
    "apk": "apk_orig2/tut_54.png",
@@ -3059,17 +3133,20 @@
   {
    "apk": "apk_orig2/tut_55.png",
    "godot": null,
-   "diagnostic": "gap_done2"
+   "diagnostic": "gap_done2",
+   "sample": "take_218"
   },
   {
    "apk": "apk_orig2/tut_56.png",
    "godot": null,
-   "diagnostic": "gap_done2"
+   "diagnostic": "gap_done2",
+   "sample": "take_219"
   },
   {
    "apk": "apk_orig2/tut_57.png",
    "godot": null,
-   "diagnostic": "gap_done2"
+   "diagnostic": "gap_done2",
+   "sample": "take_220"
   },
   {
    "apk": "apk_orig2/tut_58.png",
@@ -3084,7 +3161,8 @@
    "max_mean": 10.5,
    "max_cell": 68.3,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 8.8, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 8.8, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_222"
   },
   {
    "apk": "apk_orig2/tut_60.png",
@@ -3094,7 +3172,8 @@
    "max_mean": 10.5,
    "max_cell": 68.3,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 8.8, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 8.8, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_223"
   },
   {
    "apk": "apk_orig2/tut_61.png",
@@ -3104,7 +3183,8 @@
    "max_mean": 10.4,
    "max_cell": 68.3,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 8.7, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 8.7, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_224"
   },
   {
    "apk": "apk_orig2/tut_62.png",
@@ -3114,7 +3194,8 @@
    "max_mean": 10.2,
    "max_cell": 68.3,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 8.6, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 8.6, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_225"
   },
   {
    "apk": "apk_orig2/tut_63.png",
@@ -3124,7 +3205,8 @@
    "max_mean": 10.4,
    "max_cell": 68.3,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 8.7, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 8.7, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_226"
   },
   {
    "apk": "apk_orig2/tut_64.png",
@@ -3134,7 +3216,8 @@
    "max_mean": 10.1,
    "max_cell": 68.3,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 8.5, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 8.5, pire cellule 59) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_227"
   },
   {
    "apk": "apk_orig2/tut_65.png",
@@ -3144,7 +3227,8 @@
    "max_mean": 7.3,
    "max_cell": 44.3,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 6.1, pire cellule 38) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 6.1, pire cellule 38) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_228"
   },
   {
    "apk": "apk_orig2/tut_66.png",
@@ -3154,7 +3238,8 @@
    "max_mean": 6.1,
    "max_cell": 40.9,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 5.0, pire cellule 35) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 5.0, pire cellule 35) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_229"
   },
   {
    "apk": "apk_orig2/tut_67.png",
@@ -3164,7 +3249,8 @@
    "max_mean": 6.7,
    "max_cell": 44.3,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 5.5, pire cellule 38) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 5.5, pire cellule 38) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_230"
   },
   {
    "apk": "apk_orig2/tut_68.png",
@@ -3174,7 +3260,8 @@
    "max_mean": 6.5,
    "max_cell": 40.9,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 5.4, pire cellule 35) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 5.4, pire cellule 35) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_231"
   },
   {
    "apk": "apk_orig2/tut_69.png",
@@ -3183,7 +3270,8 @@
    "match": 2.5,
    "max_mean": 5.3,
    "max_cell": 26.7,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_232"
   },
   {
    "apk": "apk_orig2/tut_70.png",
@@ -3192,7 +3280,8 @@
    "match": 2.3,
    "max_mean": 5.2,
    "max_cell": 26.7,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_233"
   },
   {
    "apk": "apk_orig2/tut_71.png",
@@ -3206,27 +3295,32 @@
   {
    "apk": "apk_orig2/tut_72.png",
    "godot": null,
-   "diagnostic": "gap_done3"
+   "diagnostic": "gap_done3",
+   "sample": "take_235"
   },
   {
    "apk": "apk_orig2/tut_73.png",
    "godot": null,
-   "diagnostic": "gap_done3"
+   "diagnostic": "gap_done3",
+   "sample": "take_236"
   },
   {
    "apk": "apk_orig2/tut_74.png",
    "godot": null,
-   "diagnostic": "gap_done3"
+   "diagnostic": "gap_done3",
+   "sample": "take_237"
   },
   {
    "apk": "apk_orig2/tut_75.png",
    "godot": null,
-   "diagnostic": "gap_done3"
+   "diagnostic": "gap_done3",
+   "sample": "take_238"
   },
   {
    "apk": "apk_orig2/tut_76.png",
    "godot": null,
-   "diagnostic": "gap_adv23"
+   "diagnostic": "gap_adv23",
+   "sample": "take_239"
   },
   {
    "apk": "apk_orig2/tut_77.png",
@@ -3236,7 +3330,8 @@
    "max_mean": 7.0,
    "max_cell": 46.5,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 5.8, pire cellule 40) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 5.8, pire cellule 40) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_240"
   },
   {
    "apk": "apk_orig2/tut_78.png",
@@ -3246,7 +3341,8 @@
    "max_mean": 7.3,
    "max_cell": 46.5,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 6.1, pire cellule 40) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 6.1, pire cellule 40) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_241"
   },
   {
    "apk": "apk_orig2/tut_79.png",
@@ -3256,7 +3352,8 @@
    "max_mean": 7.5,
    "max_cell": 46.5,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 6.2, pire cellule 40) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 6.2, pire cellule 40) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_242"
   },
   {
    "apk": "apk_orig2/tut_80.png",
@@ -3266,7 +3363,8 @@
    "max_mean": 7.6,
    "max_cell": 46.5,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 6.3, pire cellule 40) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 6.3, pire cellule 40) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_243"
   },
   {
    "apk": "apk_orig2/tut_81.png",
@@ -3276,7 +3374,8 @@
    "max_mean": 7.7,
    "max_cell": 46.5,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 6.4, pire cellule 40) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 6.4, pire cellule 40) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_244"
   },
   {
    "apk": "apk_orig2/tut_82.png",
@@ -3286,7 +3385,8 @@
    "max_mean": 7.7,
    "max_cell": 46.5,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 6.4, pire cellule 40) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 6.4, pire cellule 40) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_245"
   },
   {
    "apk": "apk_orig2/tut_83.png",
@@ -3296,7 +3396,8 @@
    "max_mean": 7.8,
    "max_cell": 33.9,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 6.5, pire cellule 29) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 6.5, pire cellule 29) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_246"
   },
   {
    "apk": "apk_orig2/tut_84.png",
@@ -3305,7 +3406,8 @@
    "match": 2.0,
    "max_mean": 4.8,
    "max_cell": 33.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_247"
   },
   {
    "apk": "apk_orig2/tut_85.png",
@@ -3314,7 +3416,8 @@
    "match": 1.9,
    "max_mean": 4.6,
    "max_cell": 33.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_248"
   },
   {
    "apk": "apk_orig2/tut_86.png",
@@ -3323,7 +3426,8 @@
    "match": 1.9,
    "max_mean": 4.6,
    "max_cell": 33.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_249"
   },
   {
    "apk": "apk_orig2/tut_87.png",
@@ -3332,7 +3436,8 @@
    "match": 1.9,
    "max_mean": 4.6,
    "max_cell": 33.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_250"
   },
   {
    "apk": "apk_orig2/tut_88.png",
@@ -3341,12 +3446,14 @@
    "match": 2.0,
    "max_mean": 4.6,
    "max_cell": 33.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_251"
   },
   {
    "apk": "apk_orig2/tut_89.png",
    "godot": null,
-   "diagnostic": "gap_adv23"
+   "diagnostic": "gap_adv23",
+   "sample": "take_252"
   },
   {
    "apk": "apk_orig2/tut_90.png",
@@ -3355,7 +3462,8 @@
    "match": 2.2,
    "max_mean": 5.0,
    "max_cell": 33.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_253"
   },
   {
    "apk": "apk_orig2/tut_91.png",
@@ -3364,7 +3472,8 @@
    "match": 2.2,
    "max_mean": 4.9,
    "max_cell": 33.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_254"
   },
   {
    "apk": "apk_orig2/tut_92.png",
@@ -3373,7 +3482,8 @@
    "match": 2.1,
    "max_mean": 4.9,
    "max_cell": 33.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_255"
   },
   {
    "apk": "apk_orig2/tut_93.png",
@@ -3382,7 +3492,8 @@
    "match": 2.0,
    "max_mean": 4.8,
    "max_cell": 33.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_256"
   },
   {
    "apk": "apk_orig2/tut_94.png",
@@ -3391,7 +3502,8 @@
    "match": 1.9,
    "max_mean": 4.6,
    "max_cell": 33.6,
-   "state": "chrome"
+   "state": "chrome",
+   "sample": "take_257"
   },
   {
    "apk": "apk_orig2/tut_95.png",
@@ -3401,7 +3513,8 @@
    "max_mean": 6.3,
    "max_cell": 38.2,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 5.2, pire cellule 33) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 5.2, pire cellule 33) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_258"
   },
   {
    "apk": "apk_orig2/tut_96.png",
@@ -3411,7 +3524,8 @@
    "max_mean": 6.9,
    "max_cell": 43.4,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 5.7, pire cellule 37) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 5.7, pire cellule 37) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_259"
   },
   {
    "apk": "apk_orig2/tut_97.png",
@@ -3421,7 +3535,8 @@
    "max_mean": 6.8,
    "max_cell": 38.2,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 5.6, pire cellule 33) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 5.6, pire cellule 33) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_260"
   },
   {
    "apk": "apk_orig2/tut_98.png",
@@ -3431,7 +3546,8 @@
    "max_mean": 6.8,
    "max_cell": 39.2,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 5.6, pire cellule 34) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 5.6, pire cellule 34) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_261"
   },
   {
    "apk": "apk_orig2/tut_99.png",
@@ -3441,7 +3557,8 @@
    "max_mean": 6.9,
    "max_cell": 42.1,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 5.7, pire cellule 36) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 5.7, pire cellule 36) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "take_262"
   }
  ]
 }

@@ -2734,6 +2734,9 @@ func _check_spell_drop_parity() -> void:
 	if _check(not board._drag.is_empty(), "sort a cible : glisser sur la cible impossible"):
 		board._drag["pull"] = false
 		board._drag_move(at)
+		var preview := board._drag["preview"] as Control
+		_check(preview.get_rect().get_center().is_equal_approx(at), "glisser : carte non centree sur le doigt")
+		_check(is_zero_approx(cards[idx].modulate.a), "glisser : copie dans la main")
 		board._drag_end(at)
 	# pas d'attente d'image : le glissement part du point de depot et une image lente (charge, temps accelere) l'avancerait deja trop loin
 	_check((me["hand"] as Array).size() == n0 - 1, "sort lache sur sa cible : il doit etre joue")
@@ -2741,7 +2744,7 @@ func _check_spell_drop_parity() -> void:
 		var z := board._stack_ui.get_child(0) as Control
 		var c := z.position + z.size / 2.0
 		var home := Vector2(board.STACK_CX, 498.0)
-		var drop_c := Vector2(at.x, at.y - 0.12 * board.HAND_CARD.y) # centre de la carte tenue (_drag_move : le curseur est a 62 % de sa hauteur)
+		var drop_c := at
 		_check(c.distance_to(drop_c) < c.distance_to(home), "sort joue : la carte doit partir du point de depot (%s), pas de sa place dans la pile (centre %s)" % [drop_c, c])
 		_cov("spell_from_drop_point")
 
@@ -5338,11 +5341,14 @@ func _check_apk_anims() -> void:
 	pl.size = Vector2(175, 244)
 	add_child(pl)
 	pl.position = Vector2(0, 0)
+	pl.scale = Vector2.ONE * 2.4
 	board._drag = {"preview": pl, "frames": [], "pull": true, "goal": Vector2(300, 0)}
 	board._drag_tilt(1.0 / 60.0)
+	_check(is_equal_approx(pl.scale.y, 2.1984), "extraction : zoom de 2,4 vers 1 en 16 ms")
 	_check(absf(pl.position.x - 90.0) < 0.01 and bool(board._drag["pull"]), "attraction : 18 x dt = 30 %% du chemin par image (x %.2f)" % pl.position.x)
 	for _i in 60:
 		board._drag_tilt(1.0 / 60.0)
+	_check(pl.scale.is_equal_approx(Vector2.ONE), "extraction : retour a la taille de la main")
 	_check(pl.position == Vector2(300, 0) and not bool(board._drag["pull"]), "attraction : le centre doit atteindre le doigt puis le suivre (x %.3f)" % pl.position.x)
 	board._drag = {}
 	pl.queue_free()

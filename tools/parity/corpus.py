@@ -14,9 +14,10 @@ def compare(apk, web, chrome):
     with Image.open(apk) as a, Image.open(web) as b:
         if a.size != b.size:
             raise ValueError(f"Résolutions différentes {apk} {a.size} {b.size}")
+        fingerprint = sha256(b.convert("RGB").tobytes()).digest()
         identical = ImageChops.difference(a.convert("RGB"), b.convert("RGB")).getbbox() is None
     result = measure(str(apk), str(web), [], chrome)
-    return identical, result["mean"], result["pct"], result["cell"], result["chrome"]
+    return identical, fingerprint, result["mean"], result["pct"], result["cell"], result["chrome"]
 
 
 def report(folder, output, cycles):
@@ -26,29 +27,42 @@ def report(folder, output, cycles):
     seen = set()
     rows = []
     matches = 0
-    sources = defaultdict(list)
+    manifest = json.loads((folder / "frames.json").read_text(encoding="utf8"))
+    frames, pixels = set(), set()
+    groups = defaultdict(list)
+    for pair in cfg["pairs"]:
+        original = pair.get("godot") or pair.get("diagnostic")
+        if original:
+            groups[original].append(pair)
+    repeated = {key: items for key, items in groups.items() if len(items) > 1}
+    results = {}
     for pair in cfg["pairs"]:
         apk = pair["apk"]
         if apk in seen:
             raise ValueError(f"Doublon {apk}")
         seen.add(apk)
         kind, = [k for k in labels if pair.get(k)]
-        shot = pair[kind]
+        shot = pair.get("sample", pair[kind])
         totals[kind] += 1
         path = folder / f"godot_{shot}.png"
         if kind == "replacement":
             with Image.open(Path(REF) / apk) as original, Image.open(path) as web:
                 original.verify()
                 web.verify()
-            rows.append(f"| {apk} | {shot} | Remplacement | — | — | — | — | — |")
+            rows.append(f"| {apk} | {shot} | Remplacement | — | — | — | — | — | - |")
             continue
-        board = pair.get("kind") == "board" or shot.startswith(("extra_", "gap_", "levelup_"))
+        frame = manifest[shot]
+        if type(frame) is not int or frame < 0 or frame in frames:
+            raise ValueError(f"Trame invalide ou partagée {shot} ({frame})")
+        frames.add(frame)
+        board = pair.get("kind") == "board" or pair[kind].startswith(("extra_", "gap_", "levelup_"))
         chrome = cfg["kinds"]["board"]["chrome"] if board else []
-        same, mean, pct, cell, ui = compare(Path(REF) / apk, path, chrome)
-        sources[shot].append(apk)
+        same, fingerprint, mean, pct, cell, ui = compare(Path(REF) / apk, path, chrome)
+        pixels.add(fingerprint)
+        results[apk] = (frame, fingerprint, same)
         matches += same
         ui = "—" if ui is None else f"{ui:.2f}"
-        rows.append(f"| {apk} | {shot} | {labels[kind]} | {mean:.2f} | {pct:.2f} | {cell:.2f} | {ui} | {'oui' if same else 'non'} |")
+        rows.append(f"| {apk} | {shot} | {labels[kind]} | {mean:.2f} | {pct:.2f} | {cell:.2f} | {ui} | {'oui' if same else 'non'} | {frame} |")
     if totals != {"godot": 149, "diagnostic": 112, "replacement": 2}:
         raise ValueError(f"Inventaire APK 2.2.6 inattendu {totals}")
 
@@ -56,28 +70,30 @@ def report(folder, output, cycles):
              f"Sur les 263 références, {matches}/261 images comparées sont identiques en RVB. "
              "Les deux écrans d’achat sont remplacés par la sélection gratuite des joueurs et des extensions.",
              "", "Les 149 contrôles historiques conservent leurs seuils dans image_diff.py. "
-             "Les 112 comparaisons complémentaires incluent des états reconstitués. Plusieurs prises du tutoriel "
-             "partagent le même état entre deux dialogues. Les différences de cartes, de phase et de chronologie "
+             "Les 112 comparaisons complémentaires incluent des états reconstitués. "
+             "Les différences de cartes, de phase et de chronologie "
              "restent comprises dans les mesures. Une paire mesurée ne vaut pas validation.",
              "", "La moyenne, la pire case de la grille 12 × 7 et les zones fixes du plateau donnent les écarts "
              "absolus de luminosité sur 255. La colonne % indique la surface au-delà de 16 niveaux. "
-             "Aucun masque ni redimensionnement. La dernière colonne compare tous les pixels en couleur.", ""]
-    shared = {shot: refs for shot, refs in sources.items() if len(refs) > 1}
-    different = []
-    for shot, refs in shared.items():
-        fingerprints = set()
-        for ref in refs:
-            with Image.open(Path(REF) / ref) as image:
-                fingerprints.add(sha256(image.convert("RGB").tobytes()).digest())
-        if len(fingerprints) > 1:
-            different.append(shot)
-    lines += ["## Réutilisation des captures", "",
-              f"Les 261 paires utilisent {len(sources)} vues web distinctes. "
-              f"{len(shared)} vues servent à plusieurs références. Pour {len(different)} de ces groupes, "
-              "les pixels RVB des images Android diffèrent entre eux. Une seule vue ne peut donc pas "
-              "reproduire tous ces instants à l’identique.", ""]
-    if different:
-        lines += [", ".join(f"`{shot}` ({len(shared[shot])})" for shot in sorted(different)), ""]
+             "Aucun masque ni redimensionnement. La colonne Identique compare tous les pixels en couleur.", "",
+             "## Prises indépendantes", "",
+             f"Les 261 paires utilisent {len(frames)} trames distinctes dans une exécution de Chromium. "
+             f"Elles produisent {len(pixels)} images RVB distinctes. Un écran immobile peut donner des pixels "
+             "identiques sur plusieurs trames. La colonne Trame indique le compteur de Godot.", ""]
+    lines += ["## Groupes auparavant associés à une seule prise", "",
+              "Les colonnes RVB comptent les contenus distincts de chaque côté. "
+              "La dernière colonne compte les paires identiques pixel par pixel.", "",
+              "| Ancienne prise | Références | RVB Android | Trames web | RVB web | Identiques |",
+              "|---|---:|---:|---:|---:|---:|"]
+    for key, items in repeated.items():
+        android = set()
+        for item in items:
+            with Image.open(Path(REF) / item["apk"]) as img:
+                android.add(sha256(img.convert("RGB").tobytes()).digest())
+        ticks, images, equal = zip(*(results[item["apk"]] for item in items))
+        lines.append(f"| `{key}` | {len(items)} | {len(android)} | {len(set(ticks))} | "
+                     f"{len(set(images))} | {sum(equal)} |")
+    lines.append("")
     failures = []
     if cycles:
         lines += ["## King Croak", "", "Les sept poses sont échantillonnées tous les 125 ms. "
@@ -93,13 +109,13 @@ def report(folder, output, cycles):
             failures.append("Cycle incomplet")
         for i, index in enumerate((0, 2, 3, 6, 1), 1):
             apk = cycles / f"cycle{i}New.png"
-            mean = compare(apk, poses[index], [])[1]
+            mean = compare(apk, poses[index], [])[2]
             if mean > 4.5:
                 failures.append(apk.name)
             lines.append(f"| {apk.name} | {index} | {mean:.2f} | {'oui' if mean <= 4.5 else 'non'} |")
         lines.append("")
-    lines += ["## Inventaire", "", "| APK | Capture web | Groupe | Moyenne | % | Pire case | Zones fixes | Identique |",
-              "|---|---|---|---:|---:|---:|---:|---|", *rows]
+    lines += ["## Inventaire", "", "| APK | Capture web | Groupe | Moyenne | % | Pire case | Zones fixes | Identique | Trame |",
+              "|---|---|---|---:|---:|---:|---:|---|---:|", *rows]
     output.write_text("\n".join(lines) + "\n", encoding="utf8")
     print(lines[2])
     if failures:

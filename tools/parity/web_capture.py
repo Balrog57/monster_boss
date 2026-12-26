@@ -1,5 +1,6 @@
 """Exporte la scène de test dans une copie temporaire et mesure les captures de Chromium."""
 import base64
+import json
 import os
 from pathlib import Path
 import re
@@ -45,12 +46,18 @@ def capture(site, out):
     web_serve.Handler.root = str(site.resolve())
     os.environ["WEB_SERVE_QUIET"] = "1"
     chunks, errors, count = [], [], 0
+    frames = {}
     done = False
 
     def receive(message):
         nonlocal done, count
         line = message.text
-        if line.startswith("BM_PNG "):
+        if line.startswith("BM_FRAME "):
+            _, name, number = line.split()
+            if name in frames:
+                errors.append(f"Double capture {name}")
+            frames[name] = int(number)
+        elif line.startswith("BM_PNG "):
             chunks.append(line[7:])
         elif line.startswith("BM_END "):
             name = line[7:]
@@ -81,11 +88,14 @@ def capture(site, out):
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(f"http://127.0.0.1:{server.server_port}/")
             deadline = time.monotonic() + 2400
-            while not done and time.monotonic() < deadline:
+            while not done and not errors and time.monotonic() < deadline:
                 page.wait_for_timeout(250)
             browser.close()
         finally:
             server.shutdown()
+    (out / "frames.json").write_text(json.dumps(frames, indent=2), encoding="utf8")
+    if len(set(frames.values())) != count or len(frames) != count:
+        errors.append("Nombre de trames distinctes incorrect")
     if not done or errors or chunks:
         raise RuntimeError(f"Capture incomplète ({count}) {errors[:5]}")
 

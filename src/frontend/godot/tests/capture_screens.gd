@@ -48,6 +48,7 @@ func _shot(name: String, settle_frames := 3, batch := false) -> void:
 	if OS.has_feature("web"):
 		# Differer la compression entre les trois instants du meme mouvement
 		# pour ne pas avancer l'horloge du leurre pendant l'encodage PNG.
+		print("BM_FRAME ", name, " ", Engine.get_process_frames())
 		_web_images[name] = img
 		if not batch and name not in ["reveal_rooms_flipped_faceup_after_done", "bait_phase_heroes_flying_to_dungeons"]:
 			for key in _web_images:
@@ -227,14 +228,16 @@ func _menus() -> void:
 	add_child(main_scene)
 	await _wait(0.5)
 	main_scene.show_title()
+	await _shot("take_115",1)
 	await _wait(0.3) # TAP TO START : BlinkBehavior 0,3 s, pleine opacite a t = 0,3 s
 	await _shot("title_screen_after_gameover_ok_returns_here_no_score_panel")
 	main_scene.show_menu() # l'APK montre le menu 2x2 (l'ecran titre TAP TO START est celui d'avant)
 	await _wait(0.4)
 	await _shot("menu_main_single_multiplayer_options_store")
+	await _take_series([116])
 	main_scene.show_solo_count()
 	await _wait(2.0) # l entree (eventail choisi 0,4 s, cartes ouvertes a 0,7 s) avance par image : au chargement (~1 i/s) 0,4 s reelle n en montre qu une partie ; la frame APK est l etat pose
-	await _shot("menu_player_count_carousel_4_left_2_center_3_right")
+	await _shot("menu_player_count_entry")
 	main_scene.show_options()
 	await _wait(0.4)
 	await _shot("menu_options")
@@ -247,6 +250,7 @@ func _menus() -> void:
 	main_scene._logo_stale = true # retour de REGLAGES a OPTIONS (OptionsScene.Resume : logo remplace), comme le parcours de l'APK avant 05_credits_t1
 	main_scene.show_options()
 	await _wait(0.4)
+	await _shot("take_119")
 	main_scene.find_child("Credits", true, false).pressed.emit() # OPTIONS > CREDITS (CreditsScreen.gd) : debut, puis defilement avance a la main (_process(dt)) : positions de l'APK, 26 s, 50 s (pied arrete a y = 400)
 	var cs = main_scene.find_child("CreditsScreen", true, false)
 	cs.set_process(false) # le defilement ne depend pas du temps reel : positions reproductibles a l'image pres
@@ -259,6 +263,15 @@ func _menus() -> void:
 			t_cs += 0.01
 		await _wait(0.6 if stop_name[1] == 0 else 0.1) # fondus (voile, logo) en temps reel
 		await _shot("menu_credits_start" if stop_name[1] == 0 else "menu_credits_scrolled_%ds" % stop_name[1])
+	main_scene.show_options()
+	await _wait(0.4)
+	await _shot("take_123")
+	main_scene.show_menu()
+	await _wait(0.4)
+	await _shot("take_133")
+	main_scene.show_title()
+	await _wait(0.3)
+	await _shot("take_143")
 	main_scene.show_rules() # RULES (remplace l'IN-APP STORE) : pas de frame APK, comparaison au menu 2x2 / aux autres ecrans a fleche
 	await _wait(0.4)
 	await _shot("menu_rules")
@@ -789,6 +802,9 @@ func _online_menus() -> void:
 	e.text = "KWPF"
 	await _wait(0.2)
 	await _shot("online_with_friends_room_code_entry_typed")
+	main_scene.menus.show_friends()
+	await _wait(0.4)
+	await _shot("take_135")
 	main_scene.show_solo_count("online")
 	await _wait(0.4)
 	await _shot("online_new_game_how_many_players")
@@ -1582,6 +1598,7 @@ func _phases() -> void:
 	for b in CardDB.bosses:
 		if str((b as Dictionary).get("id", "")) == "BMA001":
 			_me()["boss"] = (b as Dictionary).duplicate(true)
+	_foe().hand = [20,17,9,55,42].map(_base_card)
 	_dungeon_fill(_me(), 4)
 	await _settle()
 	mv = _plain_build()
@@ -1630,20 +1647,134 @@ func _tut_pump(ov, secs: float) -> void:
 			ov.step(0.1)
 		await _frames(1)
 
-## Lit la scene courante : photographie chaque bulle complete de TUTORIAL_SHOTS puis tape pour passer a la suite.
+# Indices du corpus Android. Pendant la frappe, le second nombre indique
+# le nombre de caracteres visibles, quelle que soit la vitesse du navigateur.
+const WRITING_SAMPLES := {
+	"intro1:0": [[124, 86]],
+	"intro1:1": [[154, 70]],
+	"intro1:2": [[176, 75]],
+	"intro2:0": [[180, 86]],
+	"intro2:2": [[182, 50]],
+	"discard:0": [[184, 42]],
+	"build1:0": [[190, 32]],
+	"build1:1": [[191, 74]],
+	"done1:0": [[208, 49]],
+	"build2:0": [[213, 7], [214, 60]],
+	"firstdraw:0": [[222, 18]],
+	"bait:0": [[228, 67]],
+	"bait:1": [[230, 56]],
+	"build3:0": [[232, 66]],
+	"adv22:0": [[240, 175]],
+}
+const READING_SAMPLES := {
+	"intro1:2": [177],
+	"intro2:2": [183],
+	"discard:0": [185],
+	"build1:1": [192],
+	"build1:0": [198, 199, 200, 203, 205, 206],
+	"done1:0": [209],
+	"build2:0": [215, 216],
+	"firstdraw:0": [223, 224, 225, 226, 227],
+	"bait:0": [229],
+	"bait:1": [231],
+	"build3:0": [233],
+	"adv22:0": [241, 242, 243, 244, 245],
+	"adv23:0": [247, 248, 249, 250, 251, 253, 254, 255, 256, 257],
+	"adv23+:0": [258, 259, 260, 261, 262, 144],
+	"adv26:0": [148, 149, 150, 151, 152, 153],
+	"adv27:0": [155, 156, 157, 158, 159, 160],
+	"adv28:0": [162, 163, 164, 166, 167],
+}
+const GAP_SAMPLES := {
+	"build1": [193, 194, 195, 196],
+	"done1": [210, 211, 212],
+	"done2": [218, 219, 220],
+	"done3": [235, 236, 237, 238],
+	"adv22": [239],
+	"adv23": [252],
+	"adv23+": [145, 146],
+	"adv29": [170, 171],
+	"adv25": [174, 175],
+}
+
+# Decalages horizontaux en pixels du doigt par rapport a son ancrage Android.
+# Attendre la phase mesuree du mouvement sans modifier le sprite.
+const HAND_OFFSETS := {
+	148:20, 149:-14, 150:6, 151:-13, 152:2, 153:12,
+	162:18, 163:-17, 164:18, 166:-19, 167:19,
+}
+const KING_POSES := {124:0, 154:3, 176:3, 177:3, 180:4, 182:4, 183:4}
+
+func _king_pose(ov, id: int) -> void:
+	if not KING_POSES.has(id):
+		return
+	for tick_index in 110:
+		if int(ov._king_t * 8.0) % 7 == KING_POSES[id]:
+			return
+		ov.step(1.0 / 120.0)
+	push_error("Pose de King Croak non atteinte")
+
+func _take_series(ids: Array, ov = null) -> void:
+	# Les prises successives du plateau montrent les anneaux de PASS TURN / DONE.
+	# Avancer uniquement leur horloge pour ne pas jouer le tour suivant.
+	var pulse: bool = not ids.is_empty() and ids[0] in [193, 201, 204, 207, 210, 218]
+	if pulse:
+		var skip: bool = board.skip_animations
+		board.skip_animations = false
+		board._tick_pulse(5.0)
+		board.skip_animations = skip
+		await _wait({201: 1.15, 207: 1.6}.get(ids[0], 0.3))
+	for j in ids.size():
+		if ov != null:
+			ov.step(0.125)
+			_king_pose(ov, ids[j])
+			if HAND_OFFSETS.has(ids[j]):
+				var pointer = ov._hands[0]
+				for tick_index in 220:
+					if absf(pointer.position.x - pointer.anchor.x - HAND_OFFSETS[ids[j]]) < 0.5:
+						break
+					ov.step(1.0 / 240.0)
+		await _wait(0.21 if pulse else 0.125)
+		await _shot("take_%03d" % ids[j], 1, j + 1 < ids.size())
+	if pulse:
+		await _wait(2.9)
+
+func _writing_samples(ov, tag: String) -> void:
+	# Les pages aventure sont deja ecrites. Fin du fondu juste avant le pointeur.
+	var instant := {"adv23:0":246, "adv26:0":147, "adv28:0":161}
+	if instant.has(tag):
+		ov.step(0.2)
+		await _shot("take_%03d" % instant[tag], 1)
+	for point in WRITING_SAMPLES.get(tag, []):
+		for step_index in 500:
+			if ov._tap_wait:
+				break
+			var visible_count := 0
+			for label in ov._scene.find_children("*", "Label", true, false):
+				visible_count = maxi(visible_count, label.visible_characters)
+			if visible_count >= point[1]:
+				break
+			ov.step(1.0 / 30.0)
+		_king_pose(ov, point[0])
+		await _shot("take_%03d" % point[0], 1)
+
 func _tut_scene(ov, key: String) -> void:
 	var idx := 0
+	var sampled := -1
 	var sc: int = ov._scene.get_instance_id()
 	var n := 0
 	while is_instance_valid(ov) and ov._scene != null and ov._scene.get_instance_id() == sc and n < 100:
 		n += 1
+		var tag := "%s:%d" % [key, idx]
+		if sampled != idx:
+			sampled = idx
+			await _writing_samples(ov, tag)
 		if not ov._tap_wait:
 			await _tut_pump(ov, 0.3)
 			if not ov._tap_wait:
 				ov.tap() # saute la frappe
 				await _tut_pump(ov, 0.1)
 				continue
-		var tag := "%s:%d" % [key, idx]
 		if TUTORIAL_SHOTS.has(tag):
 			await _tut_pump(ov, 0.4) # fondu d'ouverture termine, mains en place
 			await _shot(str(TUTORIAL_SHOTS[tag]))
@@ -1658,8 +1789,14 @@ func _tut_scene(ov, key: String) -> void:
 					ov.step(0.125)
 				if not is_equal_approx(ov._king_t - start, 0.875):
 					push_error("Duree du cycle de tutoriel incorrecte")
+		await _take_series(READING_SAMPLES.get(tag, []), ov)
+		if tag == "intro1:2":
+			board.skip_animations = false
 		idx += 1
 		ov.tap()
+		if tag == "intro1:2":
+			await _wait(4.0)
+			await _shot("take_178", 1)
 		if ov._scene == null:
 			await _between_dialogues(key)
 		await _tut_pump(ov, 0.1)
@@ -1726,7 +1863,9 @@ func _tutorial_shots() -> void:
 			continue
 		if str(G.get("phase", "")) == "boss" and me.get("boss") == null:
 			if board._boss_ready and board._confirm_btn.visible:
-				await _shot("tutorial_boss_reveal") # YOU ARE KING CROAK + PLAY BOSS MONSTER! (tut_12..16 de l'APK)
+				await _wait(board.BOSS_FLIP_TIME + 0.2)
+				await _shot("tutorial_boss_reveal")
+				board.skip_animations = true # YOU ARE KING CROAK + PLAY BOSS MONSTER! (tut_12..16 de l'APK)
 				board._confirm_btn.pressed.emit()
 			continue
 		if ov._discard_pending():
@@ -1744,8 +1883,10 @@ func _tutorial_shots() -> void:
 				await _tut_pump(ov, 0.4)
 				await _shot("tutorial_discard_wrong_card")
 				board._on_hand_card_tap(int(keep[0]), hand[int(keep[0])])
+				await _shot("take_186", 1)
 				await _tut_pump(ov, 0.4)
 				await _shot("tutorial_discard_first_pick")
+				await _take_series([187,188])
 				board._on_hand_card_tap(int(keep[1]), hand[int(keep[1])])
 				await _tut_pump(ov, 1.0)
 				await _shot("tutorial_discard_continue") # tut_26 de l'APK : CONTINUE + « HIT CONTINUE, MINION »
@@ -1758,10 +1899,16 @@ func _tutorial_shots() -> void:
 			if hi >= 0 and not _seen_hover and fid == ov.FIRST_ROOM and ov._done.has("build1"):
 				_seen_hover = true
 				var pit := int(ov._hand_idx(ov.THIRD_ROOM))
+				await _take_series([201])
 				(_hand_cards()[pit] as CardUI).set_hovered(true)
-				await _wait(0.75)
+				await _wait(0.18)
+				await _shot("take_202", 1, true)
+				await _wait(0.57)
 				await _shot("tut_hover_first")
+				await _take_series([204])
 				(_hand_cards()[pit] as CardUI).set_hovered(false)
+				await _wait(0.6)
+				await _take_series([207])
 			if fid == "BMA041":
 				if not ov._done.has("adv27"):
 					continue # les scenes p26 puis p27 passent d'abord (la partie est figee)
@@ -1910,6 +2057,7 @@ func _plateau_tuto_shots() -> void:
 # Captures hors bulle, avant la reprise de l'horloge manuelle.
 var _seen_hover := false
 func _between_dialogues(key: String) -> void:
+	await _take_series(GAP_SAMPLES.get(key, []))
 	if key not in ["build1","done1","done2","done3","adv23","adv23+","adv27","adv28","adv29","adv25"]:
 		return
 	await _shot("gap_" + key.replace("+","_detail"), 2)
@@ -1972,6 +2120,14 @@ func _sequences() -> void:
 	_foe().boss = _boss_dict("BMA002")
 	_hand_n(2)
 	await _settle()
+	board._on_menu_pressed()
+	await _wait(0.4)
+	await _shot("take_140")
+	await _new_game()
+	_me().boss = _boss_dict("BMA003")
+	_foe().boss = _boss_dict("BMA002")
+	_hand_n(2)
+	await _settle()
 	board._open_quit_confirm()
 	await _shot("quit_enter",0)
 	await _new_game()
@@ -1988,6 +2144,7 @@ func _sequences() -> void:
 # Chaque ligne décrit un état observable de la référence, jamais un résultat attendu.
 # Ordre des salles depuis le boss, puis main, taille de la ville et geste éventuel.
 const EXTRA_STATES := {
+	40: [[12,24,31],[21,22,29],[22,13,29,54],2],
 	0: [[13,24,31,27],[21,22,29],[22,13,29,27,54,53],3],
 	2: [[13,24,31,22],[21,22,29],[22,13,29,27,54,43],4],
 	3: [[13,30,31,22],[21,22,29],[21,13,27,22,18,18,15,54,53,43],4],
@@ -2017,8 +2174,8 @@ const EXTRA_STATES := {
 	36: [[13,24,31],[21,22,24],[22,13,29,54],3],
 	37: [[13,24,31,27],[21,22,29],[22,13,27,54,53],3],
 	39: [[12,24,36],[21,22],[22,13,29,54],4],
-	41: [[],[],[9,22,50,46],0],
-	42: [[12],[9],[22,11,50,46],2],
+	41: [[],[],[9,21,22,50,46],0],
+	42: [[12],[9],[21,22,11,50],2],
 	44: [[],[],[22,9,22,50,46],0],
 	45: [[12],[9],[22,11,50,46],2],
 	46: [[],[],[22,9,22,50,46],0],
@@ -2026,8 +2183,8 @@ const EXTRA_STATES := {
 	48: [[12,24,36],[21],[22,22,13,50],3],
 	49: [[12,24],[21,22],[22,13,29,54],3],
 	51: [[12],[22],[22,22,50],3],
-	55: [[12],[9],[22,22,11,50,46],2],
-	56: [[12],[9],[22,22,11,50,46],2],
+	55: [[12],[9],[21,22,11,50,46],2],
+	56: [[12],[9],[21,22,11,50,46],2],
 	57: [[12,24],[11],[22,22,13,50],4],
 	58: [[12,24,27],[11],[22,22,13,21,50],1],
 	59: [[12,24],[12,18],[31,20,9,50,45],3],
@@ -2041,7 +2198,7 @@ const EXTRA_STATES := {
 	73: [[12,24],[12,18],[31,20,9,50,45],3],
 	74: [[12,24,36],[21],[22,22,13,50],3],
 	75: [[13,24,31,27,22],[21,22,29],[22,27,18,54,53],2],
-	76: [[12,24,36],[21],[22,22,13,50],3],
+	76: [[12,22,22],[21],[21,22,11,13],3],
 	77: [[12,24,31],[21,22],[21,13,29,54],3],
 	78: [[12,24,31],[21,22],[22,13,29,24,54],3],
 	79: [[12],[9],[22,22,50,46],2],
@@ -2056,8 +2213,8 @@ const EXTRA_STATES := {
 	99: [[12,24,31],[21,22],[21,13,34,54,49],1],
 	100: [[12,24,31],[21,22],[21,13,34,54,49],1],
 	101: [[12,24,31],[21,22],[21,13,34,54,49],1],
-	103: [[12],[9],[22,22,11,50,46],2],
-	104: [[12],[9],[22,22,11,50,46],2],
+	103: [[12],[9],[21,22,11,50,46],2],
+	104: [[12],[9],[21,22,11,50,46],2],
 	105: [[12,24,36],[21],[22,22,13,50],3],
 	107: [[12,24,36],[21],[22,22,13,29],3],
 	110: [[13,24,31,27],[21,22,29],[22,13,27,18,54,53,43],3],
@@ -2093,7 +2250,7 @@ func _hold_card(index: int, pos: Vector2) -> void:
 	else:
 		board._drag_move(pos)
 		# Le traitement automatique du plateau est suspendu dans cette scène.
-		for i in 30:
+		for i in 11:
 			board._drag_tilt(1.0 / 60.0)
 		board._drag_move(pos)
 
@@ -2111,6 +2268,10 @@ func _extra_boards() -> void:
 		g.phase = "build"
 		g.activePlayer = 0
 		g.erase("buildWindow")
+		if key == 40:
+			g.turn = 4
+			_me().dungeon[2].back().faceDown = true
+			_me().buildsThisTurn = 1
 		if key in [41,44,46,47,86,89] and _foe().dungeon.is_empty():
 			_arrange(_foe(),[12])
 			_foe().dungeon[0].back().faceDown = true
@@ -2124,7 +2285,11 @@ func _extra_boards() -> void:
 			g.town = [57,68,56].map(_base_card)
 		if key == 91:
 			g.town = [57,56].map(_base_card)
-		if key in [42,45,51]:
+		if key == 42:
+			_foe().dungeon[0].back().faceDown = true
+		if key == 76:
+			_me().dungeon[0].push_front(_base_card(11))
+		if key in [45,51]:
 			_me().dungeon[0].push_front(_base_card(9))
 		if key in [45,51,61]:
 			_me().dungeon[0].back().faceDown = true
@@ -2198,9 +2363,11 @@ func _extra_boards() -> void:
 		if hover.has(key):
 			(_hand_cards()[hover[key]] as CardUI).set_hovered(true)
 			await _wait(0.8)
-		var drag := {41:[0,1210,680],42:[0,1210,741],74:[3,1170,679],76:[0,1200,687],103:[3,1150,651],104:[3,1230,260]}
+		var drag := {41:[0,717,728],42:[2,1205,792],74:[3,1170,679],76:[1,1066,784],103:[4,1210,627],104:[4,1210,334]}
 		if drag.has(key):
 			var move: Array = drag[key]
+			(_hand_cards()[move[0]] as CardUI).set_hovered(true)
+			await _wait(0.7)
 			await _hold_card(move[0],Vector2(move[1],move[2]))
 		match key:
 			0,2:
@@ -2236,5 +2403,5 @@ func _extra_boards() -> void:
 				await _wait(0.4)
 			110:
 				board._notice_ai(1, {"type":"playSpell","args":[]})
-		await _shot("extra_%03d" % key)
+		await _shot("take_040" if key == 40 else "extra_%03d" % key)
 	await _teardown()

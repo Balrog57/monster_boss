@@ -176,6 +176,8 @@ def main():
         if not p.get("godot"):
             skipped.append(p)
             continue
+        if not web and "sample" in p:
+            p = dict(p, godot=p["sample"])
         ap = os.path.join(REF, p["apk"])
         gp = os.path.join(god_dir, ("%s.png" if web else "godot_%s.png") % p["godot"])
         if not os.path.exists(gp) or not os.path.exists(ap):

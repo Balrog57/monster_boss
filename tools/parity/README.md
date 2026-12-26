@@ -24,6 +24,10 @@ Lancer `python tools/parity/web_capture.py` après import du projet, avec les mo
 
 Les états contrôlés, les boss et les gestes proviennent de `capture_screens.gd`. Dans le scénario de liste publique, la scène simule le serveur absent sur le port 1. Les salons avec de vrais clients se testent séparément avec `tools/web_online_smoke.py`.
 
+Le champ `sample` de `frame_pairs.json` désigne la prise à comparer quand plusieurs références partageaient un même nom. Les champs `godot` et `diagnostic` conservent le regroupement initial et déterminent les contrôles applicables. Les indices de `take_NNN` suivent l’ordre initial des références, à partir de zéro.
+
+Conserver `frames.json` avec les PNG. Godot émet le compteur de trame après chaque rendu et avant l’encodage. Le rapport refuse une trame manquante ou réutilisée. Il distingue le nombre de prises du nombre de contenus RVB distincts, y compris pour les écrans immobiles. Les anciens dossiers sans manifeste nécessitent une nouvelle exécution.
+
 Le second rapport `corpus.md` se trouve dans le dossier Chromium. Il mesure sans masque les 261 paires et vérifie que les deux écrans gratuits de remplacement existent. Pour demander l’identité RVB et tester le cycle de King Croak avec les prises Android fournies, exécuter `python tools/parity/corpus.py DOSSIER_CHROMIUM --cycles docs/reference/web/evidence226 --strict`. Une différence de couleur sur un seul pixel entraîne un code de sortie non nul en mode strict. Les seuils de régression sont indépendants de ce critère.
 
 ## image_diff.py : ecart image APK / Godot (phase 5)

@@ -1,6 +1,31 @@
-# Parité Godot et APK 2.2.6 au 26 décembre 2026
+# Parité Godot et APK 2.2.6 au 27 décembre 2026
 
-## Version livrée avec 327 cartes
+## Contrôle des prises distinctes
+
+**L'identité RVB stricte reste à 0/261.** Les 261 paires utilisent 261 trames distinctes dans une exécution de Chromium. Elles produisent 254 images RVB distinctes. Un écran immobile peut donner des pixels identiques sur plusieurs trames. La colonne Trame indique le compteur de Godot.
+
+Les 34 groupes qui partageaient une capture comprennent 31 groupes dont les images Android diffèrent. Dans chacun de ces 31 groupes, toutes les prises web sont distinctes en RVB. Le [relevé intégral](parite-263.md) donne les résultats par groupe et par prise. Les deux remplacements de la boutique restent hors du calcul. Les 149 paires historiques passent toutes le contrôle. Elles conservent leurs seuils et leurs masques pour le test de régression. Le contrôle strict compare toute l'image sans masque.
+
+Le glissement part du zoom en cours et centre la carte sur le doigt, y compris au bord du plateau. La carte ne reste plus en double dans la main. Le scénario de capture observe la frappe, les poses de King Croak, le mouvement des pointeurs les pulsations de PASS TURN et DONE et le retournement du boss. Les instants intermédiaires et certaines mains sont reconstitués. Ces mesures ne certifient pas la cadence en continu.
+
+Par rapport à `b9bd302`, l'écart moyen de luminosité diminue pour 84 vues, reste stable pour 113 et augmente pour 64, au centième près.
+
+| Mesure sur 255 | b9bd302 | Prises distinctes |
+|---|---:|---:|
+| Moyenne | 7,61 | 7,41 |
+| Médiane | 5,68 | 5,67 |
+| build_drag_over_occupied_slot_stack_target.png | 10,85 | 11,04 |
+| drag_trap_room_over_occupied_slot_stack.png | 11,29 | 10,65 |
+| spell_drag_over_target_room.png | 12,98 | 12,04 |
+| spell_drag_preview_motivation_large.png | 12,93 | 12,95 |
+| levelup_06.png | 11,17 | 11,17 |
+| tut_18.png | 5,19 | 1,91 |
+| levelup_14.png | 21,43 | 16,42 |
+| levelup_selected.png | 21,86 | 16,99 |
+| lose_rip.png | 5,10 | 5,10 |
+| tut_118.png | 3,65 | 3,29 |
+
+## Relevé antérieur de b9bd302 avec 327 cartes
 
 **Le contrôle strict échoue sur les 261 paires.** Aucune image n’est identique en RVB sur tous ses pixels. Les 149 paires historiques respectent leurs seuils. Les 112 mesures complémentaires n’ont pas de seuil de tolérance ajouté.
 
@@ -22,8 +47,6 @@ Par rapport au relevé de `3a12545`, l’écart moyen de luminosité diminue pou
 | Ouverture du bandeau | 13,57 | 10,19 |
 | Cartes en vol | 20,53 | 14,13 |
 | Arrivée des cartes | 24,56 | 19,72 |
-
-Les plus grands écarts restants concernent le bandeau de Draculord (23,10), la transition avant le sort du tutoriel (22,84) et le glissement au-dessus d’une salle (22,52). Le [relevé intégral](parite-263.md) identifie les 31 groupes pour lesquels des références Android différentes sont associées à un seul instant web.
 
 La référence est l’APK 2.2.6, version Android 131298. Godot 4.7.2 utilise Rules à la place de la boutique, les salons Web pour le multijoueur et six compléments facultatifs. Rise of the Minibosses et Implements of Destruction ont été retirées en entier, soit 150 cartes. Les anciennes règles restent vérifiables avec les données de test hors distribution. Les 97 images provisoires et leur générateur ont été supprimés.
 
