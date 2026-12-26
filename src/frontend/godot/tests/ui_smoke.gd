@@ -3555,7 +3555,11 @@ func _check_apk_gaps() -> void:
 		_check(btn.disabled and cards.all(func(c): return c.position.y >= 1080), "carrousel : les cartes attendent sous le plateau")
 		await _wait(0.35)
 		_check(btn.disabled and cards.all(func(c): return c.position.y >= 1080), "carrousel : depart avant le delai de 600 ms")
-		await _wait(1.7)
+		await _wait(0.31)
+		_check(cards[0].visible and not cards[1].visible and is_equal_approx(cards[0].get_rect().get_center().x, board.DISCARD_CX), "premiere carte seule au centre du selecteur")
+		await _wait(1.55)
+		_check(absf(cards[0].get_rect().get_center().x - (board.DISCARD_CX - 250.0)) < 0.11, "recentrage du selecteur a trois cartes")
+		_check(is_equal_approx(board._choice_spacing(2), 1000.0 / 3.0), "espacement du selecteur a deux cartes")
 		_check(not btn.disabled and cards.all(func(c): return absf(c.position.y - board.DISCARD_TOP) <= 0.11), "carrousel : arrivee des trois cartes")
 		_check(cards.size() == 3 and btn.visible and btn.text == "SKIP", "carrousel : %d cartes, bouton %s/%s (3, SKIP attendus)" % [cards.size(), btn.visible, btn.text])
 		for c in cards:
@@ -5344,6 +5348,21 @@ func _check_apk_anims() -> void:
 	pl.queue_free()
 	_cov("drag_pull")
 	# CardMoveBehavior : lerp 0,009 x ms par image (14,4 % a 16 ms), arret au seuil de 0,1 pixel
+	var plane := TextureRect.new()
+	plane.size = Vector2(350,488)
+	add_child(plane)
+	var rotation := plane.create_tween()
+	CardUI.flip_half(rotation, plane, plane, 350.0, 0.25, false)
+	CardUI.flip_half(rotation, plane, plane, 350.0, 0.25, true)
+	await _wait(0.125)
+	var projection := plane.material as ShaderMaterial
+	_check(projection != null and float(projection.get_shader_parameter("half_depth")) > 0.05 and plane.scale.x < 0.9, "retournement : perspective du dos")
+	await _wait(0.25)
+	projection = plane.material as ShaderMaterial
+	_check(projection != null and float(projection.get_shader_parameter("half_depth")) < -0.05 and plane.scale.x < 0.9, "retournement : perspective de la face")
+	await _wait(0.25)
+	_check(plane.material == null and is_equal_approx(plane.scale.x, 1.0), "retournement : restauration de la carte")
+	plane.queue_free()
 	var mv := Control.new()
 	add_child(mv)
 	for sample in [[8.33,0.072],[16.67,0.144],[33.33,0.297],[125.0,1.0]]:

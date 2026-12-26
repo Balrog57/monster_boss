@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/intro_bg.webp-36d734bd90df65d444e260655645dc7
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.8
 compress/uastc_level=0

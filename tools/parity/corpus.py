@@ -1,6 +1,7 @@
 """Mesure brute du corpus fourni, indépendamment des seuils de régression."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
+from hashlib import sha256
 import json
 from pathlib import Path
 
@@ -25,6 +26,7 @@ def report(folder, output, cycles):
     seen = set()
     rows = []
     matches = 0
+    sources = defaultdict(list)
     for pair in cfg["pairs"]:
         apk = pair["apk"]
         if apk in seen:
@@ -43,6 +45,7 @@ def report(folder, output, cycles):
         board = pair.get("kind") == "board" or shot.startswith(("extra_", "gap_", "levelup_"))
         chrome = cfg["kinds"]["board"]["chrome"] if board else []
         same, mean, pct, cell, ui = compare(Path(REF) / apk, path, chrome)
+        sources[shot].append(apk)
         matches += same
         ui = "—" if ui is None else f"{ui:.2f}"
         rows.append(f"| {apk} | {shot} | {labels[kind]} | {mean:.2f} | {pct:.2f} | {cell:.2f} | {ui} | {'oui' if same else 'non'} |")
@@ -59,6 +62,22 @@ def report(folder, output, cycles):
              "", "La moyenne, la pire case de la grille 12 × 7 et les zones fixes du plateau donnent les écarts "
              "absolus de luminosité sur 255. La colonne % indique la surface au-delà de 16 niveaux. "
              "Aucun masque ni redimensionnement. La dernière colonne compare tous les pixels en couleur.", ""]
+    shared = {shot: refs for shot, refs in sources.items() if len(refs) > 1}
+    different = []
+    for shot, refs in shared.items():
+        fingerprints = set()
+        for ref in refs:
+            with Image.open(Path(REF) / ref) as image:
+                fingerprints.add(sha256(image.convert("RGB").tobytes()).digest())
+        if len(fingerprints) > 1:
+            different.append(shot)
+    lines += ["## Réutilisation des captures", "",
+              f"Les 261 paires utilisent {len(sources)} vues web distinctes. "
+              f"{len(shared)} vues servent à plusieurs références. Pour {len(different)} de ces groupes, "
+              "les pixels RVB des images Android diffèrent entre eux. Une seule vue ne peut donc pas "
+              "reproduire tous ces instants à l’identique.", ""]
+    if different:
+        lines += [", ".join(f"`{shot}` ({len(shared[shot])})" for shot in sorted(different)), ""]
     failures = []
     if cycles:
         lines += ["## King Croak", "", "Les sept poses sont échantillonnées tous les 125 ms. "

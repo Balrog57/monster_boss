@@ -475,18 +475,8 @@ func _gesture_shots() -> void:
 			sp["faceDown"] = false
 			(_me()["hand"] as Array)[2] = sp
 	await _settle()
-	# survol d'une carte de la main (CardHoverBehavior : le pointeur, souris ou doigt, choisit la carte ; frames longpress_* de l'APK)
-	var hc := _hand_cards()[2] as Control
-	get_viewport().warp_mouse(hc.get_global_rect().get_center()) # le pointeur reel : _tick_hand_hover lit get_global_mouse_position
-	await _mouse(hc.get_global_rect().get_center(), false, true)
-	await _frames(3)
-	board._tick_hand_hover() # _process est coupe pendant les captures : le meme tick que celui du jeu
-	await _wait(0.9)
-	print("HOVER ", board._hover_card, " ", (board._hover_card as Control).get_global_transform() * Rect2(Vector2.ZERO, (board._hover_card as Control).size) if board._hover_card != null else "-")
-	await _shot("longpress_succubus_spa_zoom_from_6_card_hand_first_turn_geste")
-	await _mouse(Vector2(960, 300), false, true)
-	board._tick_hand_hover()
-	await _wait(0.6)
+	# L'appui long de la premiere manche se joue avant toute salle revelee.
+	# La suite de ce scenario garde ses trois salles pour les gestes sur le plateau.
 	# tap sur une salle de mon donjon (CardStackSlotComponent_TouchTap -> DungeonFrame_ShowRoomSlotDetail)
 	# APK : la salle tapee est la 5e emplacement (zoom centre en x 1288, DungeonFrame_ShowRoomSlotDetail : x de l'emplacement) et c'est Brainsucker Hive (BMA021)
 	_dungeon_fill(_me(), 5)
@@ -1219,6 +1209,12 @@ func _states() -> void:
 	await _frames(3)
 	await _shot("spell_stack_motivation_in_center_with_green_timer_bar")
 	(G["stack"][0] as Dictionary)["playerId"] = 1 # le sort de l'adversaire arrive a l'echelle 1 (APK : 350 x 490)
+	(G["stack"][0] as Dictionary)["card"] = _base_card(44)
+	_arrange(_me(), [21,22,29])
+	_arrange(_foe(), [13,24,31,27,22])
+	_me().hand = [21,13,27,22,18,54,53,43].map(_base_card)
+	_foe().entrance = [_base_card(81)]
+	G["town"] = [56,57,81,82].map(_base_card)
 	G["phase"] = "adventure" # frame APK spellbattle_has_played : plaque ADVENTURE PHASE (le sort est joue pendant la traversee)
 	board.refresh()
 	board._process(0.1)
@@ -1828,9 +1824,6 @@ func _lot6b_shots() -> void:
 	board._win_bar_on = true
 	await _wait(0.3)
 	await _shot("lot6b_timebar_normal")
-	board._win_bar.slowed = true
-	await _wait(0.4)
-	await _shot("lot6b_timebar_clock_slowed") # APK : adv_longpress_trepidation_zoom_clock_timer_icon_bar_opponent_side
 	board._win_bar.visible = false
 	# coeur de soin et cadre jaune du panneau adverse
 	board._show_floating_dmg(board.hero_crossing_layer, -2)
@@ -1849,6 +1842,56 @@ func _lot6b_shots() -> void:
 	board._town_tap(town_cards[1])
 	await _wait(0.4)
 	await _shot("lot6b_town_hero_tap_zoom_left")
+
+	await _hover_references()
+
+func _hover_references() -> void:
+	for opening in [true, false]:
+		await _new_game()
+		_me().boss = _boss_dict("BMA001")
+		_foe().boss = _boss_dict("BMA003")
+		var index := 2 if opening else 3
+		if opening:
+			_arrange(_me(), [])
+			_arrange(_foe(), [12])
+			_foe().dungeon[0].back().faceDown = true
+			_me().hand = [21,13,12,34,54,49].map(_base_card)
+			gm.G.town.clear()
+			gm.G.phase = "build"
+			gm.G.activePlayer = 0
+		else:
+			_arrange(_me(), [21,22])
+			_arrange(_foe(), [12,22,31])
+			_me().hand = [21,13,34,54,49].map(_base_card)
+			_me().entrance = [_base_card(62)]
+			_foe().entrance = [_base_card(80)]
+			gm.G.town = [_base_card(56)]
+			gm.G.phase = "adventure"
+			gm.G.activePlayer = 1
+		await _settle()
+		# Chromium ne deplace pas le curseur systeme avec warp_mouse.
+		# Le mouvement injecte passe par le meme controle que la souris.
+		var card := _hand_cards()[index] as CardUI
+		var point := card.get_global_rect().get_center()
+		get_viewport().warp_mouse(point)
+		await _mouse(point, false, true)
+		board._tick_hand_hover()
+		if board._hover_card != card:
+			if is_instance_valid(board._hover_card):
+				board._hover_card.set_hovered(false)
+			card.set_hovered(true)
+		if not opening:
+			board._win_bar.visible = true
+			board._win_bar.modulate.a = 1.0
+			board._win_bar.position = Vector2(1184, 420)
+			board._win_bar.frac = 0.6
+			board._win_bar.slowed = true
+			board._win_bar_on = true
+		await _wait(0.9)
+		if card.scale.x < 1.5:
+			push_error("Apercu de carte absent")
+		await _shot("longpress_succubus_spa_zoom_from_6_card_hand_first_turn_geste" if opening else "lot6b_timebar_clock_slowed")
+	await _teardown()
 
 ## Defausse d'ouverture avec animations : bandeau 0,5 s (P-C27), cartes une a une apres 0,5 s sur 1 s (P-C01, P-C16).
 func _plateau_tuto_shots() -> void:
@@ -1896,22 +1939,33 @@ func _sequences() -> void:
 	main_scene.queue_free()
 	main_scene = null
 	await _new_game()
-	_hand_n(2)
-	_arrange(_me(), [18,16,27,30,31])
-	_arrange(_foe(), [12,25,24])
-	_heroes_town(4)
+	_me().boss = _boss_dict("BMA001")
+	_foe().boss = _boss_dict("BMA003")
+	_me().hand = [_base_card(32),_base_card(34)]
+	_arrange(_me(), [17,20,29,30,31])
+	_arrange(_foe(), [12,34,24])
+	_foe().dungeon[0].back().faceDown = true
+	gm.G.town = [80,62,56].map(_base_card)
+	_me().dungeon[0].back().faceDown = true
+	_foe().hand = [20,17,9,55,42].map(_base_card)
+	gm.G.phase = "build"
+	gm.G.setupBuild = false
+	gm.G.activePlayer = 1
+	_me().buildsThisTurn = 1
 	await _settle()
 	await _shot("levelup_pre_choice")
 	board.skip_animations = false
 	var choices := []
-	for id in [42,15,12,53]:
+	for id in [20,17,9,55,42]:
 		choices.append({"card":_base_card(id)})
-	board._popup_cards("choice",board._source_title("BMA003","LEVEL UP"),choices)
+	board._popup_cards("choice",board._source_title("BMA001","LEVEL UP"),choices)
 	await _wait(0.35)
 	await _shot("levelup_band",0,true)
-	await _wait(0.48)
+	await _wait(0.45)
 	await _shot("levelup_flight",0,true)
-	await _wait(0.32)
+	await _wait(0.10)
+	board._show_levelup(0, _me().boss)
+	await _wait(0.20)
 	await _shot("levelup_arrival",0)
 	await _new_game()
 	_me().boss = _boss_dict("BMA003")
@@ -1936,7 +1990,7 @@ func _sequences() -> void:
 const EXTRA_STATES := {
 	0: [[13,24,31,27],[21,22,29],[22,13,29,27,54,53],3],
 	2: [[13,24,31,22],[21,22,29],[22,13,29,27,54,43],4],
-	3: [[13,30,31,27],[21,22,29],[22,13,29,27,54,53],4],
+	3: [[13,30,31,22],[21,22,29],[21,13,27,22,18,18,15,54,53,43],4],
 	5: [[13,24,31],[21,22,24],[22,13,29,54],1],
 	6: [[12,24,36],[21],[22,22,13,50],2],
 	7: [[12,24],[11],[22,22,13,50],1],
@@ -1988,7 +2042,7 @@ const EXTRA_STATES := {
 	74: [[12,24,36],[21],[22,22,13,50],3],
 	75: [[13,24,31,27,22],[21,22,29],[22,27,18,54,53],2],
 	76: [[12,24,36],[21],[22,22,13,50],3],
-	77: [[12,24,31],[21,22],[22,13,29,24,54],3],
+	77: [[12,24,31],[21,22],[21,13,29,54],3],
 	78: [[12,24,31],[21,22],[22,13,29,24,54],3],
 	79: [[12],[9],[22,22,50,46],2],
 	83: [[13,24,31],[21,22,24],[22,13,29,27,54,53],2],
@@ -1998,10 +2052,10 @@ const EXTRA_STATES := {
 	87: [[13,24,31,27],[21,22,29],[22,13,27,18,54,53,43],3],
 	88: [[12,24,31],[21,22],[22,13,29,54],2],
 	89: [[],[],[22,9,12,50,46],0],
-	91: [[13,24,31,27],[21,22,29],[22,13,27,18,54,53,43],4],
-	99: [[12,24,31],[21,22],[22,13,29,54,49],3],
-	100: [[12,24,31],[21,22],[22,13,29,54,49],3],
-	101: [[12,24,31],[21,22],[22,13,29,54,49],3],
+	91: [[13,24,31,27],[21,22,29],[21,13,27,54,53,43,43],2],
+	99: [[12,24,31],[21,22],[21,13,34,54,49],1],
+	100: [[12,24,31],[21,22],[21,13,34,54,49],1],
+	101: [[12,24,31],[21,22],[21,13,34,54,49],1],
 	103: [[12],[9],[22,22,11,50,46],2],
 	104: [[12],[9],[22,22,11,50,46],2],
 	105: [[12,24,36],[21],[22,22,13,50],3],
@@ -2063,6 +2117,13 @@ func _extra_boards() -> void:
 			g.setupBuild = false
 		if key in [99,100,101]:
 			g.phase = "bait"
+			_me().entrance = [_base_card(62)]
+			_me().dungeon[0].push_front(_base_card(34))
+			_foe().dungeon[0].push_front(_base_card(36))
+		if key == 77:
+			g.town = [57,68,56].map(_base_card)
+		if key == 91:
+			g.town = [57,56].map(_base_card)
 		if key in [42,45,51]:
 			_me().dungeon[0].push_front(_base_card(9))
 		if key in [45,51,61]:
@@ -2072,7 +2133,7 @@ func _extra_boards() -> void:
 			_me().wounds = [{"name":"Fighter","wounds":2 if key == 65 else 1}]
 		if key in [10,66]:
 			_me().souls = [CardDB.soul_entry(_base_card(56))]
-		if key < 34 or key in [88,110]:
+		if (key < 34 and key != 3) or key in [88,110]:
 			g.phase = "adventure"
 			var lane := 1 if key in [6,7,11,12,18,19,20,22,24,28,32] else 0
 			var index := int({7:1,14:2,15:1,17:2,19:4,22:2,25:2,28:1}.get(key,0))
@@ -2089,9 +2150,35 @@ func _extra_boards() -> void:
 			if lane == 0:
 				_me().entrance = [hero]
 		if key in [34,35,36,37]:
-			g.phase = "adventure"
-			_me().entrance = [_base_card(56)]
-			_foe().entrance = [_base_card(80)]
+			g.phase = "bait"
+			g.town = {34:[56],35:[56],36:[64],37:[57,56]}[key].map(_base_card)
+			_me().entrance = [] if key == 34 else [_base_card(62 if key == 35 else 68)]
+			_foe().entrance = [_base_card(80 if key == 34 else 62)] if key != 37 else []
+			if key == 34:
+				_foe().entrance.append(_base_card(56))
+			if key >= 35:
+				_me().dungeon.back().push_front(_base_card(34))
+				_foe().dungeon[1].push_front(_base_card(36))
+		if key == 3:
+			g.phase = "build"
+			g.activePlayer = 0
+			g.town = [58,56,81,82].map(_base_card)
+			g.decks.heroes.clear()
+			_foe().hand = [9,15,16,24,44,49].map(_base_card)
+			_foe().entrance.clear()
+			_me().entrance.clear()
+			_me().wounds = [56,62,68,74].map(_base_card)
+			_me().souls = [CardDB.soul_entry(_base_card(56)),CardDB.soul_entry(_base_card(62))]
+			for i in 3:
+				_foe().dungeon[i].push_front(_base_card([36,24,12][i]))
+			_me().dungeon[0].push_front(_base_card(24))
+			_me().dungeon[2].push_front(_base_card(11))
+			g.stack = []
+			for id in [30,31]:
+				g.stack.append({"id":"room-%d" % id,"type":"ability","playerId":1,"card":_base_card(id),"target":{},"resolved":false})
+			g.stackPassed = {"1":true,1:true}
+			g.stackReturnPlayer = 1
+			g.stackActivePlayer = 0
 		if key == 110:
 			g.stack = [{"id":"spell-1","type":"spell","playerId":1,"card":_base_card(44),"target":{},"resolved":false}]
 			g.stackPassed = {"1":true,1:true}
@@ -2107,11 +2194,11 @@ func _extra_boards() -> void:
 			board._process(0.15)
 			if key in [17,20,22,25,28]:
 				board._show_floating_dmg(board._hero_pawn,1)
-		var hover := {47:2,73:1,75:2,78:3,83:3,84:1,85:4,86:3,87:3,89:2,91:5,105:3}
+		var hover := {47:2,73:1,75:2,78:3,83:3,84:1,85:4,86:3,87:3,89:2,91:4,105:3}
 		if hover.has(key):
 			(_hand_cards()[hover[key]] as CardUI).set_hovered(true)
 			await _wait(0.8)
-		var drag := {41:[0,1210,680],42:[0,1210,741],74:[3,1170,679],76:[0,1200,687],77:[3,919,604],103:[3,1150,651],104:[3,1230,260]}
+		var drag := {41:[0,1210,680],42:[0,1210,741],74:[3,1170,679],76:[0,1200,687],103:[3,1150,651],104:[3,1230,260]}
 		if drag.has(key):
 			var move: Array = drag[key]
 			await _hold_card(move[0],Vector2(move[1],move[2]))
@@ -2123,8 +2210,10 @@ func _extra_boards() -> void:
 					board._notice_zoom(_base_card(13))
 					await _wait(0.35)
 			3:
-				board._zoom_stack([_base_card(31),_base_card(30)],Vector2(960,480),Vector2(350,490),1.3)
-				await _wait(0.4)
+				board._notice_reset()
+				board._notice_ai(1, {"type":"activateRoom","args":[1]},_base_card(31))
+			91:
+				board._notice_zoom(_base_card(18), {"self":true})
 			5,9,39,79,88,114:
 				board._show_draw([_base_card({5:53,9:53,39:54,79:13,88:49,114:13}[key])])
 				await _wait(0.51 if key == 9 else 1.08)
@@ -2132,7 +2221,8 @@ func _extra_boards() -> void:
 				board._boss_zoom(1)
 				await _wait(0.45)
 			77:
-				board._slot_zoom(0,0)
+				(_hand_cards()[2] as CardUI).set_hovered(true)
+				board._slot_zoom(0,1)
 				await _wait(0.4)
 			48,69:
 				board._warn_show()

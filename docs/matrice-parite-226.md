@@ -2,9 +2,28 @@
 
 ## Version livrée avec 327 cartes
 
-**La conformité visuelle à 100 % n’est pas établie.** Sur les 261 paires sans masque, aucune n’est identique en RVB. La médiane des écarts moyens de luminosité est de 6,34 sur 255. Les 149 paires historiques respectent leurs seuils. Les 112 mesures complémentaires n’ont pas de seuil de tolérance ajouté.
+**Le contrôle strict échoue sur les 261 paires.** Aucune image n’est identique en RVB sur tous ses pixels. Les 149 paires historiques respectent leurs seuils. Les 112 mesures complémentaires n’ont pas de seuil de tolérance ajouté.
 
-Les plus grands écarts du complément concernent les cartes qui arrivent au passage de niveau (24,56), le zoom de Jackpot Stash et Recycling Center (24,53), les deux aperçus pendant un glissement (23,38) et la transition avant le sort du tutoriel (22,87). La pioche du tutoriel montre aussi une différence de perspective au retournement. Les captures des deux menus gratuits confirment la disparition des offres payantes. Le jeu ne présente plus la tuile Power-Up annoncée sans paquet jouable.
+Par rapport au relevé de `3a12545`, l’écart moyen de luminosité diminue pour 252 vues, reste stable pour sept et augmente pour deux, au centième près. Les hausses concernent la deuxième bulle de King Croak (+0,63) et la révélation du boss du tutoriel (+0,02). Les animations sont échantillonnées sur des exécutions différentes. Les cinq prises de King Croak comparées à pose fixée passent le seuil de 4,5.
+
+| Écart absolu de luminosité sans masque, sur 255 | Avant | Après |
+|---|---:|---:|
+| Moyenne des 261 vues | 8,60 | 7,61 |
+| Médiane des 261 vues | 6,34 | 5,68 |
+| Écran titre | 1,02 | 0,17 |
+| Réglages | 1,50 | 0,52 |
+| Jackpot Stash et Recycling Center | 24,53 | 13,28 |
+| Deux aperçus pendant le glissement | 23,38 | 15,50 |
+| Survol de Succubus Spa | 28,12 | 13,18 |
+| Trepidation et horloge | 26,04 | 13,90 |
+| Retournement de la pioche du tutoriel | 5,86 | 4,82 |
+| Défausse du Laboratoire sombre | 16,98 | 7,98 |
+| Passage de niveau, avant le choix | 15,18 | 11,17 |
+| Ouverture du bandeau | 13,57 | 10,19 |
+| Cartes en vol | 20,53 | 14,13 |
+| Arrivée des cartes | 24,56 | 19,72 |
+
+Les plus grands écarts restants concernent le bandeau de Draculord (23,10), la transition avant le sort du tutoriel (22,84) et le glissement au-dessus d’une salle (22,52). Le [relevé intégral](parite-263.md) identifie les 31 groupes pour lesquels des références Android différentes sont associées à un seul instant web.
 
 La référence est l’APK 2.2.6, version Android 131298. Godot 4.7.2 utilise Rules à la place de la boutique, les salons Web pour le multijoueur et six compléments facultatifs. Rise of the Minibosses et Implements of Destruction ont été retirées en entier, soit 150 cartes. Les anciennes règles restent vérifiables avec les données de test hors distribution. Les 97 images provisoires et leur générateur ont été supprimés.
 
@@ -41,15 +60,23 @@ Le jeu se lance avec `python tools/web_serve.py --rooms` après export. La page 
 
 La scène de comparaison du début de l’aventure conserve le voleur et le fou en ville comme sur la capture Android. La partie jouée avec la graine du test attire les deux héros. Sa capture distincte `adventure_phase_banner_live` attend l’apparition du bandeau et documente la transition. Elle ne sert pas au calcul de l’écart entre les deux plateaux.
 
+## Corrections du rendu
+
+Les fonds du menu et des donjons sont extraits des vingt textures du projet Android. L’extraction conserve désormais les couleurs décodées des fonds R5G6B5 et ETC1. L’import Godot des dix-neuf fonds WebP et des 196 textures du dossier `apk_cards` utilise le mode sans perte. Ce choix augmente la taille de l’export et ne restaure aucune information déjà absente des fichiers sources.
+
+Le retournement suit la rotation de `FlipCardBehavior.Update` autour de l’axe Y et le champ vertical de 45° de `DBMBaseScene`. Le shader corrige la hauteur des deux bords et la perspective des coordonnées de texture, puis restitue le matériau de la carte. La largeur reste pilotée par le même angle. L’approche 2D a été comparée aux exemples de [CodeVogel](https://github.com/codevogel/faux-3d-perspective-shader-godot) (MIT) et [Operation404](https://github.com/operation404/Godot-2D-Perspective-Shader) (Apache 2.0). Le shader du projet ne reprend pas leur code.
+
+Le zoom d’une salle conserve son abscisse et limite son centre vertical entre 400 et 600, comme `DungeonFrame_ShowRoomSlotDetail`. Les capacités de Jackpot Stash et Recycling Center s’affichent sur la pile des capacités. Le sélecteur de montée de niveau recalcule les positions à chaque arrivée selon `CardPositionComponent.PositionX`. Sa première carte arrive au centre. Les deux suivantes déplacent les cartes précédentes. Les deux tests de survol contrôlent l’agrandissement avant la capture. Lorsque Chromium ne déplace pas le curseur, le banc d’essai active directement le survol de la carte.
+
 ## Chronométrage de fin de partie
 
 Sur cette exécution de `UiSmoke` en Godot local à vitesse normale, les trois durées restent dans les tolérances du test. La colonne Android provient des films de référence. Ces mesures incluent les délais de rendu et varient d’une exécution à l’autre.
 
 | Événement | Android | Godot | Écart |
 |---|---:|---:|---:|
-| Défaite | 4,333 s | 4,262 s | −71 ms |
-| Victoire | 4,112 s | 4,163 s | +51 ms |
-| Dernier héros de l’IA après élimination du joueur | 3,733 s | 3,834 s | +101 ms |
+| Défaite | 4,333 s | 4,268 s | −65 ms |
+| Victoire | 4,112 s | 4,167 s | +55 ms |
+| Dernier héros de l’IA après élimination du joueur | 3,733 s | 3,820 s | +87 ms |
 
 ## Reproduction du contrôle visuel
 

@@ -2665,7 +2665,10 @@ func _refresh_hand(G: Dictionary, p: Dictionary, phase: String, my_moves: Array)
 		var rank: int = order.find(i) # _hand_hover manipule le rang dans l'eventail trie
 		card_ui.card_hovered.connect(func(_d, on: bool): _hand_hover(rank, on))
 		# APK : carte injouable = grisee (toute la main pendant l'aventure sans sort jouable) ; fondu 0,5 s a chaque changement d'etat (CardAttributesComponent.cs:73-90)
-		var grey_now: bool = not discard_pick.has(idx) and not discarding and (phase == "build" or phase == "setup" or phase == "adventure" or G.get("gameOver") != null) and not playable.has(i) # fin de partie : plus rien de jouable, main grisee sous le voile (APK : etat du dernier RefreshCardsStatus, CardAttributesComponent.cs:92-96)
+		# CardManagerComponent.RefreshCardsStatus : le leurre ne donne
+		# aucune fenetre pour construire ou jouer un sort de la main.
+		var show_status := phase in ["setup", "build", "bait", "adventure"] or G.get("gameOver") != null
+		var grey_now: bool = not discard_pick.has(idx) and not discarding and show_status and not playable.has(i)
 		var gk := "%d:%s" % [i, str(card_dict.get("id", ""))]
 		var pv: Dictionary = _grey_prev.get(gk, {"g": grey_now, "t": -100000})
 		if bool(pv["g"]) != grey_now:
@@ -2903,10 +2906,10 @@ func _boss_flip_card(c: CardUI, to_back: bool, animate: bool) -> void:
 		c.texture_rect.texture = tex
 		return
 	c.pivot_offset = c.size / 2.0
-	var tw := c.create_tween().set_trans(Tween.TRANS_SINE)
-	tw.tween_property(c, "scale:x", 0.0, BOSS_FLIP_TIME / 2.0).set_ease(Tween.EASE_IN)
+	var tw := c.create_tween()
+	CardUI.flip_half(tw, c, c.texture_rect, c.size.x, BOSS_FLIP_TIME / 2.0, false)
 	tw.tween_callback(func(): c.texture_rect.texture = tex)
-	tw.tween_property(c, "scale:x", 1.0, BOSS_FLIP_TIME / 2.0).set_ease(Tween.EASE_OUT)
+	CardUI.flip_half(tw, c, c.texture_rect, c.size.x, BOSS_FLIP_TIME / 2.0, true)
 
 ## Fin de la rotation : l'indice est force sur le vrai boss (la carte la plus proche), carte face visible, nom du boss.
 func _boss_snap(animate: bool) -> void:
@@ -4044,6 +4047,21 @@ func _popup_list(kind: String, title: String, entries: Array, cancel_cb: Callabl
 ## `pick` > 1 : N cartes d'un coup (CardSelectorComponent.UpdateSelectedCards, cs:116-139 : une N+1e carte remplace la plus ancienne) ; CONTINUE appelle `pick_cb(indices)`
 ## (indices des items, dans l'ordre de selection). `swap` : RearrangeSelectorComponent (cs:19-47), deux cartes choisies = elles s'echangent, CONTINUE toujours present,
 ## `pick_cb(ordre)` recoit l'ordre final des items de gauche a droite. Un appui relache hors du bandeau annule quand le choix est annulable (MiddleCarouselShowComponent.cs:74).
+# CarouselSelectorEntity : largeur 750 en 1440, MaxDistanceBtwCards 900.
+# AddCarouselCardsBehavior attache les cartes une par une. Chaque ajout
+# recalcule les positions de toutes les cartes deja visibles.
+static func _choice_spacing(count: int) -> float:
+	return minf(float(count - count % 2) * 900.0, 750.0 * 1920.0 / 1440.0) / float(count + 1)
+
+func _attach_choice(cards: Array, rank: int) -> void:
+	var spacing := _choice_spacing(rank + 1)
+	cards[rank].show()
+	for i in rank + 1:
+		var card: CardUI = cards[i]
+		var x := DISCARD_CX + (float(i) - rank * 0.5) * spacing
+		CardUI.lerp_vers(card, "position", Vector2(x - card.size.x * 0.5, DISCARD_TOP))
+	_play_sfx("ui_card_slide_general")
+
 func _popup_cards(kind: String, title: String, items: Array, skip_cb: Callable = Callable(), pick := 1, pick_cb: Callable = Callable(), swap := false, preview := {}) -> void:
 	var pop := _popup_begin(kind, 0.0)
 	var band := _carousel_band(pop)
@@ -4075,7 +4093,7 @@ func _popup_cards(kind: String, title: String, items: Array, skip_cb: Callable =
 	tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var n := items.size()
 	var sz := BIG_CARD
-	var step := 0.0 if n < 2 else minf(1002.0 / float(n + 1), 250.0)
+	var step := _choice_spacing(n)
 	var x0 := DISCARD_CX - (step * float(n - 1) + sz.x) / 2.0
 	var st := {"sel": [], "slot": range(n)} # sel : indices d'items dans l'ordre de selection ; slot[i] : place (de gauche a droite) de l'item i (echanges du reordonnement)
 	var cards: Array = []
@@ -4119,13 +4137,9 @@ func _popup_cards(kind: String, title: String, items: Array, skip_cb: Callable =
 		cu.mouse_entered.disconnect(cu._on_mouse_entered) # pas de grossissement au survol : le halo dit « choisie »
 		cu.mouse_exited.disconnect(cu._on_mouse_exited)
 		if animate:
-			var destination := cu.position
 			cu.hide()
 			cu.position = Vector2(DISCARD_CX - sz.x / 2.0, 1080.0 + DISCARD_TOP)
-			cu.create_tween().tween_callback(func():
-				cu.show()
-				CardUI.lerp_vers(cu, "position", destination)
-				_play_sfx("ui_card_slide_general")).set_delay(lead + 0.6 + _carousel_card_delay(i, n))
+			cu.create_tween().tween_callback(_attach_choice.bind(cards, i)).set_delay(lead + 0.6 + _carousel_card_delay(i, n))
 		var idx := i
 		cu.card_clicked.connect(func(_d):
 			var sel: Array = st["sel"]
@@ -5590,7 +5604,7 @@ func _refresh_stack_cards(G: Dictionary) -> void:
 		if not skip_animations and prev_pos.has(_stack_keys[i]) and (prev_pos[_stack_keys[i]] as Vector2).distance_to(z.position) > 0.5:
 			var to_p := z.position
 			z.position = prev_pos[_stack_keys[i]]
-			z.create_tween().tween_property(z, "position", to_p, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			CardUI.lerp_vers(z, "position", to_p)
 		var owner_pid := int((stack[i] as Dictionary).get("playerId", -1))
 		if not skip_animations and not old_keys.has(_stack_keys[i]) and str((stack[i] as Dictionary).get("type", "")) == "spell" and owner_pid == _my_pid():
 			# mon sort qui vient d'etre joue : ScaleEffectBehavior 0 -> 1 en 0,3 s lineaire (PlaySpellsInHandSceneBehavior.cs:37 ; CardEntity.cs:71 ; ScaleEffectBehavior.cs:57-60)
@@ -5600,7 +5614,7 @@ func _refresh_stack_cards(G: Dictionary) -> void:
 			if _spell_from is Vector2 and Time.get_ticks_msec() - _spell_from_ms < 1500: # la meme carte est rattachee a la pile : elle glisse du point de depot (CardMoveBehavior, ~0,3 s a 95 % : cs:13,129-133 ; PlaySpellsInHandSceneBehavior.cs:33-39)
 				var to_sp := z.position
 				z.position = (_spell_from as Vector2) - z.size / 2.0
-				z.create_tween().tween_property(z, "position", to_sp, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+				CardUI.lerp_vers(z, "position", to_sp)
 			_spell_from = null
 		elif not skip_animations and not old_keys.has(_stack_keys[i]):
 			# B27 : sort adverse ou capacite de salle = carte creee au bord droit de l'ecran (ScreenWidth ; ScreenHeight x 0,5) puis attachee a la pile (GamePlayBaseScene.cs:643-647), qui la ramene a sa place (CardMoveBehavior)
@@ -5609,9 +5623,8 @@ func _refresh_stack_cards(G: Dictionary) -> void:
 			# creee a l'echelle 1 puis ramenee a l'echelle de la pile par SimplePositionComponent.Refresh (Scale 0,6 des que la pile compte 2 cartes ou plus ; une seule carte garde l'echelle 1 : cs:50-52,61-74)
 			z.pivot_offset = z.size / 2.0
 			z.scale = Vector2.ONE / k
-			var in_tw := z.create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-			in_tw.tween_property(z, "position", to_in, DRAW_LAND)
-			in_tw.tween_property(z, "scale", Vector2.ONE, DRAW_LAND)
+			CardUI.lerp_vers(z, "position", to_in)
+			CardUI.lerp_vers(z, "scale", Vector2.ONE)
 		if owner_pid != _my_pid() or str((stack[i] as Dictionary).get("type", "")) == "ability": # APK : sort adverse ou capacite de salle (la mienne aussi, GamePlayBaseScene.cs:640-648) = le portrait rond du boss (BossOwnerIcon) a cheval sur le haut de la carte
 			z.add_child(_owner_badge(owner_pid, z.size.x / 2.0))
 
@@ -6031,11 +6044,11 @@ func _show_draw(cards: Array) -> void:
 		var tw := holder.create_tween()
 		tw.tween_property(holder, "position:x", cx - back.size.x / 2.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT) # CubicEase sans mode = EaseOut (:156 ; EasingFunctionBase.cs:8)
 		tw.tween_callback(func(): AudioManager.play_sfx("ui_card_slide_up", n)) # FlipCardBehavior.cs:113
-		tw.tween_property(holder, "scale:x", 0.0, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN) # FlipCardBehavior 0,5 s (CardEntity.cs:72), pivot en pi / 2
+		CardUI.flip_half(tw, holder, back.get_meta("tex"), csz.x, 0.25, false)
 		tw.tween_callback(func():
 			back.visible = false
 			face.visible = true)
-		tw.tween_property(holder, "scale:x", 1.0, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		CardUI.flip_half(tw, holder, (face.get_meta("card") as CardUI).texture_rect, csz.x, 0.25, true)
 		tw.tween_interval(2.0 + 0.1 * float(i))
 		tw.tween_callback(_draw_land.bind(holder, cid))
 
@@ -6055,9 +6068,10 @@ func _draw_land(holder: Control, cid: String) -> void:
 			break
 	var tw := holder.create_tween()
 	if dest != null:
-		tw.tween_property(holder, "position", dest.position + dest.size / 2.0 - holder.size / 2.0, DRAW_LAND).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(holder, "scale", dest.size / holder.size, DRAW_LAND).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(holder, "rotation_degrees", dest.rotation_degrees, DRAW_LAND)
+		CardUI.lerp_vers(holder, "position", dest.position + dest.size / 2.0 - holder.size / 2.0)
+		CardUI.lerp_vers(holder, "scale", dest.size / holder.size)
+		CardUI.lerp_vers(holder, "rotation_degrees", dest.rotation_degrees)
+		tw.tween_interval(DRAW_LAND)
 	else:
 		tw.tween_property(holder, "modulate:a", 0.0, DRAW_LAND)
 	tw.tween_callback(func():
@@ -6566,8 +6580,8 @@ func _slot_zoom(pid: int, di: int, cands := []) -> void:
 		at = (slots[j] as Control).get_global_rect().get_center()
 	var sz := UiKit.ZOOM_CARD * 1.3 # AppearBehavior : le conteneur passe a 1,3 (entite a l'echelle 1, cartes a 1) : carte ET cadre noir (pad) x 1,3 ; frame APK tap_own_dungeon_room : cadre noir du dessus 550 x 771
 	var pad := UiKit.ZOOM_PAD * 1.3
-	var half := (sz.x + pad * 2.0) * 0.6 # moitie de la largeur de la carte du dessus (echelle 1,2 dans la pile)
-	_zoom_stack(cards, Vector2(clampf(at.x, 190.0 + half, 1707.0 - half), clampf(at.y, 400.0, 600.0)), sz, 1.3, pad)
+	# DungeonFrame_ShowRoomSlotDetail garde X et ne borne que Y.
+	_zoom_stack(cards, Vector2(at.x, clampf(at.y, 400.0, 600.0)), sz, 1.3, pad)
 	if not cands.is_empty():
 		_zoom_ability(_zoom.get_child(0), sz, pad, di, cands)
 

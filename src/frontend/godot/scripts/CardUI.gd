@@ -43,7 +43,7 @@ var _border: CardBorder
 var _frozen: TextureRect
 var greyed := false                        # etat cible du grisage (le fondu peut etre en cours)
 var _grey_tw: Tween
-static var _gray_shader: Shader
+const CARD_EFFECT := preload("res://godot/scripts/CardEffect.gdshader")
 
 ## Carte injouable : desaturee + opacite 0,8 (l'APK grise les cartes que l'on ne peut pas jouer maintenant, CardAttributesComponent.cs:73-96).
 ## animate : fondu depuis l'etat oppose ; elapsed : secondes deja ecoulees (la main est reconstruite a chaque refresh, le fondu reprend a mi-course).
@@ -59,10 +59,8 @@ func set_greyed(on: bool, animate := false, elapsed := 0.0) -> void:
 	greyed = on
 	var mat := texture_rect.material as ShaderMaterial
 	if mat == null:
-		if _gray_shader == null:
-			_gray_shader = load("res://godot/scripts/CardEffect.gdshader") # shader partage avec Main.gd (CardEffectpsTexture)
 		mat = ShaderMaterial.new()
-		mat.shader = _gray_shader
+		mat.shader = CARD_EFFECT
 		texture_rect.material = mat
 	if not animate or was == on:
 		mat.set_shader_parameter("amt", 0.0 if on else 1.0)
@@ -102,6 +100,27 @@ func set_face_down_scale() -> void:
 	_rest_scale = Vector2(175.0 / default_size.x, 244.0 / default_size.y) if down else Vector2.ONE
 	scale = _rest_scale
 
+# DBMBaseScene.IsFieldOfViewActive : 45 degres verticaux. Le plan de la
+# carte traverse la tranche a mi-course, puis la face opposee se deploie.
+static func flip_half(tw: Tween, holder: Control, surface: TextureRect, width: float, seconds: float, opening: bool) -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = CARD_EFFECT
+	var previous := surface.material
+	var rest := holder.scale.x
+	var depth := width * tan(deg_to_rad(22.5)) / 1080.0
+	tw.tween_callback(func():
+		mat.set_shader_parameter("card_size", surface.size)
+		surface.material = mat)
+	tw.tween_method(func(t: float):
+		var angle := t * PI * 0.5
+		holder.scale.x = rest * (sin(angle) if opening else cos(angle))
+		mat.set_shader_parameter("half_depth", depth * (-cos(angle) if opening else sin(angle)))
+	, 0.0, 1.0, seconds)
+	tw.tween_callback(func():
+		if surface.material == mat:
+			surface.material = previous)
+
+
 ## Retournement d'une salle qui vient d'etre revelee (APK CreateFlipUpTopRoomTask, CardStackSlotComponent.cs:274-296, tous les joueurs en meme temps) : la salle en attente est a l'echelle 0,5
 ## (:139-140), elle se retourne en 0,5 s (FlipCardBehavior, CardEntity.cs:72, sans EasingFunction : pitch lineaire donc largeur en cosinus) puis reprend sa taille en 0,3 s (ScaleOut, CardEntity.cs:71, lineaire).
 func flip_in(duration := 0.5, delay := 0.0) -> void:
@@ -121,9 +140,13 @@ func flip_in(duration := 0.5, delay := 0.0) -> void:
 	if delay > 0.0: # la salle adverse glisse d'abord a sa place (MovePendingRoomToRightPlace), puis se retourne
 		tw.tween_interval(delay)
 		tw.tween_callback(func(): AudioManager.play_sfx("ui_card_slide_up"))
-	tw.tween_property(self, "scale:x", 0.0, duration / 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	# La salle peut encore attendre son insertion dans le donjon.
+	var front := get_node("TextureRect") as TextureRect
+	front.hide()
+	flip_half(tw, self, back, 175.0, duration / 2.0, false)
 	tw.tween_callback(back.queue_free)
-	tw.tween_property(self, "scale:x", big.x, duration / 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(front.show)
+	flip_half(tw, self, front, 175.0, duration / 2.0, true)
 	tw.tween_property(self, "scale", target, 0.3)
 
 ## Gel de l'APK (Freeze) : voile de glace (frozzen_card) par-dessus la salle ; animate : il apparait en fondu lineaire de 0,5 s (CardStackSlotComponent.cs:102 ; DungeonFrameEntity.cs:341),

@@ -16,7 +16,6 @@ Color notes (calibrated against APK 2.2.6 screenshots):
   Fullscreen Texture2D backgrounds (fmt 8) are R5G6B5 (r_high=True).
 """
 import gzip
-import io
 import json
 import os
 import shutil
@@ -266,21 +265,17 @@ def mark_unpremultiplied(path):
     os.replace(tmp, UNPREMULTIPLIED)
 
 
-def save_webp(img, dest, *, lossy=False, quality=90, fresh=True):
+def save_webp(img, dest, *, opaque=False, quality=90, fresh=True):
     """`fresh` : `img` sort tel quel du decodage APK (premultiplie). Faux pour une image relue d'un asset deja extrait : jamais reconvertie."""
     if dest.lower().endswith(".png"):  # splash de boot Godot : PNG sans perte, opaque
         os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
         rgb = img.convert("RGB")
-        if lossy:  # meme degradation que les autres fonds (webp q90), puis PNG
-            buf = io.BytesIO()
-            rgb.save(buf, "WEBP", quality=quality, method=4)
-            rgb = Image.open(buf).convert("RGB")
         rgb.save(dest, "PNG")
         return dest
     dest = os.path.splitext(dest)[0] + ".webp"
     os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
-    if lossy:
-        img.convert("RGB").save(dest, "WEBP", quality=quality, method=4)
+    if opaque:  # Conserver les couleurs des fonds R5G6B5 et ETC1 au decodage.
+        img.convert("RGB").save(dest, "WEBP", lossless=True, exact=True)
         return dest
     rgba = img.convert("RGBA")
     converted = fresh and is_premultiplied(rgba)
@@ -323,19 +318,19 @@ def atlas_image(fmt, aw, ah, pixels, r_high):
     return decode_16bit(pixels, aw, ah, r_high=r_high)
 
 
-def save_crops(sprites, atlas, out_dir, *, lossy=False, chroma=False):
+def save_crops(sprites, atlas, out_dir, *, opaque=False, chroma=False):
     os.makedirs(out_dir, exist_ok=True)
     n = 0
     for name, x, y, w, h in sprites:
         crop = atlas.crop((x, y, min(x + w, atlas.width), min(y + h, atlas.height)))
         if chroma and name.endswith("_character") and not name.endswith("_character_glow"):
             crop = chroma_key_standee(crop)
-        save_webp(crop, os.path.join(out_dir, name + ".webp"), lossy=lossy)
+        save_webp(crop, os.path.join(out_dir, name + ".webp"), opaque=opaque)
         n += 1
     return n
 
 
-def extract_texture2d(path, dest, r_high=True, lossy=False):
+def extract_texture2d(path, dest, r_high=True, opaque=False):
     d = wpk_payload(path)
     fmt = struct.unpack_from("<i", d, 0)[0]
     w = struct.unpack_from("<I", d, 4)[0]
@@ -344,7 +339,7 @@ def extract_texture2d(path, dest, r_high=True, lossy=False):
         img = decode_rgba(d[16:], w, h)
     else:
         img = decode_16bit(d[16 : 16 + w * h * 2], w, h, r_high=r_high)
-    dest = save_webp(img, dest, lossy=lossy)
+    dest = save_webp(img, dest, opaque=opaque)
     return fmt, w, h, dest
 
 
@@ -418,10 +413,10 @@ COMPAT = {
 }
 
 
-def extract_atlas_file(path, out_dir, r_high, *, lossy=False, chroma=False):
+def extract_atlas_file(path, out_dir, r_high, *, opaque=False, chroma=False):
     sprites, fmt, aw, ah, pixels = parse_atlas(path)
     atlas = atlas_image(fmt, aw, ah, pixels, r_high)
-    n = save_crops(sprites, atlas, out_dir, lossy=lossy, chroma=chroma)
+    n = save_crops(sprites, atlas, out_dir, opaque=opaque, chroma=chroma)
     print(f"  {os.path.basename(path)}: fmt={fmt} {aw}x{ah} {n} sprites -> {os.path.relpath(out_dir, ROOT)}")
     return sprites, atlas
 
@@ -492,11 +487,11 @@ def main():
     for name in ("menu_bg", "intro_bg", "multiplayer_bg", "gallery_bg"):
         p = os.path.join(common, f"{name}.wpk")
         if os.path.exists(p):
-            fmt, w, h, dest = extract_texture2d(p, os.path.join(bg_dir, f"{name}.webp"), r_high=True, lossy=True)
+            fmt, w, h, dest = extract_texture2d(p, os.path.join(bg_dir, f"{name}.webp"), r_high=True, opaque=True)
             print(f"  bg {name} fmt={fmt} {w}x{h}")
     p = os.path.join(loading, "loading_bg.wpk")
     if os.path.exists(p):
-        extract_texture2d(p, os.path.join(bg_dir, "loading_bg.png"), r_high=True, lossy=True)  # PNG : boot splash (project.godot)
+        extract_texture2d(p, os.path.join(bg_dir, "loading_bg.png"), r_high=True, opaque=True)  # PNG : boot splash (project.godot)
     p = os.path.join(common, "particle_01.wpk")  # ApkParticles.gd
     if os.path.exists(p):
         d = wpk_payload(p)  # RGBA 19x19 (fmt 1) tel quel, webp q80 avec alpha (pas de depremultiplication)
@@ -513,7 +508,7 @@ def main():
     ):
         p = os.path.join(decks, rel.replace("/", os.sep))
         if os.path.exists(p):
-            extract_atlas_file(p, OUT_DUNGEON, r_high=False, lossy=True)
+            extract_atlas_file(p, OUT_DUNGEON, r_high=False, opaque=True)
 
     # Boss standing sprites + profiles
     for rel in ("BaseDeck/Assets/boss_profile.wpk", "PlayerChoice/Assets/boss_profile.wpk"):
