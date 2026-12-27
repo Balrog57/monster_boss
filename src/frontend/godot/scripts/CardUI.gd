@@ -102,11 +102,14 @@ func set_face_down_scale() -> void:
 
 # DBMBaseScene.IsFieldOfViewActive : 45 degres verticaux. Le plan de la
 # carte traverse la tranche a mi-course, puis la face opposee se deploie.
-static func flip_half(tw: Tween, holder: Control, surface: TextureRect, width: float, seconds: float, opening: bool) -> void:
+static func projected_scale(draw_order: float) -> float:
+	return 1.0 / (1.0 + draw_order * tan(deg_to_rad(22.5)) / 540.0)
+
+static func flip_half(tw: Tween, holder: Control, surface: TextureRect, width: float, seconds: float, opening: bool, rest_scale := -1.0) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = CARD_EFFECT
 	var previous := surface.material
-	var rest := holder.scale.x
+	var rest := holder.scale.x if rest_scale < 0.0 else rest_scale
 	var depth := width * tan(deg_to_rad(22.5)) / 1080.0
 	tw.tween_callback(func():
 		surface.material = mat)
@@ -207,6 +210,18 @@ func setup(data, p_hand_index: int = -1) -> void:
 		await ready
 
 	_update_view()
+
+## Conserve les dimensions du sprite de l'APK sans arrondir la hauteur
+## dans KEEP_ASPECT_CENTERED. Le cadre et la zone de saisie restent fixes.
+func fit_face(factor: float, center: Vector2) -> void:
+	if texture_rect.texture == null or texture_rect.texture.get_width() != 350:
+		return
+	var half := texture_rect.texture.get_size() * (factor * 0.5)
+	texture_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	texture_rect.offset_left = center.x - half.x
+	texture_rect.offset_top = center.y - half.y
+	texture_rect.offset_right = center.x + half.x - default_size.x
+	texture_rect.offset_bottom = center.y + half.y - default_size.y
 
 func _update_view() -> void:
 	if card_data == null:

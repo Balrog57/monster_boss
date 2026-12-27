@@ -4044,6 +4044,13 @@ func _check_gallery() -> void:
 		g.select_tab(t)
 		await get_tree().process_frame
 		_check(g.title_label.text == want_titles[t], "galerie : titre « %s » au lieu de %s" % [g.title_label.text, want_titles[t]])
+		for face in g.scroll.get_node("Grid").get_children():
+			if face is TextureRect and face.texture != null and face.texture.get_width() == 350:
+				var rect: Rect2 = face.get_meta("base")
+				var index: int = face.get_meta("k")
+				var center := Vector2(175 + 310 * (index / 2), 210 + 410 * (index % 2))
+				_check(rect.get_center().is_equal_approx(center), "galerie : centre decale pour %s" % face.texture.resource_path)
+				_check(rect.size.is_equal_approx(face.texture.get_size() * 0.8), "galerie : proportions incorrectes pour %s" % face.texture.resource_path)
 		var want := 0
 		var want_tiles := 0 # Room/Spell : une tuile par exemplaire si une image « b » (art alternatif) existe
 		for c in sources[t]:
@@ -4072,6 +4079,9 @@ func _check_gallery() -> void:
 	_check(tile2.get_node_or_null("Sel") != null and tile.get_node_or_null("Sel") == null, "galerie : seule la derniere tuile touchee porte le cadre jaune (0,85 / 0,8)")
 	g.show_detail(tile.get_meta("card"), tile.texture)
 	_check(g._detail != null, "galerie : le detail d'une carte ne s'ouvre pas")
+	await _wait(0.3)
+	var enlarged: TextureRect = g._detail.get_child(1)
+	_check(enlarged.size.is_equal_approx(tile.texture.get_size() * 1.8), "galerie : zoom du boss deforme")
 	g.close_gallery() # ferme d'abord le detail
 	_check(g._detail == null and is_instance_valid(g), "galerie : la fermeture du detail ne doit pas fermer la galerie")
 	var closed := [false]
@@ -4968,6 +4978,10 @@ func _check_gameover_banner() -> void:
 		_check(not board.phase_banner.visible, "victoire : la plaque de phase doit rester masquée")
 		_check(gb.get_node_or_null("WinnerText") != null and gb.get_node_or_null("BossSprite") != null, "fin : « IS THE WINNER! » ou boss absent")
 		_check(gb._crystals.size() == 10, "fin : %d cristaux (10 attendus)" % gb._crystals.size())
+		var centroid := Vector2.ZERO
+		for crystal in gb._crystals:
+			centroid += crystal.position
+		_check((centroid / 10.0).distance_to(Vector2(960, 648)) < 0.01, "fin : centre de rotation des cristaux")
 		var p0: Vector2 = (gb._crystals[0] as Control).position
 		gb._process(0.4)
 		_check(not (gb._crystals[0] as Control).position.is_equal_approx(p0), "fin : les cristaux ne tournent pas")
@@ -5310,6 +5324,18 @@ func _check_apk_anims() -> void:
 	board.set_process(false)
 	board.skip_animations = false
 	board.refresh()
+	var draw_rect: Rect2 = board._draw_rect(0, 1)
+	_check(draw_rect.get_center().distance_to(Vector2(944.959, 540)) < 0.01, "pioche : centre projete de la carte unique")
+	_check(draw_rect.size.distance_to(Vector2(350.942, 489.314)) < 0.01, "pioche : dimensions projetees de la carte unique")
+	var left_draw: Rect2 = board._draw_rect(0, 2)
+	var right_draw: Rect2 = board._draw_rect(1, 2)
+	_check(left_draw.end.x < right_draw.position.x and left_draw.size.x > right_draw.size.x, "pioche : profondeur et ordre des cartes")
+	var carousel_band: Control = board._carousel_band(board)
+	var shade := carousel_band.get_child(0) as ColorRect
+	_check(is_equal_approx(shade.color.a, 0.8), "carrousel : opacite de CreateBackPanel")
+	for line in carousel_band.get_children().slice(1):
+		_check(line.color == Color("997722") and line.size.y == 2, "carrousel : filet or de deux pixels")
+	carousel_band.queue_free()
 	var me: Dictionary = gm.G["players"][0]
 	var hand: Array = me["hand"]
 	# une carte jouee (aucun coup de defausse) ne s'envole pas vers la defausse
@@ -6051,6 +6077,15 @@ func _extra_checks() -> void:
 	board._close_menu()
 	_check(board._popup_kind == "", "menu non referme")
 	# 5) QUIT GAME : confirmation, NO revient au menu, YES quitte
+	await _quit_transition()
+
+func _check_quit_transition() -> void:
+	await _new_game()
+	board.set_process(false)
+	await _quit_transition()
+
+func _quit_transition() -> void:
+	var q0 := quit_calls
 	board._on_menu_pressed()
 	await get_tree().process_frame
 	var quit_btn: Button = null
@@ -6059,14 +6094,20 @@ func _extra_checks() -> void:
 			quit_btn = b
 	if _check(quit_btn != null, "bouton QUIT GAME absent"):
 		quit_btn.pressed.emit()
-		await get_tree().process_frame
 		_check(board._popup_kind == "quit" and quit_calls == q0, "confirmation de sortie absente")
+		for lane in board._lane:
+			_check(not lane.slots.visible and not lane.entrance.visible and lane.bg.visible, "QUIT : couloir pendant le fondu")
 		var cb: Array = board._popup.find_children("*", "TextureButton", true, false)
 		(cb[0] as BaseButton).pressed.emit() # CANCEL
 		await get_tree().process_frame
 		_check(board._popup_kind == "menu" and quit_calls == q0, "NO : retour au menu attendu")
-		board._open_quit_confirm()
+		for lane in board._lane:
+			_check(lane.slots.visible and lane.entrance.visible, "CANCEL : couloir non restaure")
+		var opening: Tween = board._open_quit_confirm()
+		await opening.finished
 		await get_tree().process_frame
+		for lane in board._lane:
+			_check(lane.slots.visible and lane.entrance.visible, "QUIT : couloir absent en fin de fondu")
 		cb = board._popup.find_children("*", "TextureButton", true, false)
 		(cb[1] as BaseButton).pressed.emit() # QUIT
 		await get_tree().process_frame
@@ -6775,7 +6816,11 @@ func _tut_discard(ov) -> void:
 	_check(board.discard_pick.size() == 2, "tutoriel : defausse : une 3e carte ne se choisit pas")
 	_check(board._confirm_btn.visible, "tutoriel : defausse : CONTINUE absent avec 2 cartes")
 	await _click_at(board._confirm_btn.get_global_rect().get_center())
-	await _tut_pump(ov, 0.3)
+	await _tut_pump(ov, 0.1)
+	_check(ov._fade < 1.0 and not board.hand_layer.visible, "tutoriel : main prematuree apres la defausse")
+	_check(ov._hint == null, "tutoriel : bulle CONTINUE residuelle")
+	await _tut_pump(ov, 0.2)
+	_check(board.hand_layer.visible, "tutoriel : main absente apres le fondu")
 	var ids := _tut_hand_ids()
 	_check(ids.size() == 5 and not ids.has("BMA026") and not ids.has("BMA055"), "tutoriel : defausse : la main doit garder 5 cartes sans BMA026 / BMA055 (%s)" % str(ids))
 

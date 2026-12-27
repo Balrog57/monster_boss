@@ -8,7 +8,7 @@ signal ok_pressed
 
 const UiKit = preload("res://godot/scripts/UiKit.gd")
 const UI := "res://assets/ui/"
-const BOSS_CENTER := Vector2(1000, 672)
+const BOSS_CENTER := Vector2(960, 648) # WinnerScene.cs:79-82, (0,5 L ; 0,6 H)
 const CRYSTALS := 10
 const RADIUS := 320.0
 
@@ -50,18 +50,23 @@ func build(winner_name: String, boss_id: String, lose: bool) -> void:
 	ok_btn.pressed.connect(func(): ok_pressed.emit())
 
 func _boss(boss_id: String) -> void:
-	var shine := UiKit.image(self, UI + "gradients/winner_boss_shine.webp", BOSS_CENTER - Vector2(300, 300), Vector2(600, 600))
-	shine.modulate = Color(1, 1, 1, 0.8)
+	# Le halo est enfant du boss et herite de son echelle 2.
+	var shine_size := UiKit.tex(UI + "gradients/winner_boss_shine.webp").get_size() * 2.0
+	UiKit.image(self, UI + "gradients/winner_boss_shine.webp", BOSS_CENTER - shine_size * 0.5, shine_size)
 	var tex: Texture2D = UiKit.tex(UI + "characters/%s_character.webp" % boss_id.to_lower())
 	if tex != null:
 		var s := UiKit.image(self, UI + "characters/%s_character.webp" % boss_id.to_lower(), BOSS_CENTER - tex.get_size(), tex.get_size() * 2.0)
 		s.name = "BossSprite"
+	# CircleOfRotatingRupisBehavior.CreateRupy : 1,1 pour le cristal,
+	# puis 0,35 pour le halo enfant, origines centrees.
+	var crystal_size := UiKit.tex(UI + "ingame/souls_icon.webp").get_size() * 2.2
+	var glow_size := UiKit.tex(UI + "gradients/winner_soul_shine.webp").get_size() * 2.2 * 0.35
 	for i in CRYSTALS:
 		var c := Control.new()
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
-		UiKit.image(c, UI + "gradients/winner_soul_shine.webp", Vector2(-52, -57), Vector2(105, 114))
-		UiKit.image(c, UI + "ingame/souls_icon.webp", Vector2(-28, -38), Vector2(55, 77))
+		UiKit.image(c, UI + "gradients/winner_soul_shine.webp", -glow_size * 0.5, glow_size)
+		UiKit.image(c, UI + "ingame/souls_icon.webp", -crystal_size * 0.5, crystal_size)
 		_crystals.append(c)
 	_place()
 

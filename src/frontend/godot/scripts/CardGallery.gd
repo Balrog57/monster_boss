@@ -18,7 +18,7 @@ const GOLD := Color(1.0, 0.85, 0.1)  # cadre jaune de l'APK (onglet choisi, cart
 ## [titre, dos de carte de l'onglet, genre pour CardDB.card_image]
 const TABS := [["BOSS CARDS", "back-boss", "boss"], ["ROOM CARDS", "back-room", "room"], ["SPELL CARDS", "back-spell", "spell"],
 	["HERO CARDS", "back-hero", "hero"], ["EPIC HERO CARDS", "back-epic", "epic-hero"]]
-const CARD := Vector2(280, 390.4)     # texture 350 x 488 a l'echelle 0,8 de ScrollCardBehavior (GalleryScene.cs:445) ; bords haut / bas mesures sur la frame APK
+const CARD := Vector2(280, 390.4)     # format de repli des cartes hors atlas
 const PITCH := Vector2(310, 410)       # ItemSize de l'APK : 310 x 410 (cartes a l'echelle ~0,82)
 
 var tab := 0
@@ -58,7 +58,9 @@ func _build() -> void:
 	bg.size = Vector2(1920, 1080)
 	add_child(bg)
 	# PointClamp : fond (ControlsFactory.CreateBackground) et bandeaux (GalleryScene.cs:110,121)
-	UiKit.image(self, UI + "backgrounds/gallery_bg.webp", Vector2(0, 105), Vector2(1920, 975)).modulate = Color(0.3, 0.3, 0.3) # APK : fond presque noir (~13 contre 64)
+	# GalleryScene.cs:148 : 105 est offsetX. CreateBackground centre le sprite
+	# de 1920 x 995, avec le meme decalage horizontal que Main.BG_OFFSET.
+	UiKit.image(self, UI + "backgrounds/gallery_bg.webp", Vector2(103, 43), Vector2(1920, 995)).modulate = Color(0.3, 0.3, 0.3)
 	var edges: Array = [] # GalleryScene.cs:100-145,205-325 : colonne d'onglets et titre colles au bord gauche, logo au bord droit
 	edges.append(UiKit.image(self, UI + "ingame/bg_top.webp", Vector2(175, 0), Vector2(1920, 77))) # taille native en (175, 0) : ecart 0,0 sur la capture APK (filet orange y 61-62 ; avant : etire en (175, -15), filet y 46-47)
 	edges.append(UiKit.image(self, UI + "ingame/card_gallery_top.webp", Vector2.ZERO, Vector2(175, 96)))
@@ -66,7 +68,8 @@ func _build() -> void:
 		if c is TextureRect:
 			(c as TextureRect).texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	title_label = UiKit.label(self, "", 29, Color.WHITE, Vector2(136, 9), 1745.0, UiKit.FONT_A, HORIZONTAL_ALIGNMENT_CENTER) # APK : titre 231 x 20 px centre en (1008, 30)
-	Vp.edge(UiKit.image(self, UI + "navigation/bm_logo.webp", Vector2(1590, 45), Vector2(260, 105)), Vp.RIGHT)
+	# ControlsFactory.CreateCardGaleryLogo : demi-taille et marge de 30.
+	Vp.edge(UiKit.image(self, UI + "gradients/logo_small.webp", Vector2(1546, 30), Vector2(344, 159)), Vp.RIGHT)
 	var panel := ColorRect.new()
 	panel.color = Color(0, 0, 0, 0.4)
 	panel.position = Vector2(0, 70)
@@ -101,8 +104,9 @@ func _build() -> void:
 		b.texture_normal = UiKit.tex(CardDB.card_image("", str(TABS[i][1])))
 		b.ignore_texture_size = true
 		b.stretch_mode = TextureButton.STRETCH_SCALE
-		b.size = Vector2(135, 188)
-		b.position = Vector2(19, 20 + 230.0 * i)
+		# GalleryScene.cs:185-209 : marge gauche 5, cases de 160 x 230.
+		b.size = b.texture_normal.get_size() * 0.37
+		b.position = Vector2(85, 115 + 230.0 * i) - b.size / 2.0
 		b.name = "Tab%d" % i
 		var idx := i
 		b.pressed.connect(func():
@@ -200,8 +204,9 @@ func select_tab(t: int, user := false) -> void:
 			(b.get_meta("tw") as Tween).kill()
 		var tw := b.create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 		b.set_meta("tw", tw)
-		tw.tween_property(b, "size", Vector2(153, 213) if sel else Vector2(135, 188), 0.2) # 135 x 0,42 / 0,37 = 153
-		tw.tween_property(b, "position", Vector2(10 if sel else 19, 8 if sel else 20) + Vector2(0, 230.0 * i), 0.2)
+		var target := b.texture_normal.get_size() * (0.42 if sel else 0.37)
+		tw.tween_property(b, "size", target, 0.2)
+		tw.tween_property(b, "position", Vector2(85, 115 + 230.0 * i) - target / 2.0, 0.2)
 		if old != null: # l'ancien cadre s'efface en 0,5 s
 			old.name = "SelOld" # le nom « Sel » doit etre libre pour le nouveau cadre
 			_fade_out_free(old)
@@ -228,6 +233,13 @@ func _fade_out_free(n: CanvasItem) -> void:
 	var tw := n.create_tween()
 	tw.tween_property(n, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(n.queue_free)
+
+static func _tile_size(texture: Texture2D) -> Vector2:
+	# ScrollCardBehavior.MinScale (GalleryScene.cs:445) applique le meme
+	# facteur aux deux axes. Les cartes de l'APK ont plusieurs hauteurs.
+	if texture != null and texture.get_width() == 350:
+		return texture.get_size() * 0.8
+	return CARD
 
 func _fill_grid() -> void:
 	var t := tab
@@ -258,8 +270,8 @@ func _fill_grid() -> void:
 		t_rect.texture = CardData.face_texture(CardDB.card_image(str(tiles[k][1]), str(TABS[tab][2])))
 		t_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t_rect.stretch_mode = TextureRect.STRETCH_SCALE
-		t_rect.position = Vector2(35.0 + PITCH.x * float(k / 2), 14.8 + PITCH.y * float(k % 2)) # carte centree dans la case de 410 (centre y 210 mesure sur la frame APK)
-		t_rect.size = CARD
+		t_rect.size = _tile_size(t_rect.texture)
+		t_rect.position = Vector2(175, 210) + PITCH * Vector2(k / 2, k % 2) - t_rect.size / 2.0
 		t_rect.tooltip_text = str(d.get("name", ""))
 		t_rect.mouse_filter = Control.MOUSE_FILTER_PASS
 		t_rect.set_meta("card", d)
@@ -277,7 +289,7 @@ func _fill_grid() -> void:
 		grid.add_child(t_rect)
 		if k == int(_sel_idx[tab]): # la selection de l'onglet est gardee (ScrollListBehavior.previousSelected) : tuile deja agrandie, cadre deja la
 			_sel_tile = t_rect
-			var sz := CARD * (0.85 / 0.8)
+			var sz := t_rect.size * (0.85 / 0.8)
 			t_rect.size = sz
 			t_rect.position = (t_rect.get_meta("base") as Rect2).get_center() - sz / 2.0
 			t_rect.add_child(_border("Sel"))
@@ -379,7 +391,8 @@ func show_detail(card: Dictionary, texture: Texture2D, from: Rect2 = Rect2()) ->
 	AudioManager.play_sfx("ui_button_select")
 	_detail_closing = false
 	if from.size == Vector2.ZERO:
-		from = Rect2(Vector2(960, 540) - CARD / 2.0, CARD)
+		var tile := _tile_size(texture)
+		from = Rect2(Vector2(960, 540) - tile / 2.0, tile)
 	_detail = Control.new()
 	_detail.size = Vector2(1920, 1080)
 	_detail.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -416,7 +429,7 @@ func show_detail(card: Dictionary, texture: Texture2D, from: Rect2 = Rect2()) ->
 	Vp.edge(db, Vp.LEFT)
 	db.pressed.connect(back_out)
 	add_child(_detail)
-	var big := Vector2(350, 488) * 1.8 # CardDetailScene.cs:84-91 : carte 350 x 488 a l'echelle 1,8, soit 630 x 878
+	var big := _tile_size(texture) * (1.8 / 0.8) # CardDetailScene.cs:84-91
 	_animate_detail(0.7, Vector2(960, 540) - big / 2.0, big)
 
 func _animate_detail(dim_alpha: float, pos: Vector2, sz: Vector2, then: Callable = Callable()) -> void:

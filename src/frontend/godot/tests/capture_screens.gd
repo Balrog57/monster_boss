@@ -80,6 +80,12 @@ func _ready() -> void:
 			only = a.substr(7)
 	AudioServer.set_bus_mute(0, true)
 	await _wait(0.3)
+	if only == "states":
+		await _states()
+		await _lot6b_shots()
+		await _teardown()
+		get_tree().quit(0)
+		return
 	if only == "extra":
 		await _extra_boards()
 		get_tree().quit(0)
@@ -222,15 +228,23 @@ func _loading_shots() -> void:
 	ls.queue_free()
 	await _frames(2)
 
+func _title_shot(key: String, eye_seconds: float, tap_seconds: float) -> void:
+	# BlinkBehavior.cs remet chaque minuterie a zero independamment.
+	# Echantillonner les deux phases sans inclure le temps de compression PNG.
+	main_scene.show_title()
+	main_scene._eye_blink.pause()
+	main_scene._tap_blink.pause()
+	main_scene._eye_blink.custom_step(eye_seconds)
+	main_scene._tap_blink.custom_step(tap_seconds)
+	await _shot(key, 1)
+
 func _menus() -> void:
 	await _loading_shots()
 	main_scene = load("res://godot/scenes/Main.tscn").instantiate()
 	add_child(main_scene)
 	await _wait(0.5)
-	main_scene.show_title()
-	await _shot("take_115",1)
-	await _wait(0.3) # TAP TO START : BlinkBehavior 0,3 s, pleine opacite a t = 0,3 s
-	await _shot("title_screen_after_gameover_ok_returns_here_no_score_panel")
+	await _title_shot("take_115", 0.355, 0.133)
+	await _title_shot("title_screen_after_gameover_ok_returns_here_no_score_panel", 3.775, 0.136)
 	main_scene.show_menu() # l'APK montre le menu 2x2 (l'ecran titre TAP TO START est celui d'avant)
 	await _wait(0.4)
 	await _shot("menu_main_single_multiplayer_options_store")
@@ -269,9 +283,7 @@ func _menus() -> void:
 	main_scene.show_menu()
 	await _wait(0.4)
 	await _shot("take_133")
-	main_scene.show_title()
-	await _wait(0.3)
-	await _shot("take_143")
+	await _title_shot("take_143", 3.885, 0.016)
 	main_scene.show_rules() # RULES (remplace l'IN-APP STORE) : pas de frame APK, comparaison au menu 2x2 / aux autres ecrans a fleche
 	await _wait(0.4)
 	await _shot("menu_rules")
@@ -338,9 +350,7 @@ func _lot3_shots() -> void:
 	main_scene.queue_free()
 	main_scene = null
 	await _frames()
-	await _new_game()
-	_hand_n(5, 1)
-	await _settle()
+	await _quit_board()
 	board._on_menu_pressed()
 	await _wait(0.4)
 	board._open_quit_confirm()
@@ -1097,9 +1107,16 @@ func _board_shots() -> void:
 	await _shot("build_t6_hand_7_cards_fan_epic_heroes_gold_cards_in_town")
 	_me()["passed"] = false
 	_me()["buildsThisTurn"] = 0
-	_heroes_town(5, true)
-	_dungeon_fill(_foe(), 5)
 	_hand_n(8, 3)
+	var previous_hand: Array = _me().hand
+	# Tour 7 : meme main avant et pendant l'avertissement de PASS TURN.
+	_me().hand = [21,13,27,22,18,54,53,43].map(_base_card)
+	_arrange(_me(), [21,22,29])
+	_me().dungeon[0].push_front(_base_card(24))
+	_arrange(_foe(), [13,24,31,27,22])
+	_foe().dungeon[2].push_front(_base_card(36))
+	_foe().dungeon[4].push_front(_base_card(12))
+	gm.G.town = [60,56,81,93,82].map(_base_card)
 	await _settle()
 	await _frames(3)
 	var sc: ScrollContainer = board._town_scroll
@@ -1115,6 +1132,7 @@ func _board_shots() -> void:
 		print("DBG warn label size=", (l as Label).size, " lines=", (l as Label).get_line_count(), " lh=", (l as Label).get_line_height(), " font_h=", (l as Label).get_theme_font("font").get_height(21), " text=", (l as Label).text.json_escape())
 	await _shot("build_t7_pass_warning_bubble_8_card_hand_fan")
 	board._warn_hide()
+	_me().hand = previous_hand
 
 	# --- carte selectionnee (survol / appui) puis glisser au-dessus d'un emplacement, puis appui long
 	_hand_n(6, 2)
@@ -1165,6 +1183,30 @@ func _board_shots() -> void:
 	await _shot("levelup_button_tap_shows_boss_card_zoom_with_levelup_text")
 	board._zoom_hide()
 
+func _motivation_board() -> void:
+	_arrange(_me(), [21])
+	_me().dungeon[0].push_front(_base_card(11))
+	_arrange(_foe(), [12, 24, 36])
+	_me().wounds = [{"wounds":1}]
+	_foe().souls = [{"souls":1}, {"souls":1}]
+	_foe().wounds = [{"wounds":1}]
+	_foe().hand = []
+	gm.G.setupBuild = false
+	gm.G.erase("buildWindow")
+
+func _late_dungeons(final_turn: bool) -> void:
+	_arrange(_me(), [21, 22, 29])
+	_me().dungeon[-1].push_front(_base_card(11))
+	_me().dungeon[0].push_front(_base_card(24))
+	_arrange(_foe(), [13, 24, 31, 22, 39] if final_turn else [13, 30, 31, 27, 22])
+	_foe().dungeon[-1].push_front(_base_card(12))
+	_foe().dungeon[-3].push_front(_base_card(36))
+	if not final_turn:
+		_foe().dungeon[-2].push_front(_base_card(24))
+	_foe().leveledUp = true
+	board._lvl_seen[1] = true
+	gm.G.setupBuild = false
+
 func _states() -> void:
 	# --- fenetre d'aventure : barre de temps verte au-dessus du heros, sort dore en main
 	await _new_game()
@@ -1172,25 +1214,20 @@ func _states() -> void:
 	var G: Dictionary = gm.G
 	var me := _me()
 	var foe := _foe()
-	(foe["hand"] as Array).clear()
-	_dungeon_fill(foe, 0)
-	_dungeon_fill(me, 3)
-	_heroes_town(3)
-	var hero: Dictionary = (CardDB.heroes[5] as Dictionary).duplicate(true)
-	(me["entrance"] as Array).clear()
-	(me["entrance"] as Array).append(hero)
+	_motivation_board()
+	G.town = [_base_card(60)]
+	foe.entrance = [_base_card(62)]
+	me.hand = [21, 22, 13, 50].map(_base_card)
 	G["phase"] = "adventure"
-	G.erase("buildWindow")
-	G["adventure"] = {"playerId": 0, "hero": hero, "roomIndex": 1, "hp": 12, "pause": "post-damage"}
-	G["adventurePausePassed"] = {"1": true, 1: true}
-	G["activePlayer"] = 0
-	_hand_n(5, 2)
+	# Fenetre avant l'entree du combattant dans le donjon de King Croak.
+	G["adventure"] = {}
+	G["activePlayer"] = 1
 	await _settle()
-	board._process(0.4)
+	board._auto_pass(0.27)
 	await _frames(3)
 	await _shot("adv_timer_bar_full_green_above_hero_card")
-	for i in 5:
-		board._process(0.4)
+	for i in 6:
+		board._auto_pass(0.42)
 	await _frames(2)
 	await _shot("adv_timer_bar_nearly_empty")
 
@@ -1199,26 +1236,16 @@ func _states() -> void:
 	board.win_time_scale = 1.0
 	G = gm.G
 	me = _me()
-	(_foe()["hand"] as Array).clear()
-	_dungeon_fill(_me(), 2)
-	_dungeon_fill(_foe(), 2)
-	_hand_n(5, 2)
-	var spell := _take("spells", "BMA050") # Motivation
-	if spell.is_empty():
-		spell = (CardDB.spells[0] as Dictionary).duplicate(true)
-	spell["isSpell"] = true
+	_motivation_board()
+	G.town = [60, 78, 72].map(_base_card)
+	_foe().wounds.append({"wounds":1})
+	me.hand = [21, 22, 13, 29].map(_base_card)
+	var spell := _base_card(50)
 	G["stack"] = [{"id": "spell-x-1", "type": "spell", "playerId": 0, "card": spell, "target": {}, "resolved": false}] # APK : mon Motivation, a l'echelle de la main
 	G["stackPassed"] = {"1": true, 1: true}
 	G["stackReturnPlayer"] = 1
 	G["stackActivePlayer"] = 1
 	G["activePlayer"] = 0
-	var cs := _take("spells", "BMA043") # Counterspell (jouable contre le sort adverse de la pile : cadre dore)
-	if cs.is_empty():
-		for sp in CardDB.spells:
-			if str((sp as Dictionary).get("id", "")) == "BMA043":
-				cs = (sp as Dictionary).duplicate(true)
-				cs["isSpell"] = true
-	(me["hand"] as Array).append(cs)
 	await _settle()
 	board._process(0.5)
 	board._process(0.5)
@@ -1226,14 +1253,18 @@ func _states() -> void:
 	await _shot("spell_stack_motivation_in_center_with_green_timer_bar")
 	(G["stack"][0] as Dictionary)["playerId"] = 1 # le sort de l'adversaire arrive a l'echelle 1 (APK : 350 x 490)
 	(G["stack"][0] as Dictionary)["card"] = _base_card(44)
-	_arrange(_me(), [21,22,29])
-	_arrange(_foe(), [13,24,31,27,22])
+	_late_dungeons(false)
+	_me().wounds = [{"wounds":2}]
+	_me().souls = [{"souls":2}]
+	_foe().wounds = [{"wounds":2}, {"wounds":1}]
+	_foe().souls = [{"souls":2}, {"souls":2}]
 	_me().hand = [21,13,27,22,18,54,53,43].map(_base_card)
-	_foe().entrance = [_base_card(81)]
-	G["town"] = [56,57,81,82].map(_base_card)
+	_foe().entrance = [_base_card(90)]
+	G["town"] = [60,56,84,83].map(_base_card)
 	G["phase"] = "adventure" # frame APK spellbattle_has_played : plaque ADVENTURE PHASE (le sort est joue pendant la traversee)
 	board.refresh()
 	board._process(0.1)
+	board._town_scroll.scroll_vertical = 0
 	print("PHASE-DBG stack my moves: ", str(gm.legal_moves(0)).substr(0, 300))
 	board._notice_reset()
 	board._notice_ai(1, {"type": "playSpell", "args": []})
@@ -1242,26 +1273,37 @@ func _states() -> void:
 
 	# --- capacite de salle adverse (notice + carte de la salle soulevee)
 	await _new_game()
-	_dungeon_fill(_me(), 2)
-	_dungeon_fill(_foe(), 3)
-	_hand_n(5, 1)
+	_motivation_board()
+	_me().dungeon[0].pop_front()
+	_me().hand = [21,22,13,50].map(_base_card)
+	_foe().souls.resize(1)
+	gm.G.town = [80,62,60].map(_base_card)
+	gm.G.activePlayer = 1
 	await _settle()
 	board._notice_reset()
-	board._notice_ai(1, {"type": "activateRoom", "args": [0]})
+	board._notice_ai(1, {"type": "activateRoom", "args": [0]}, _base_card(36))
 	await _frames(3)
 	await _shot("notice_opponent_has_played_a_room_ability_mimic_vault_glow")
 
 	# --- heros assignes aux donjons (leurre) : cartes en eventail a l'entree des deux couloirs
-	for k in 3:
-		(_me()["entrance"] as Array).append((CardDB.heroes[k] as Dictionary).duplicate(true))
-	for k in 2:
-		(_foe()["entrance"] as Array).append((CardDB.heroes[4 + k] as Dictionary).duplicate(true))
-	gm.G["phase"] = "adventure"
+	await _new_game()
+	_arrange(_me(), [11])
+	_me().dungeon[0].push_front(_base_card(9))
+	_arrange(_foe(), [12,24,27])
+	_me().hand = [21,22,13,50].map(_base_card)
+	_me().entrance = [_base_card(58)]
+	_foe().entrance = [76,74].map(_base_card)
+	gm.G.town = [_base_card(80)]
+	gm.G["phase"] = "bait"
 	await _settle()
 	board._notice_reset()
 	await _frames(2)
 	await _shot("bait_phase_heroes_assigned_to_dungeons")
 	gm.G["phase"] = "build"
+	_arrange(_me(), [9])
+	_arrange(_foe(), [12])
+	gm.G.town = [80,76].map(_base_card)
+	_me().hand = [21,22,11,50].map(_base_card)
 	(_me()["entrance"] as Array).clear()
 	(_foe()["entrance"] as Array).clear()
 	await _settle()
@@ -1282,14 +1324,12 @@ func _states() -> void:
 	board.set_process(false)
 	var G2: Dictionary = gm.G
 	(_foe()["hand"] as Array).clear()
-	_dungeon_fill(_foe(), 5)
-	_dungeon_fill(_me(), 3)
+	_late_dungeons(true)
+	G2.turn = 10
+	_foe().souls = [56,57,58,59,61,62,63,64,65,66].map(func(i): return CardDB.soul_entry(_base_card(i)))
 	_heroes_town(0)
-	var epics: Array = CardDB.heroes.filter(func(h): return bool((h as Dictionary).get("epic", false)))
 	var ents: Array = _foe()["entrance"]
-	ents.clear()
-	for k in 4:
-		ents.append((epics[k] as Dictionary).duplicate(true))
+	ents.assign([81,84,95,89].map(_base_card))
 	var boss_hero: Dictionary = ents[0]
 	G2["phase"] = "adventure"
 	G2.erase("buildWindow")
@@ -1302,9 +1342,9 @@ func _states() -> void:
 		(_me()["wounds"] as Array).append({"name": "x", "wounds": 1})
 	for i in 2:
 		(_me()["souls"] as Array).append({"name": "x", "souls": 1})
-	_hand_n(8, 3)
+	_me().hand = [21,13,27,22,18,18,15,54,53,43].map(_base_card)
 	await _settle()
-	board._hero_pawn = board._create_hero_pawn((CardDB.heroes[5] as Dictionary).duplicate(true), 1) # le heros est sur le boss (HeroCharacter sur l'estrade, APK : centre ~ (1555, 350))
+	board._hero_pawn = board._create_hero_pawn(boss_hero, 1)
 	board.hero_crossing_layer.add_child(board._hero_pawn)
 	board._hero_pawn.global_position = Vector2(1487, 277)
 	await _frames(3)
@@ -1312,6 +1352,7 @@ func _states() -> void:
 	board._hero_pawn.queue_free()
 	board._hero_pawn = null
 	G2["adventure"] = {}
+	ents.assign([95,89].map(_base_card))
 	(_foe()["wounds"] as Array).append({"name": "x", "wounds": 1})
 	(_foe()["wounds"] as Array).append({"name": "x", "wounds": 1})
 	G2["players"][1]["eliminated"] = true
@@ -1343,6 +1384,13 @@ func _states() -> void:
 	g.close_gallery()
 	board._popup_close()
 
+func _winner_frame(seconds: float) -> void:
+	# Le decagone avance d'un sommet par seconde. L'encodage des prises
+	# precedentes ne doit pas determiner la position des cristaux.
+	board._gameover.set_process(false)
+	board._gameover._t = 0.0
+	board._gameover._process(seconds)
+
 func _end_screens() -> void:
 	await _new_game()
 	_hand_n(5, 1)
@@ -1351,6 +1399,7 @@ func _end_screens() -> void:
 	_foe()["manuallyKilled"] = true
 	await _settle(8)
 	await _wait(0.6)
+	_winner_frame(0.574)
 	await _shot("gameover_lose_opponent_is_the_winner_gold_crystals_ok_button")
 	await _new_game()
 	gm.G["gameOver"] = {"winner": 1, "reason": "wounds"}
@@ -1692,7 +1741,6 @@ const GAP_SAMPLES := {
 	"done3": [235, 236, 237, 238],
 	"adv22": [239],
 	"adv23": [252],
-	"adv23+": [145, 146],
 	"adv29": [170, 171],
 	"adv25": [174, 175],
 }
@@ -1740,11 +1788,15 @@ func _take_series(ids: Array, ov = null) -> void:
 		await _wait(2.9)
 
 func _writing_samples(ov, tag: String) -> void:
-	# Les pages aventure sont deja ecrites. Fin du fondu juste avant le pointeur.
-	var instant := {"adv23:0":246, "adv26:0":147, "adv28:0":161}
+	# Opacite du voile mesuree sur la pierre du donjon (hors sprites).
+	# Echantillonner le fondu de 200 ms sans arrondir a une image de 60 Hz.
+	var instant := {"adv23:0":[246, 153], "adv26:0":[147, 151], "adv28:0":[161, 97]}
 	if instant.has(tag):
-		ov.step(0.2)
-		await _shot("take_%03d" % instant[tag], 1)
+		var target: float = ov.FADE_IN * instant[tag][1] / ov.VEIL.a8
+		var elapsed := maxf(0.0, target - ov._fade * ov.FADE_IN)
+		ov.step(elapsed)
+		await _shot("take_%03d" % instant[tag][0], 1)
+		ov.step(ov.FADE_IN - elapsed)
 	for point in WRITING_SAMPLES.get(tag, []):
 		for step_index in 500:
 			if ov._tap_wait:
@@ -1795,8 +1847,19 @@ func _tut_scene(ov, key: String) -> void:
 		idx += 1
 		ov.tap()
 		if tag == "intro1:2":
-			await _wait(4.0)
+			# tut_15 : le dos central est aligne, avant le retournement du boss.
+			# Laisser finir les tweens individuels, puis rejoindre la pause
+			# qui suit la rotation, independamment du temps d'encodage.
+			await _wait(board.BOSS_WAIT_TIME + board.BOSS_FLIP_TIME + 0.3)
+			var spin: Tween = board._boss_tw
+			if spin == null or not spin.is_valid():
+				push_error("Rotation du carrousel de boss absente")
+				return
+			spin.pause()
+			var stop_at: float = board.BOSS_WAIT_TIME + board.BOSS_FLIP_TIME + board.BOSS_SPIN_TIME
+			spin.custom_step(maxf(0.0, stop_at + 0.05 - spin.get_total_elapsed_time()))
 			await _shot("take_178", 1)
+			spin.play()
 		if ov._scene == null:
 			await _between_dialogues(key)
 		await _tut_pump(ov, 0.1)
@@ -1829,6 +1892,22 @@ func _tut_free_play() -> void:
 				board._on_advance_pressed()
 			elif types.has("passBuild") or types.has("pass"):
 				board._on_pass_pressed()
+
+func _advance_fan(frames: int) -> void:
+	# CardMoveBehavior utilise les millisecondes entieres de chaque pas.
+	# Le delai reel d'un rendu Chromium peut sinon faire sauter le mouvement.
+	var motions: Array[Tween] = []
+	for card in _hand_cards():
+		for key in ["lerp_position", "lerp_rotation_degrees", "lerp_scale"]:
+			if card.has_meta(key):
+				var motion: Tween = card.get_meta(key)
+				if motion.is_valid():
+					motion.pause()
+					motions.append(motion)
+	for frame in frames:
+		for motion in motions:
+			if motion.is_valid():
+				motion.custom_step(1.0 / 60.0)
 
 func _tutorial_shots() -> void:
 	await _teardown()
@@ -1891,6 +1970,12 @@ func _tutorial_shots() -> void:
 				await _tut_pump(ov, 1.0)
 				await _shot("tutorial_discard_continue") # tut_26 de l'APK : CONTINUE + « HIT CONTINUE, MINION »
 				board._on_discard_confirm()
+				# Le controle « run » du plateau ouvre la scene avant le pas de 100 ms.
+				board._process(0.0)
+				if not ov._done.has("build1") or ov._scene == null:
+					push_error("La scene de construction manque apres la defausse")
+					return
+				ov.step(ov.FADE_IN * 14.0 / ov.VEIL.a8)
 				await _shot("tut_after_discard", 1)
 			continue
 		var fid: String = ov._forced_id()
@@ -1901,9 +1986,10 @@ func _tutorial_shots() -> void:
 				var pit := int(ov._hand_idx(ov.THIRD_ROOM))
 				await _take_series([201])
 				(_hand_cards()[pit] as CardUI).set_hovered(true)
-				await _wait(0.18)
+				# tut_39 et tut_41 : le haut du Puits sans fond atteint y=502.
+				_advance_fan(32)
 				await _shot("take_202", 1, true)
-				await _wait(0.57)
+				_advance_fan(1)
 				await _shot("tut_hover_first")
 				await _take_series([204])
 				(_hand_cards()[pit] as CardUI).set_hovered(false)
@@ -1927,6 +2013,9 @@ func _tutorial_shots() -> void:
 				var ab: Dictionary = board._zoom.get_meta("ability")
 				board._zoom_close()
 				board._resolve_slot_ability(int(ab["di"]), ab["cands"])
+				# tut_101/102 : la capacite est sur la pile apres le tap,
+				# le zoom de la description (tut_100) est deja ferme.
+				await _take_series([145, 146])
 			continue
 		if ov._restricted() and str(G.get("phase", "")) in ["setup", "build"] and int(me.get("buildsThisTurn", 0)) >= 1 and board.pass_shown():
 			board._on_pass_pressed()
@@ -1945,6 +2034,35 @@ func _tutorial_shots() -> void:
 
 func _lot6b_shots() -> void:
 	await _new_game()
+	var g8: Dictionary = gm.G
+	g8.turn = 8
+	g8.phase = "adventure"
+	g8.setupBuild = false
+	g8.erase("buildWindow")
+	g8.activePlayer = 0
+	g8.town = [60, 56, 81, 83].map(_base_card)
+	_late_dungeons(false)
+	_me().hand = [21, 13, 27, 22, 18, 18, 54, 53, 43].map(_base_card)
+	_me().wounds = [{"wounds":2}]
+	_me().souls = [{"souls":2}]
+	_foe().wounds = [{"wounds":2}, {"wounds":1}]
+	_foe().souls = [{"souls":2}, {"souls":2}, {"souls":2}]
+	_foe().entrance = [_base_card(85)]
+	var invader := _base_card(89)
+	_me().entrance = [invader]
+	g8.adventure = {"playerId":0, "hero":invader, "roomIndex":1, "hp":7, "pause":"post-damage"}
+	await _settle()
+	board._town_scroll.scroll_vertical = 0
+	var target: Vector2 = board._step_target(0, 1)
+	board._set_focus(0, 1)
+	board._hero_pawn = board._create_hero_pawn(invader, 7)
+	board.hero_crossing_layer.add_child(board._hero_pawn)
+	board._hero_pawn.global_position = target
+	board._win_t = 0.6
+	board._win_show(board.WINDOW_ADVENTURE, false)
+	await _shot("lot6b_board_gear_entrance_queue")
+
+	await _new_game()
 	_heroes_town(4)
 	_dungeon_fill(_me(), 3)
 	_dungeon_fill(_foe(), 3)
@@ -1955,7 +2073,6 @@ func _lot6b_shots() -> void:
 	_me()["entrance"] = [(heroes[0] as Dictionary).duplicate(true), (heroes[1] as Dictionary).duplicate(true), (heroes[2] as Dictionary).duplicate(true)]
 	_foe()["entrance"] = [(heroes[3] as Dictionary).duplicate(true), (heroes[4] as Dictionary).duplicate(true)]
 	await _settle()
-	await _shot("lot6b_board_gear_entrance_queue") # APK : adv_t8_full_state_5_rooms_each_side, bait_phase_heroes_assigned_to_dungeons
 	gm.G["turnDeadline"] = int(Time.get_unix_time_from_system() * 1000.0) + 40000
 	await _settle()
 	board._tick_done_bar()
@@ -2058,6 +2175,16 @@ func _plateau_tuto_shots() -> void:
 var _seen_hover := false
 func _between_dialogues(key: String) -> void:
 	await _take_series(GAP_SAMPLES.get(key, []))
+	if key == "firstdraw":
+		# La bulle libere la carte revelee, puis le vol vers la main reprend.
+		var holder := get_tree().get_first_node_in_group("drawn_card")
+		if holder == null:
+			push_error("La carte du premier tour a disparu pendant le tutoriel")
+			return
+		var motion: Tween = holder.get_meta("draw_motion")
+		motion.play()
+		await _draws_done()
+		return
 	if key not in ["build1","done1","done2","done3","adv23","adv23+","adv27","adv28","adv29","adv25"]:
 		return
 	await _shot("gap_" + key.replace("+","_detail"), 2)
@@ -2069,9 +2196,35 @@ func _between_dialogues(key: String) -> void:
 	if key == "done2":
 		# La carte du tutoriel est la même que celle choisie par le scénario.
 		board._show_draw([_base_card(22)])
-		await _wait(0.65)
+		var draw: Tween = get_tree().get_nodes_in_group("drawn_card").back().get_meta("draw_motion")
+		draw.pause()
+		draw.custom_step(0.645)
 		await _shot("tut_draw_flip",0)
-		board._draw_clear()
+		# TutorialFirstDrawedCardScene montre cette meme carte jusqu'au tap.
+		draw.custom_step(0.355)
+
+func _quit_board() -> void:
+	await _new_game()
+	_me().boss = _boss_dict("BMA003")
+	_foe().boss = _boss_dict("BMA006")
+	_me().hand = [_base_card(32), _base_card(22), _base_card(11)]
+	_arrange(_me(), [34, 16])
+	_arrange(_foe(), [21, 21])
+	gm.G.town = [_base_card(66), _base_card(56)]
+	await _settle()
+
+func _new_motions(before: Array) -> Array[Tween]:
+	var motions: Array[Tween] = []
+	for tw in get_tree().get_processed_tweens():
+		if not before.has(tw) and tw.is_valid():
+			tw.pause()
+			motions.append(tw)
+	return motions
+
+func _step_motions(motions: Array[Tween], seconds: float) -> void:
+	for tw in motions:
+		if tw.is_valid():
+			tw.custom_step(seconds)
 
 func _sequences() -> void:
 	await _teardown()
@@ -2100,6 +2253,7 @@ func _sequences() -> void:
 		player.souls = [CardDB.soul_entry(_base_card(56)),CardDB.soul_entry(_base_card(68))]
 	gm.G.town = [80,66,56].map(_base_card)
 	_foe().hand = [20,17,9,55,42].map(_base_card)
+	_foe().hand.back().art = 2
 	gm.G.phase = "build"
 	gm.G.setupBuild = false
 	gm.G.activePlayer = 1
@@ -2108,24 +2262,50 @@ func _sequences() -> void:
 	board.skip_animations = false
 	_me().dungeon[0].back().faceDown = false
 	_foe().dungeon[0].back().faceDown = false
+	var before := get_tree().get_processed_tweens()
 	board.refresh()
-	await _wait(0.12)
+	var reveal := _new_motions(before)
+	_step_motions(reveal, 0.12)
 	await _shot("levelup_pre_choice",0,true)
 	var choices := []
 	for card in _foe().hand:
 		choices.append({"card":card})
+	before = get_tree().get_processed_tweens()
 	board._popup_cards("choice",board._source_title("BMA001","LEVEL UP"),choices)
-	await _wait(0.34)
+	var cards: Array = board._popup.get_children().filter(func(node): return node is CardUI)
+	var opening := _new_motions(before)
+	# Piloter la distribution avec les memes seuils et interpolations que
+	# _deal_choices, sans laisser l'encodage PNG avancer la coroutine.
+	var deal: Tween = board._popup.get_meta("deal")
+	deal.kill()
+	_step_motions(reveal, 0.34)
+	_step_motions(opening, 0.34)
 	await _shot("levelup_band",0,true)
-	await _wait(0.42)
-	await _shot("levelup_flight",0,true)
-	await _wait(0.10)
-	board._show_levelup(0, _me().boss)
-	await _wait(0.15)
-	await _shot("levelup_arrival",0,true)
-	await _wait(0.65)
+	_step_motions(reveal, 0.27)
+	_step_motions(opening, 0.27)
+	var rank := 0
+	var moving: Array[Tween] = []
+	var banner: Array[Tween] = []
+	for tick in 90:
+		var seconds := tick / 60.0
+		if rank < cards.size() and seconds >= board._carousel_card_delay(rank, cards.size()):
+			before = get_tree().get_processed_tweens()
+			board._attach_choice(cards, rank)
+			moving.append_array(_new_motions(before))
+			rank += 1
+		if tick == 15:
+			before = get_tree().get_processed_tweens()
+			board._show_levelup(0, _me().boss)
+			banner = _new_motions(before)
+		_step_motions(reveal, 1.0 / 60.0)
+		_step_motions(moving, 1.0 / 60.0)
+		_step_motions(banner, 1.0 / 60.0)
+		if tick == 11:
+			await _shot("levelup_flight",0,true)
+		if tick == 29:
+			await _shot("levelup_arrival",0,true)
 	await _shot("levelup_full",0)
-	await _wait(board.LEVELUP_S)
+	_step_motions(banner, board.LEVELUP_S)
 	await _shot("levelup_choice",1)
 	var options: Array = board._popup.get_children().filter(func(node): return node is CardUI)
 	(options.back() as CardUI).card_clicked.emit(null)
@@ -2139,13 +2319,11 @@ func _sequences() -> void:
 	board._on_menu_pressed()
 	await _wait(0.4)
 	await _shot("take_140")
-	await _new_game()
-	_me().boss = _boss_dict("BMA003")
-	_foe().boss = _boss_dict("BMA002")
-	_hand_n(2)
-	await _settle()
-	board._open_quit_confirm()
-	await _shot("quit_enter",0)
+	await _quit_board()
+	var fade: Tween = board._open_quit_confirm()
+	fade.pause()
+	fade.custom_step(1.0 / 60.0)
+	await _shot("quit_enter", 1)
 	await _new_game()
 	_hand_n(5)
 	board.skip_animations = false
@@ -2154,6 +2332,7 @@ func _sequences() -> void:
 	_foe().manuallyKilled = true
 	board.refresh()
 	await _wait(0.45)
+	_winner_frame(0.303)
 	await _shot("winner_enter",0)
 	await _teardown()
 

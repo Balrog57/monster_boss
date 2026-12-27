@@ -10,20 +10,43 @@ from PIL import Image, ImageChops
 from image_diff import PAIRS, REF, measure
 
 
-def compare(apk, web, chrome):
+RULES_MENUS = frozenset({
+    "apk_orig/menu_main_single_multiplayer_options_store.png",
+    "apk_orig2/01_mainmenu.png",
+    "apk_orig2/menu2.png",
+})
+# Main.gd, show_menu et dimensions natives de buttons/button.webp.
+RULES_RECT = (988, 524, 504, 192)
+
+
+def compare(apk, web, chrome, reference=None, *, pixel_counts=None):
+    masks = [RULES_RECT] if reference in RULES_MENUS else []
     with Image.open(apk) as a, Image.open(web) as b:
         if a.size != b.size:
             raise ValueError(f"Résolutions différentes {apk} {a.size} {b.size}")
         fingerprint = sha256(b.convert("RGB").tobytes()).digest()
-        identical = ImageChops.difference(a.convert("RGB"), b.convert("RGB")).getbbox() is None
-    result = measure(str(apk), str(web), [], chrome)
-    return identical, fingerprint, result["mean"], result["pct"], result["cell"], result["chrome"]
+        diff = ImageChops.difference(a.convert("RGB"), b.convert("RGB"))
+        for x, y, w, h in masks:
+            if a.size != (1920, 1080):
+                raise ValueError("Le masque RULES exige un rendu 1920 × 1080")
+            diff.paste((0, 0, 0), (x, y, x + w, y + h))
+        red, green, blue = diff.split()
+        histogram = ImageChops.lighter(red, ImageChops.lighter(green, blue)).histogram()
+        changed = sum(histogram[1:])
+        if pixel_counts is not None:
+            pixel_counts["compared"] += a.width * a.height - sum(w * h for _, _, w, h in masks)
+            pixel_counts["changed"] += changed
+            pixel_counts["one"] += histogram[1]
+            pixel_counts["large"] += sum(histogram[17:])
+    result = measure(str(apk), str(web), masks, chrome)
+    return changed == 0, fingerprint, result["mean"], result["pct"], result["cell"], result["chrome"], changed
 
 
 def report(folder, output, cycles):
     cfg = json.loads(Path(PAIRS).read_text(encoding="utf8"))
     labels = {"godot": "Historique", "diagnostic": "Complément", "replacement": "Remplacement"}
     totals = Counter()
+    pixel_counts = Counter()
     seen = set()
     rows = []
     matches = 0
@@ -49,7 +72,7 @@ def report(folder, output, cycles):
             with Image.open(Path(REF) / apk) as original, Image.open(path) as web:
                 original.verify()
                 web.verify()
-            rows.append(f"| {apk} | {shot} | Remplacement | — | — | — | — | — | - |")
+            rows.append(f"| {apk} | {shot} | Remplacement | — | — | — | — | — | — | - |")
             continue
         frame = manifest[shot]
         if type(frame) is not int or frame < 0 or frame in frames:
@@ -57,12 +80,15 @@ def report(folder, output, cycles):
         frames.add(frame)
         board = pair.get("kind") == "board" or pair[kind].startswith(("extra_", "gap_", "levelup_"))
         chrome = cfg["kinds"]["board"]["chrome"] if board else []
-        same, fingerprint, mean, pct, cell, ui = compare(Path(REF) / apk, path, chrome)
+        same, fingerprint, mean, pct, cell, ui, changed = compare(
+            Path(REF) / apk, path, chrome, apk, pixel_counts=pixel_counts)
         pixels.add(fingerprint)
         results[apk] = (frame, fingerprint, same)
         matches += same
         ui = "—" if ui is None else f"{ui:.2f}"
-        rows.append(f"| {apk} | {shot} | {labels[kind]} | {mean:.2f} | {pct:.2f} | {cell:.2f} | {ui} | {'oui' if same else 'non'} | {frame} |")
+        rows.append(f"| {apk} | {shot} | {labels[kind]} | {mean:.2f} | {pct:.2f} | {cell:.2f} | {ui} | {changed} | {'oui' if same else 'non'} | {frame} |")
+    if not RULES_MENUS <= seen:
+        raise ValueError("Référence du menu RULES manquante")
     if totals != {"godot": 149, "diagnostic": 112, "replacement": 2}:
         raise ValueError(f"Inventaire APK 2.2.6 inattendu {totals}")
 
@@ -75,7 +101,9 @@ def report(folder, output, cycles):
              "restent comprises dans les mesures. Une paire mesurée ne vaut pas validation.",
              "", "La moyenne, la pire case de la grille 12 × 7 et les zones fixes du plateau donnent les écarts "
              "absolus de luminosité sur 255. La colonne % indique la surface au-delà de 16 niveaux. "
-             "Aucun masque ni redimensionnement. La colonne Identique compare tous les pixels en couleur.", "",
+             "Chaque pixel différent sur au moins un canal RVB compte une fois. Aucun redimensionnement.",
+             "", "Seul le bouton RULES est exclu des mesures (x 988 à 1491, y 524 à 715 inclus) sur "
+             + ", ".join(sorted(RULES_MENUS)) + ".", "",
              "## Prises indépendantes", "",
              f"Les 261 paires utilisent {len(frames)} trames distinctes dans une exécution de Chromium. "
              f"Elles produisent {len(pixels)} images RVB distinctes. Un écran immobile peut donner des pixels "
@@ -114,8 +142,17 @@ def report(folder, output, cycles):
                 failures.append(apk.name)
             lines.append(f"| {apk.name} | {index} | {mean:.2f} | {'oui' if mean <= 4.5 else 'non'} |")
         lines.append("")
-    lines += ["## Inventaire", "", "| APK | Capture web | Groupe | Moyenne | % | Pire case | Zones fixes | Identique | Trame |",
-              "|---|---|---|---:|---:|---:|---:|---|---:|", *rows]
+    lines += ["## Amplitude des écarts RVB", "",
+              "Pour chaque pixel, le plus grand écart absolu des trois canaux détermine sa ligne. "
+              "Toute valeur non nulle fait échouer la prise.", "",
+              "| Écart maximal | Pixels |", "|---|---:|",
+              f"| 0 | {pixel_counts['compared'] - pixel_counts['changed']} |",
+              f"| 1 | {pixel_counts['one']} |",
+              f"| 2 à 16 | {pixel_counts['changed'] - pixel_counts['one'] - pixel_counts['large']} |",
+              f"| 17 à 255 | {pixel_counts['large']} |",
+              f"| Total comparé | {pixel_counts['compared']} |", "",
+              "## Inventaire", "", "| APK | Capture web | Groupe | Moyenne | % | Pire case | Zones fixes | Pixels différents | Identique | Trame |",
+              "|---|---|---|---:|---:|---:|---:|---:|---|---:|", *rows]
     output.write_text("\n".join(lines) + "\n", encoding="utf8")
     print(lines[2])
     if failures:

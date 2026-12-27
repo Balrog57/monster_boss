@@ -20,6 +20,8 @@ Le mode strict inclut l’initialisation et les mesures IA. Une différence, une
 
 ## Comparaison complète dans Chromium
 
+Avec les planches de l’APK 2.2.6 sous `apk-original/`, lancer `python tools/parity/test_card_textures.py` pour comparer les 189 textures décodées et leurs huit copies par défaut. Ce test local exige les planches sources. Il est indépendant du contrôle des 261 images rendues.
+
 Lancer `python tools/parity/web_capture.py` après import du projet, avec les modèles d’export Web de Godot et Chromium de Playwright installés. Le script exporte une copie temporaire du projet avec la scène de capture comme point d’entrée. Il vérifie la résolution et transmet les images du jeu à `image_diff.py` sans modifier le client jouable. Chaque exécution crée un nouveau dossier sous `docs/reference/web` et un rapport de même nom sous `tools/parity/out`.
 
 Les états contrôlés, les boss et les gestes proviennent de `capture_screens.gd`. Dans le scénario de liste publique, la scène simule le serveur absent sur le port 1. Les salons avec de vrais clients se testent séparément avec `tools/web_online_smoke.py`.
@@ -28,7 +30,9 @@ Le champ `sample` de `frame_pairs.json` désigne la prise à comparer quand plus
 
 Conserver `frames.json` avec les PNG. Godot émet le compteur de trame après chaque rendu et avant l’encodage. Le rapport refuse une trame manquante ou réutilisée. Il distingue le nombre de prises du nombre de contenus RVB distincts, y compris pour les écrans immobiles. Les anciens dossiers sans manifeste nécessitent une nouvelle exécution.
 
-Le second rapport `corpus.md` se trouve dans le dossier Chromium. Il mesure sans masque les 261 paires et vérifie que les deux écrans gratuits de remplacement existent. Pour demander l’identité RVB et tester le cycle de King Croak avec les prises Android fournies, exécuter `python tools/parity/corpus.py DOSSIER_CHROMIUM --cycles docs/reference/web/evidence226 --strict`. Une différence de couleur sur un seul pixel entraîne un code de sortie non nul en mode strict. Les seuils de régression sont indépendants de ce critère.
+Le second rapport `corpus.md` se trouve dans le dossier Chromium. Il mesure les 261 paires et vérifie les deux écrans gratuits de remplacement. Seul le bouton RULES est exclu des mesures sur `apk_orig/menu_main_single_multiplayer_options_store.png`, `apk_orig2/01_mainmenu.png` et `apk_orig2/menu2.png`. Le rectangle de 504 × 192 pixels commence en (988, 524). Les 258 autres comparaisons portent sur toute l’image.
+
+Exécuter `python tools/parity/test_corpus.py` pour contrôler les limites du rectangle. Pour vérifier l’identité RVB et le cycle de King Croak, exécuter `python tools/parity/corpus.py DOSSIER_CHROMIUM --cycles docs/reference/web/evidence226 --strict`. Une différence sur un seul canal d’un seul pixel comptabilisé entraîne un code de sortie non nul. Les seuils de régression sont indépendants de ce critère.
 
 ## image_diff.py : ecart image APK / Godot (phase 5)
 

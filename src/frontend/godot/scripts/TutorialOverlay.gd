@@ -147,6 +147,8 @@ var _blank := true           # intro : colonnes sans noms de boss ni pioches, de
 var _mask = null             # position (Vector2) de mascara_00, null = voile plein ecran (mascara_black)
 var _mask_tex: Texture2D
 var _fade := 0.0
+var _composite: CanvasGroup
+var _attached_alpha := {}
 var _skip := false
 var _tap_wait := false
 var _detail: Control         # icones de la scene (ames, blessures, tresors) : retirees au debut de l'etape suivante
@@ -165,6 +167,9 @@ var _stable := {}
 var _lvl_done := false
 var _lvl_playing := false
 var _frozen: Control         # carte piochee figee pendant la scene p19_a (rendue au vol a la fin ou a la sortie)
+var _frozen_position: Vector2
+var _frozen_scale: Vector2
+var _temporarily_greyed: Array[CardUI] = []
 var _finished := false
 var _p24 := false           # la scene p24 a verrouille le zoom de la salle (OnRoomDetailShow, GamePlayTutScene.cs:325-337)
 var _press: Variant = null  # position de l'appui qui peut devenir un tap (dans TAP_RECT), null sinon
@@ -682,7 +687,9 @@ func _drag_scene(page: String, fid: String, reinf: bool, extra: Array = []) -> v
 	if node == null:
 		_skip_step("scene:" + page)
 		return # carte absente : scene sautee, la restriction tombe aussi (_forced_id)
-	_begin([_hand_rect()] + extra)
+	# Apres le carrousel de defausse, la main apparait avec le plateau
+	# de construction (tut_34_drag puis tut_35). Une relance garde la main.
+	_begin([_hand_rect()] + extra, [], page == "page13" and not reinf)
 	var lb := _balloon("long", Vector2(960, 645))
 	var msgs: Array = TEXT[page]
 	for i in (1 if reinf else msgs.size()):
@@ -709,12 +716,34 @@ func _done_scene(first: bool, reinf: bool) -> void:
 
 ## TutorialFirstDrawedCardScene : bulle medium (VirtualWidth x 0,5, VirtualHeight x 0,15), main retournee a (VirtualWidth x 0,65, VirtualHeight x 0,35) ; la main est « attachee ».
 func _firstdraw(holder: Control = null) -> void:
-	var holes: Array = [_hand_rect()]
+	var face: CardUI
 	if holder != null:
 		_frozen = holder
+		_frozen_position = holder.position
+		_frozen_scale = holder.scale
 		holder.process_mode = Node.PROCESS_MODE_DISABLED # fige son vol (le tween suit le noeud) : la carte reste au centre, au-dessus du voile (tut_63)
-		holes.append(holder.get_global_rect())
-	_begin(holes)
+		# TutorialFirstDrawedCardScene attache la main a la scene du tutoriel.
+		# Le laboratoire est rendu a taille native, sans la profondeur de la pioche.
+		var cx := (Vp.limited_left_edge() + Vp.limited_right_edge() - 30.0) * 0.5
+		holder.position = Vector2(cx, 540.0) - holder.pivot_offset
+		holder.scale = UiKit.ZOOM_CARD / holder.size
+		board._fan_apply(-1)
+		for card in board._fan_cards:
+			if card.visible and not card.greyed:
+				_temporarily_greyed.append(card)
+				card.set_greyed(true)
+		face = holder.get_child(1).get_meta("card") as CardUI
+	_begin([_hand_rect()])
+	# Les coins transparents laissent voir le plateau assombri. Une decoupe
+	# rectangulaire du voile eclaircirait aussi le decor autour de la carte.
+	if is_instance_valid(face) and face.texture_rect.texture != null:
+		var attached := TextureRect.new()
+		attached.texture = face.texture_rect.texture
+		attached.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		attached.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_scene.add_child(attached)
+		attached.global_position = holder.get_global_rect().position
+		attached.size = UiKit.ZOOM_CARD
 	var lb := _balloon("medium", Vector2(960, 162))
 	await _text_step(lb, {"text": TEXT["page19_a"][0], "delay": false, "hands": [{"pos": Vector2(1176, 378), "flip": true}]})
 	_end()
@@ -722,17 +751,24 @@ func _firstdraw(holder: Control = null) -> void:
 
 func _thaw() -> void:
 	if _frozen != null and is_instance_valid(_frozen):
+		_frozen.position = _frozen_position
+		_frozen.scale = _frozen_scale
 		_frozen.process_mode = Node.PROCESS_MODE_INHERIT
 	_frozen = null
+	for card in _temporarily_greyed:
+		if is_instance_valid(card):
+			card.set_greyed(false)
+	_temporarily_greyed.clear()
 
 func _exit_tree() -> void:
+	_fade_attached(1.0)
 	_thaw()
 
 ## Carte piochee en vol (BoardUI._show_draw) deja retournee face visible au centre, ou null.
 func _drawn_holder(id: String) -> Control:
 	for h in get_tree().get_nodes_in_group("drawn_card"):
 		var c := h as Control
-		if c != null and str(c.get_meta("draw_id", "")) == id and c.get_child_count() > 1 and (c.get_child(1) as Control).visible and c.scale.x > 0.99:
+		if c != null and str(c.get_meta("draw_id", "")) == id and c.get_child_count() > 1 and (c.get_child(1) as Control).visible and is_equal_approx(c.scale.x, 1.0):
 			return c
 	return null
 
@@ -799,6 +835,12 @@ func _adv(n: int) -> void:
 			c = Vector2(1104, 150)
 			hands = [{"pos": Vector2(440, 350), "vertical": true}]
 	_begin(holes, sprites)
+	if n == 28:
+		# La main et la pile apparaissent avec la page du sort (tut_116).
+		for node in [board.hand_layer, board._stack_ui]:
+			if is_instance_valid(node):
+				_attached_alpha[node] = node.modulate.a
+		_fade_attached(0.0)
 	var lb := _balloon(kind, c)
 	var text: String = TEXT["page%d" % n][0]
 	await _text_step(lb, {"text": text, "start": text.length(), "hands": hands})
@@ -839,16 +881,36 @@ func _levelup() -> void:
 # Briques de scene
 # ---------------------------------------------------------------------------------------------------------------------
 
-func _begin(holes: Array = [], sprites: Array = []) -> void:
-	if _scene != null:
+func _fade_attached(amount: float) -> void:
+	for node in _attached_alpha:
+		if is_instance_valid(node):
+			node.modulate.a = _attached_alpha[node] * amount
+	if amount >= 1.0:
+		_attached_alpha.clear()
+
+func _dispose_scene() -> void:
+	_fade_attached(1.0)
+	if _composite != null:
+		_composite.queue_free()
+		_composite = null
+	elif _scene != null:
 		_scene.queue_free()
+	_scene = null
+
+func _begin(holes: Array = [], sprites: Array = [], defer_hand := false) -> void:
+	_dispose_scene()
 	_scene = Control.new()
 	_scene.name = "TutorialScene"
 	_scene.size = Vector2(1920, 1080)
 	_scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_scene.modulate.a = 0.0
+	# CrossFadeTransition.DrawTarget compose texte, bulle et voile avant
+	# le fondu. Un modulate sur chaque enfant assombrit les recouvrements.
+	_composite = CanvasGroup.new()
+	_composite.self_modulate.a = 0.0
 	_fade = 0.0
-	add_child(_scene)
+	add_child(_composite)
+	_composite.add_child(_scene)
+	board.begin_lane_transition(_scene, defer_hand)
 	_veil = Control.new()
 	_veil.size = Vector2(1920, 1080)
 	_veil.mouse_filter = Control.MOUSE_FILTER_STOP # TutorialBaseScene.cs:84-97 : un rectangle plein ecran capte les taps
@@ -869,9 +931,7 @@ func _begin(holes: Array = [], sprites: Array = []) -> void:
 
 func _end() -> void:
 	_hold_t = 0.0 # la barre de l'APK est en pause sous la scene (TutorialAdventureScene.cs:73) : le tour suivant repart de zero a sa fermeture
-	if _scene != null:
-		_scene.queue_free()
-	_scene = null
+	_dispose_scene()
 	_veil = null
 	_hands.clear()
 	_scene_ptr = null
@@ -1198,8 +1258,16 @@ func _input(raw_ev: InputEvent) -> void:
 
 func _animate(dt: float) -> void:
 	if _scene != null:
+		var opening := _fade < 1.0
 		_fade = minf(_fade + dt / FADE_IN, 1.0)
-		_scene.modulate.a = _fade
+		if opening:
+			_fade_attached(_fade)
+			_composite.self_modulate.a = _fade
+			if _fade >= 1.0:
+				# Sortir du groupe apres 200 ms evite de recomposer chaque image.
+				_scene.reparent(self, false)
+				_composite.queue_free()
+				_composite = null
 		if _fade < 1.0 and _veil != null:
 			_veil.queue_redraw() # le voile se redessine pendant le fondu (1re image d'une texture neuve)
 		for h in _hands:
@@ -1252,9 +1320,7 @@ func _finish() -> void:
 	for k in STEPS:
 		if not _done.has(k):
 			_skip_step("missing:" + k) # une etape jamais montree
-	if _scene != null:
-		_scene.queue_free()
-		_scene = null
+	_dispose_scene()
 	if board != null and is_instance_valid(board):
 		board.tutorial_gate = Callable() # le jeu continue normalement
 		board.refresh()

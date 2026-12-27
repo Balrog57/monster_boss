@@ -29,6 +29,18 @@ static func width_for(aspect: float) -> float:
 var _win := Vector2i.ZERO # derniere taille de fenetre vue
 
 func _ready() -> void:
+	# GLES3 TextureStorage::_update_render_target : RGBA8 pour conserver
+	# l'alpha des groupes. RGB10_A2 arrondit le voile 165/255 a 2/3.
+	if DisplayServer.get_name() != "headless":
+		get_viewport().transparent_bg = true
+		var background := CanvasLayer.new()
+		background.layer = -100
+		add_child(background)
+		var clear := ColorRect.new()
+		clear.color = ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color")
+		clear.size = Vector2(MAX_W, H)
+		clear.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		background.add_child(clear)
 	process_mode = Node.PROCESS_MODE_ALWAYS # le redimensionnement doit suivre aussi sous la pause
 	_apply_canvas()
 	_poll_size()

@@ -43,7 +43,8 @@ UNPREMULTIPLIED = os.path.join(ROOT, "tools", "data", "unpremultiplied_assets.tx
 
 
 def wpk_payload(path):
-    raw = open(path, "rb").read()
+    with open(path, "rb") as source:
+        raw = source.read()
     if raw[:4] != b"WPK\x00":
         raise ValueError(f"{path}: not WPK")
     return gzip.decompress(raw[raw.find(b"\x1f\x8b"):])
@@ -252,7 +253,10 @@ def is_premultiplied(img):
 
 
 def read_unpremultiplied():
-    return set(open(UNPREMULTIPLIED, encoding="utf-8").read().split()) if os.path.exists(UNPREMULTIPLIED) else set()
+    if not os.path.exists(UNPREMULTIPLIED):
+        return set()
+    with open(UNPREMULTIPLIED, encoding="utf-8") as source:
+        return set(source.read().split())
 
 
 def mark_unpremultiplied(path):
@@ -544,7 +548,14 @@ def main():
         elif fn.endswith(".wpk") and fn != "mascara_01.wpk":  # jamais utilise (enum seul, Sprites.cs:33)
             extract_texture2d(src, os.path.join(OUT_TUT, fn.replace(".wpk", ".webp")), r_high=True)
 
-    # Card atlases (do not overwrite wiki webp). Pixel-art faces are RGBA4444.
+    extract_cards()
+    write_card_manifest()
+    print("done")
+
+
+def card_atlases():
+    """Source atlas and destination deck for each sheet in the supplied APK."""
+    decks = os.path.join(CONTENT, "CardDecks")
     card_jobs = [
         ("BaseDeck/Assets/back_boss-bma013.wpk", "base"),
         ("BaseDeck/Assets/bma014-bma029.wpk", "base"),
@@ -560,12 +571,26 @@ def main():
         ("ToolsHeroKind/Assets/thk020-thk025.wpk", "tools"),
     ]
     for rel, folder in card_jobs:
-        p = os.path.join(decks, rel.replace("/", os.sep))
-        if os.path.exists(p):
-            extract_atlas_file(p, os.path.join(OUT_CARDS, folder), r_high=False)
+        yield os.path.join(decks, rel.replace("/", os.sep)), folder
 
-    write_card_manifest()
-    print("done")
+
+def extract_cards():
+    """Rebuild the APK faces and their default-art aliases without touching wiki assets."""
+    sources = {}
+    for p, folder in card_atlases():
+        if os.path.exists(p):
+            sprites, _ = extract_atlas_file(p, os.path.join(OUT_CARDS, folder), r_high=False)
+            sources.setdefault(folder, set()).update(s[0] for s in sprites)
+    # CardDB checks the unsuffixed path first. A stale copy would hide art A.
+    for folder, names in sources.items():
+        for name in sorted(names):
+            if name.endswith("a") and name[-2:-1].isdigit() and name[:-1] not in names:
+                root = os.path.join(OUT_CARDS, folder)
+                src = os.path.join(root, name + ".webp")
+                dst = os.path.join(root, name[:-1] + ".webp")
+                shutil.copyfile(src, dst)
+                if os.path.relpath(src, ASSETS).replace(os.sep, "/") in read_unpremultiplied():
+                    mark_unpremultiplied(dst)
 
 
 if __name__ == "__main__":

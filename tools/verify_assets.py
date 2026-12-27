@@ -35,6 +35,19 @@ def main() -> int:
 
     base = {s: [c for c in data.get(s, []) if not c.get("set") or c["set"] == "base"] for s in ("bosses", "rooms", "spells", "heroes")}
     issues = []
+    # Les contours et les aplats RGBA4444 doivent survivre à l'export.
+    # L'extracteur écrit des WebP simples sans métadonnées (chunk VP8L).
+    for rel in sorted(set(faces.values()) | set(backs.values())):
+        path = Path(ASSETS, "apk_cards", rel)
+        if not path.is_file():
+            continue
+        with path.open("rb") as stream:
+            if stream.read(16)[8:] != b"WEBPVP8L":
+                issues.append(f"{rel}: expected lossless APK texture")
+        if path.stem.endswith("a") and path.stem[-2:-1].isdigit():
+            default = path.with_name(path.stem[:-1] + ".webp")
+            if default.exists() and default.read_bytes() != path.read_bytes():
+                issues.append(f"{rel}: default face differs from art A")
     if len(base["bosses"]) != 8:
         issues.append(f"expected 8 base bosses, got {len(base['bosses'])}")
     for s, n in (("rooms", 31), ("spells", 16), ("heroes", 41)):

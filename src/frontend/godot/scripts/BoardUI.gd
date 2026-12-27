@@ -123,6 +123,7 @@ var timer_label: Label
 var hero_crossing_layer: Control
 var _dim: ColorRect
 var _intro_field: Control               # tutoriel : decor de l'ecran noir des intros (bandes + filets or, tut_11..20), voir make_intro_field
+var _intro_backdrop: Control
 var _dim_all: ColorRect                 # tutoriel : voile du carrousel (tut_16), le seul ecran ou le plateau entier est assombri sans bulle
 var _bubble: TextureRect
 var _carousel_text: RichTextLabel
@@ -411,6 +412,13 @@ func _ready() -> void:
 	_rect(self, Color.BLACK, Vector2.ZERO, Vector2(1920, 1080))
 	_lane[0] = _make_lane(0)
 	_lane[1] = _make_lane(1)
+	# Les panneaux translucides de l'introduction portent sur le fond
+	# uni du carrousel, pas sur les textures des donjons (tut_17..20).
+	_intro_backdrop = _rect(self, Color8(23, 3, 13), Vector2(0, 63), Vector2(1920, 890))
+	_intro_backdrop.hide()
+	_rect(_intro_backdrop, Color8(3, 0, 0), Vector2(0, 235), Vector2(1920, 398))
+	for line_y in [233, 633]:
+		_rect(_intro_backdrop, Color8(120, 88, 27), Vector2(0, line_y), Vector2(1920, 2))
 	_build_frame()
 	_build_left()
 	_build_right()
@@ -486,6 +494,7 @@ func _make_lane(idx: int) -> Dictionary:
 	L["container"] = cont
 	# Badges : DAMAGE <coeur n> puis <n>XP + niveau + type de tresor du boss
 	var bd := Control.new() # BossXPAndOrderControl : bord droit (DungeonFrameEntity.cs:241-245)
+	L["badges"] = bd
 	bd.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bd)
 	Vp.edge(bd, Vp.RIGHT)
@@ -507,7 +516,9 @@ func _build_frame() -> void:
 	# TopLeftPanelEntity (183 x 1080 des y 0) ; colonne de droite : OneOpponentDetail 211 x 427 en y 60 (Margin 60) puis ChallengerDetail 211 x 597 collee en bas (y 483), x 1709 :
 	# une seule bande de 60 a 1080 (le recouvrement de 4 rangees ajoute 0,2 niveau).
 	for r in [Rect2(0, 0, 183, 1080), Rect2(1709, 60, 211, 1020)]:
-		var panel := _rect(self, Color(UiKit.SIDE_PANELS, 0.85), r.position, r.size) # CreateColorPanel(SidePanelsBackColor, 0,85) : TopLeftPanelEntity.cs:110, OneOpponentDetail.cs:71, ChallengerDetail.cs:61
+		# CreateColorPanel (TopLeftPanelEntity.cs:110) : arrondir 0,85 en
+		# RGBA8 avant le transfert, sinon le canal alpha est tronque a 216.
+		var panel := _rect(self, Color(UiKit.SIDE_PANELS, roundf(0.85 * 255.0) / 255.0), r.position, r.size)
 		panel.material = UiKit.premult_mat() # Wave melange la teinte en alpha premultiplie : sortie = C + 0,15 x fond (regression sur les frames APK : pente 0,15, ordonnee (23,8 ; 10 ; 24,2) = #180a18)
 		Vp.edge(panel, Vp.LEFT if r.position.x == 0.0 else Vp.RIGHT) # colonnes collees aux bords de la fenetre (EdgeAlignmentComponent)
 	Vp.edge(_img(self, UI_DIR + "vertical_line.webp", Vector2(183, 0)), Vp.LEFT)
@@ -668,7 +679,7 @@ func _build_overlay() -> void:
 	_dim.visible = false
 	add_child(_dim)
 	for gy in [0.0, 398.0]: # filets or du bandeau de la defausse (APK : y 296 et 696)
-		var gl := _rect(_dim, Color(0.667, 0.533, 0.2), Vector2(0, gy), Vector2(1523, 2))
+		var gl := _rect(_dim, Color("997722"), Vector2(0, gy), Vector2(1523, 2))
 		gl.name = "GoldLine"
 		gl.visible = false
 	_intro_field = make_intro_field()
@@ -1669,7 +1680,7 @@ func _refresh_overlay(G: Dictionary, phase: String) -> void:
 		_dim.modulate.a = 1.0
 	# APK : choix du boss = tout l'ecran s'assombrit (panneaux et plaque de phase compris) ; defausse d'ouverture = seulement le bandeau
 	# des cartes (y 296..696, filets or), le reste du plateau reste visible et la plaque de phase est cachee.
-	_dim.color = Color(0, 0, 0, 0.92 if full else 0.88)
+	_dim.color = Color(0, 0, 0, 0.92 if full else 0.8)
 	var band_w := 1523.0 + Vp.shift_right() - Vp.shift_left() # entre les deux colonnes collees aux bords
 	_dim.position = Vector2.ZERO if full else Vector2(184.0 + Vp.shift_left(), 296)
 	_dim.size = Vector2(1920, 1080) if full else Vector2(band_w, 400)
@@ -1679,6 +1690,7 @@ func _refresh_overlay(G: Dictionary, phase: String) -> void:
 	# tutoriel (tut_11..20) : ni voile noir general ni plaque de phase ; decor de l'intro, voile du carrousel seulement quand le choix du boss est a l'ecran
 	var intro: bool = full and bool(_tg("intro_blank", null, false))
 	_intro_field.visible = intro
+	_intro_backdrop.visible = bool(_tg("intro_blank", null, false))
 	_dim_all.visible = intro and boss_pick
 	if intro:
 		_dim.visible = false
@@ -1966,6 +1978,9 @@ func _refresh_town(G: Dictionary) -> void:
 			town_container.move_child(hero_card, keys.size())
 			hero_card.is_in_hand = false
 			hero_card.setup(hero)
+			# TopLeftPanelEntity.LocalY 85 + VerticalScrollQueueComponent
+			# (91,5 ; 120), echelle 0,44. Le conteneur commence en (14 ; 96).
+			hero_card.fit_face(0.44, Vector2(77.5, 109))
 			_item_tag(hero_card, hero)
 			hero_card.card_clicked.connect(func(_d): _town_tap(hero_card))
 		keys.append(hk)
@@ -2757,6 +2772,8 @@ func _spawn_card(data: Dictionary, hand_idx: int, sz: Vector2) -> Control:
 	hand_layer.add_child(card_ui)
 	card_ui.size = sz
 	card_ui.setup(data, hand_idx)
+	if hand_idx >= 0:
+		card_ui.fit_face(sz.x / 350.0, sz * 0.5)
 	return card_ui
 
 # --- Choix du boss (RandomBossSelectionScene) : le boss est tire AU HASARD par la partie avant le carrousel, qui n'est que decoratif.
@@ -3054,11 +3071,15 @@ func _place_fan(cards: Array, sz: Vector2, old: Array = []) -> void:
 	_fan_cards = cards
 	_fan_sz = sz
 	var used := {}
+	# DrawCardEmitter ne rattache la pioche a la main qu'apres le retournement
+	# et l'attente. La destination invisible garde sa place dans la main finale.
+	var attached := cards.filter(func(c): return not c.has_meta("draw_id"))
 	for i in cards.size():
 		var c: Control = cards[i]
 		(c as CardUI).hover_managed = true
 		(c as CardUI).hover_scale = HAND_SEL_SCALE # CardPositionComponent.Scale (cs:140-143) : la carte survolee passe de NormalScale 0,5 a SelectedScale 1,2 (HandEntity.cs:44-45)
-		var t := _fan_target(i, cards.size(), -1)
+		var rank := attached.find(c)
+		var t := _fan_target(rank, attached.size(), -1) if rank >= 0 else _fan_target(i, cards.size(), -1)
 		c.position = t[0]
 		c.rotation_degrees = t[1]
 		for k in old.size(): # CardMoveBehavior : les cartes qui restent glissent de leur ancienne place a la nouvelle (la main est reconstruite a chaque rafraichissement)
@@ -4167,7 +4188,9 @@ func _popup_cards(kind: String, title: String, items: Array, skip_cb: Callable =
 			cu.hide()
 			_carousel_origin(cu)
 			if i == 0:
-				pop.create_tween().tween_callback(_deal_choices.bind(pop, cards)).set_delay(lead + 0.6)
+				var deal := pop.create_tween()
+				pop.set_meta("deal", deal)
+				deal.tween_callback(_deal_choices.bind(pop, cards)).set_delay(lead + 0.6)
 		var idx := i
 		cu.card_clicked.connect(func(_d):
 			var sel: Array = st["sel"]
@@ -5997,13 +6020,24 @@ func _track_hand_draw(G: Dictionary, p: Dictionary, phase: String) -> void:
 		else:
 			_show_draw(fresh)
 
+# DrawCardEmitter.CalculateCenterPositionScaleAndDrawOrder (105-110).
+# La projection affecte la position et la taille autour de l'axe de la camera.
+func _draw_rect(index: int, count: int) -> Rect2:
+	var amount := float(index + 1) / float(count + 1)
+	var projection := CardUI.projected_scale(lerpf(-4.0, -3.0, amount))
+	var cx := lerpf(Vp.limited_left_edge() + 160.0, Vp.limited_right_edge() - 190.0, amount)
+	var center := Vector2(lerpf(960.0, cx, projection), 540.0)
+	var dimensions := UiKit.ZOOM_CARD * lerpf(0.37, 1.0, 1.0 / float(count)) * projection
+	return Rect2(center - dimensions * 0.5, dimensions)
+
 ## Defausse depuis la main (DrawCardEmitter.CreateSingleCardDiscardTask, cs:113-145) : la carte (particules allumees des le depart) va au centre en 0,5 s (rotation 0, echelle ci-dessous, CubicEase),
 ## attend 2 s + 0,1 s x rang, se retourne (0,5 s), part vers la defausse en bas a gauche (0,5 s, tournee de 90 deg, echelle 0,375), puis les particules s'eteignent et elle s'estompe (FadeBehavior 0,3 s, CardEntity.cs:69).
 func _show_discard(cards: Array) -> void:
 	var n := cards.size()
-	var sc := lerpf(0.37, 1.0, 1.0 / float(n)) # cs:107
-	var csz := UiKit.ZOOM_CARD * sc
 	for i in n:
+		var target := _draw_rect(i, n)
+		var csz := target.size
+		var sc := csz.x / UiKit.ZOOM_CARD.x
 		var card: Dictionary = cards[i]
 		var from := Vector2(HAND_CX, HAND_CY) # la carte de la main (reconstruite juste apres) : centre, rotation et taille de depart
 		var rot := 0.0
@@ -6035,18 +6069,19 @@ func _show_discard(cards: Array) -> void:
 		fx.suit = holder
 		fx.set_emit(true)
 		_ui_layer.move_child(fx, holder.get_index())
-		var cx := lerpf(Vp.limited_left_edge() + 160.0, Vp.limited_right_edge() - 190.0, float(i + 1) / float(n + 1)) # meme rangee que la pioche (cs:109 : LimitedLeftEdge + 160 .. LimitedRightEdge - 190)
 		var tw := holder.create_tween().set_parallel(true)
-		tw.tween_property(holder, "position", Vector2(cx, 540.0) - back.size / 2.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(holder, "position", target.position, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tw.tween_property(holder, "scale", Vector2.ONE, 0.5)
 		tw.tween_property(holder, "rotation_degrees", 0.0, 0.5)
 		tw.chain().tween_interval(2.0 + 0.1 * float(i))
 		tw.chain().tween_callback(func(): _play_sfx("ui_card_slide_down")) # CreateFaceDownTask (FlipCardBehavior.cs:126) : un son par carte defaussee, superposes
-		tw.chain().tween_property(holder, "scale:x", 0.0, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN) # CreateFaceDownTask : FlipCardBehavior 0,5 s
-		tw.chain().tween_callback(func():
+		tw.set_parallel(false)
+		CardUI.flip_half(tw, holder, (face.get_meta("card") as CardUI).texture_rect, csz.x, 0.25, false, 1.0)
+		tw.tween_callback(func():
 			face.visible = false
 			back.visible = true)
-		tw.chain().tween_property(holder, "scale:x", 1.0, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		CardUI.flip_half(tw, holder, back.get_meta("tex"), csz.x, 0.25, true, 1.0)
+		tw.set_parallel(true)
 		tw.chain().tween_property(holder, "position", Vector2(Vp.limited_left_edge() + 72.0, 972.0) - back.size / 2.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT) # cs:126 : x = bord gauche + 0,05 L, y = 0,9 H
 		tw.tween_property(holder, "scale", Vector2.ONE * (0.375 / sc), 0.5)
 		tw.tween_property(holder, "rotation_degrees", 90.0, 0.5)
@@ -6060,9 +6095,9 @@ func _show_discard(cards: Array) -> void:
 ## attend 2 s + 0,1 s x rang (:157,100) puis rejoint la main (Attach, :162). La main reelle est reconstruite a part : les cartes qu'elle recoit restent cachees (_draw_hide) jusqu'a l'arrivee.
 func _show_draw(cards: Array) -> void:
 	var n := cards.size()
-	var sc := lerpf(0.37, 1.0, 1.0 / float(n)) # DrawCardEmitter.cs:107
-	var csz := UiKit.ZOOM_CARD * sc
 	for i in n:
+		var target := _draw_rect(i, n)
+		var csz := target.size
 		var card: Dictionary = cards[i]
 		var cid := str(card.get("id", ""))
 		_draw_hide[cid] = int(_draw_hide.get(cid, 0)) + 1
@@ -6079,7 +6114,6 @@ func _show_draw(cards: Array) -> void:
 		holder.add_child(face)
 		holder.size = back.size
 		holder.pivot_offset = back.size / 2.0
-		var cx := lerpf(Vp.limited_left_edge() + 160.0, Vp.limited_right_edge() - 190.0, float(i + 1) / float(n + 1))
 		holder.position = Vector2(-480.0, 540.0) - back.size / 2.0 # DrawInitialPosition (DrawCardEmitter.cs:23) : y = VirtualHeight x 0,5 ; tut_63 et adv_drawn_spell_teleportation_zoom_center : cadre noir y 296..783
 		_ui_layer.add_child(holder)
 		# Particules de la pioche : EmitParticles = true des la creation de la carte (DrawCardEmitter.cs:153), jusqu'a Attach a la main (CardManagerComponent.cs:108, _draw_land).
@@ -6091,7 +6125,8 @@ func _show_draw(cards: Array) -> void:
 		_ui_layer.move_child(fx, holder.get_index())
 		holder.set_meta("fx", fx)
 		var tw := holder.create_tween()
-		tw.tween_property(holder, "position:x", cx - back.size.x / 2.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT) # CubicEase sans mode = EaseOut (:156 ; EasingFunctionBase.cs:8)
+		tw.tween_property(holder, "position:x", target.position.x, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		holder.set_meta("draw_motion", tw)
 		tw.tween_callback(func(): AudioManager.play_sfx("ui_card_slide_up", n)) # FlipCardBehavior.cs:113
 		CardUI.flip_half(tw, holder, back.get_meta("tex"), csz.x, 0.25, false)
 		tw.tween_callback(func():
@@ -6117,6 +6152,8 @@ func _draw_land(holder: Control, cid: String) -> void:
 			break
 	var tw := holder.create_tween()
 	if dest != null:
+		if not skip_animations and not _fan_cards.any(func(c): return c.has_meta("draw_id") and not c.has_meta("draw_claimed")):
+			_fan_apply(-1)
 		CardUI.lerp_vers(holder, "position", dest.position + dest.size / 2.0 - holder.size / 2.0)
 		CardUI.lerp_vers(holder, "scale", dest.size / holder.size)
 		CardUI.lerp_vers(holder, "rotation_degrees", dest.rotation_degrees)
@@ -6457,9 +6494,52 @@ func _open_game_menu(sound := true) -> void:
 	menu.gallery_toggled.connect(func(open: bool): pop.get_child(0).visible = not open) # CARD GALLERY depile la pause : plus de voile dessous (ModalSceneService.cs:52-57,89)
 
 ## QuitGameScene (MessageBoxScene, :16-27) : bande winner_bg, titre « QUIT GAME? », « ARE YOU SURE YOU WANT TO QUIT? » (QUIT? en or), boutons CANCEL (0,35) / QUIT (0,65) a 0,56 de la hauteur.
-func _open_quit_confirm() -> void:
+# CrossFadeTransition.DrawSources dessine le decor sans les cartes des couloirs
+# pendant le fondu (tut_34_drag, tut_83, tut_103, tut_116 et quit1).
+# Deux scenes peuvent se chevaucher si la precedente attend queue_free().
+var _lane_transitions := {}
+var _transition_pawn: Control
+
+func begin_lane_transition(scene: Control, defer_hand := false) -> void:
+	var key := scene.get_instance_id()
+	_lane_transitions[key] = defer_hand
+	if defer_hand:
+		hand_layer.hide()
+	# Le bandeau du joueur reste avec le decor. Celui de l'adversaire et
+	# le pion en mouvement reviennent avec ses salles (quit1, tut_83).
+	_lane[0].badges.hide()
+	if is_instance_valid(_hero_pawn) and _hero_pawn.visible:
+		_transition_pawn = _hero_pawn
+		_transition_pawn.hide()
+	scene.tree_exiting.connect(end_lane_transition.bind(key), CONNECT_ONE_SHOT)
+	for lane in _lane:
+		lane.slots.hide()
+		lane.entrance.hide()
+
+func end_lane_transition(key: int) -> void:
+	var deferred: bool = _lane_transitions.get(key, false)
+	if not _lane_transitions.erase(key):
+		return
+	if deferred and is_instance_valid(hand_layer) and not _lane_transitions.values().has(true):
+		hand_layer.show()
+	if not _lane_transitions.is_empty():
+		return
+	if is_instance_valid(_lane[0].badges):
+		_lane[0].badges.show()
+	if is_instance_valid(_transition_pawn):
+		_transition_pawn.show()
+	_transition_pawn = null
+	for lane in _lane:
+		if is_instance_valid(lane.slots):
+			lane.slots.show()
+		if is_instance_valid(lane.entrance):
+			lane.entrance.show()
+
+func _open_quit_confirm() -> Tween:
 	var pop := _popup_begin("quit", 0.7)
-	UiKit.cross_fade_in(pop)
+	begin_lane_transition(pop)
+	var fade := UiKit.cross_fade_in(pop)
+	fade.finished.connect(end_lane_transition.bind(pop.get_instance_id()))
 	_img(pop, "res://assets/ui/gradients/winner_bg.webp", Vector2(960.0 - 956.5, 486.0 - 94.0), Vector2(1913.0, 188.0))
 	_img(pop, "res://assets/ui/gradients/bg_txt.webp", Vector2(394, 75.6 - 32.0))
 	var lines: Array = [["QUIT GAME?", 42, Color("cdb15f"), 958.0, 75.6 - 36.0, 64.0]] # encre mesuree sur quit2 : titre 4 px et question / boutons 3 px plus haut que le centrage Godot
@@ -6482,6 +6562,7 @@ func _open_quit_confirm() -> void:
 		var cb: Callable = spec[2]
 		b.button_down.connect(func(): _play_sfx("res://assets/audio/sfx/ui_button_select.wav")) # le son part a l'appui (ButtonBaseEntity.cs:183-185)
 		b.pressed.connect(cb)
+	return fade
 
 func _confirm_quit() -> void:
 	_popup_close()
@@ -6510,9 +6591,10 @@ func _carousel_band(parent: Control) -> Control:
 	box.size = SLIDE_RECT.size
 	box.pivot_offset = SLIDE_RECT.size / 2.0
 	parent.add_child(box)
-	_rect(box, Color(0, 0, 0, 0.88), Vector2.ZERO, SLIDE_RECT.size)
+	# MiddleCarouselAnimationBehavior.CreateBackPanel (ligne 110).
+	_rect(box, Color(0, 0, 0, 0.8), Vector2.ZERO, SLIDE_RECT.size)
 	for gy in [0.0, SLIDE_RECT.size.y]:
-		_rect(box, Color(0.667, 0.533, 0.2), Vector2(0, gy), Vector2(SLIDE_RECT.size.x, 2))
+		_rect(box, Color("997722"), Vector2(0, gy), Vector2(SLIDE_RECT.size.x, 2))
 	return box
 
 ## Place la pile verticale (index flottant = carte choisie) : CarrouselComponent interpole positions, echelles et opacites entre les rangs voisins.
@@ -6627,10 +6709,14 @@ func _slot_zoom(pid: int, di: int, cands := []) -> void:
 	var at := Vector2(960.0, 500.0)
 	if j < slots.size():
 		at = (slots[j] as Control).get_global_rect().get_center()
-	var sz := UiKit.ZOOM_CARD * 1.3 # AppearBehavior : le conteneur passe a 1,3 (entite a l'echelle 1, cartes a 1) : carte ET cadre noir (pad) x 1,3 ; frame APK tap_own_dungeon_room : cadre noir du dessus 550 x 771
-	var pad := UiKit.ZOOM_PAD * 1.3
+	# GamePlayBaseScene.cs:286 (-15) + CardZoomComponent.SlotDetailEntity (-1).
+	var projection := CardUI.projected_scale(-16.0)
+	var k := 1.3 * projection
+	var sz := UiKit.ZOOM_CARD * k
+	var pad := UiKit.ZOOM_PAD * k
 	# DungeonFrame_ShowRoomSlotDetail garde X et ne borne que Y.
-	_zoom_stack(cards, Vector2(at.x, clampf(at.y, 400.0, 600.0)), sz, 1.3, pad)
+	var center := Vector2(960, 540).lerp(Vector2(at.x, clampf(at.y, 400.0, 600.0)), projection)
+	_zoom_stack(cards, center, sz, k, pad)
 	if not cands.is_empty():
 		_zoom_ability(_zoom.get_child(0), sz, pad, di, cands)
 
@@ -6652,7 +6738,9 @@ func _boss_zoom(lane: int) -> void:
 		_zoom_stack(cards, Vector2(1736.0 - sz.x * 0.6 - pad, bottom - 316.0 - (100.0 if lane == 1 else 0.0)), sz, 1.04, pad)
 		return
 	_zoom_hide()
-	_zoom = UiKit.zoom_card(boss, UiKit.ZOOM_CARD * 1.3, false, UiKit.ZOOM_PAD * 1.3) # cadre noir x 1,3 comme la carte (frame APK levelup_button_tap : 457 de large, bord droit 1733)
+	# Une carte seule a l'ordre local -2 dans le conteneur de detail (-15).
+	var k := 1.3 * CardUI.projected_scale(-17.0)
+	_zoom = UiKit.zoom_card(boss, UiKit.ZOOM_CARD * k, false, UiKit.ZOOM_PAD * k)
 	_zoom.set_meta("levelup", true)
 	# overlay_choose_spell_to_discard : le boss inspecte recouvre le bandeau.
 	if _popup_kind == "choice" and is_instance_valid(_popup):

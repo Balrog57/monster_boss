@@ -253,6 +253,18 @@ func _bg(path: String) -> TextureRect:
 	# Les fonds font 1920 x 1081 et l'APK les pose a taille native, centres (Origin centre) : plus de squash 1081 -> 1080 ; decalage mesure sur les frames (menu, titre, carte du monde)
 	t.position = BG_OFFSET
 	t.size = t.texture.get_size() if t.texture != null else Vector2(1920, 1081)
+	# PointClamp prolonge le dernier texel dans la marge due au décalage.
+	if t.texture != null and t.position.x + t.size.x < 1920.0:
+		var strip := AtlasTexture.new()
+		strip.atlas = t.texture
+		strip.region = Rect2(t.size.x - 1, 0, 1, t.size.y)
+		var edge := TextureRect.new()
+		edge.texture = strip
+		edge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		edge.position = Vector2(t.size.x, 0)
+		edge.size = Vector2(1920.0 - t.position.x - t.size.x, t.size.y)
+		edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		t.add_child(edge)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return t
 
@@ -261,9 +273,19 @@ func _bg(path: String) -> TextureRect:
 func _font(path: String) -> Font:
 	return load(path) as Font
 
+var _atlas_material: ShaderMaterial
+
+func _atlas_blend() -> ShaderMaterial:
+	if _atlas_material == null:
+		_atlas_material = ShaderMaterial.new()
+		_atlas_material.shader = preload("res://godot/scripts/AtlasBlend.gdshader")
+	return _atlas_material
+
 func _tex(path: String, pos: Vector2, sz: Vector2 = Vector2.ZERO) -> TextureRect:
 	var t := TextureRect.new()
 	t.texture = load(UI + path)
+	if path in ["gradients/candle.webp", "gradients/torch.webp", "gradients/logo_small.webp", "gradients/monster_eyes.webp", "navigation/bm_logo.webp"]:
+		t.material = _atlas_blend()
 	if sz != Vector2.ZERO:
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_SCALE
@@ -314,10 +336,14 @@ func _img_btn(normal: String, pressed: String, pos: Vector2, cb: Callable, sz: V
 	return b
 
 ## BlinkBehavior (WaveEngine) : opacite lineaire 0 -> 1 en `d` s puis 1 -> 0 en `d` s, en boucle (BlinkBehavior.cs:36-60).
-func _blink(n: CanvasItem, d: float) -> void:
+var _eye_blink: Tween
+var _tap_blink: Tween
+
+func _blink(n: CanvasItem, d: float) -> Tween:
 	var tw := n.create_tween().set_loops()
 	tw.tween_property(n, "modulate:a", 1.0, d)
 	tw.tween_property(n, "modulate:a", 0.0, d)
+	return tw
 
 ## Decor commun (menu_bg + torches + logo) ; back = fleche verte en haut a gauche (Callable invalide = pas de fleche).
 ## Logo : CreateLogo(false) = logo_small a taille native, haut-centre a y = 10 (ControlsFactory.cs:292-315 ; MainMenuScene, OptionsScene, PlayerNumberScene... tous l'utilisent).
@@ -329,7 +355,10 @@ func _apk_screen(back: Callable, online: bool = false) -> void:
 		add_child(_tex("gradients/torch.webp", Vector2(x, 693.5))) # torches statiques (ControlsFactory.cs:330-344), aucun scintillement
 	add_child(_tex("gradients/logo_small.webp", Vector2(616, 10)))
 	if back.is_valid():
-		var bk := _img_btn("buttons/back_bt.webp", "buttons/back_bt_pressed.webp", Vector2(20, 22), back, Vector2.ZERO, "ui_button_goback")
+		# CreateEmptyBackButton place le centre du sprite de 121 x 98 en (80, 70).
+		var bk := _img_btn("buttons/back_bt.webp", "buttons/back_bt_pressed.webp", Vector2(19.5, 21), back, Vector2.ZERO, "ui_button_goback")
+		bk.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		bk.material = _atlas_blend()
 		bk.name = "Back"
 		add_child(bk)
 		Vp.edge(bk, Vp.LEFT) # ControlsFactory.CreateEmptyBackButton (cs:243-254) : bord gauche
@@ -349,18 +378,19 @@ func show_title() -> void:
 	_clear()
 	AudioManager.play_music("music_main")  # APK IntroScene
 	add_child(_bg(UI + "backgrounds/intro_bg.webp"))
-	for x in [424, 1094]:
-		var c := _tex("gradients/candle.webp", Vector2(x, 484)) # bougies statiques : ControlsFactory.cs:369-377 (aucun scintillement)
+	for x in [620, 1290]:
+		var c := _tex("gradients/candle.webp", Vector2(x, 680) - Vector2(391, 391) * 0.5) # CreateCandle : Origin = Center
 		add_child(c)
-	var eyes := _tex("gradients/monster_eyes.webp", Vector2(898, 733)) # x 898 : points rouges APK mesures en (924|985, 759) contre (931|993) a 905
+	var eyes := _tex("gradients/monster_eyes.webp", Vector2(955, 760) - Vector2(114, 53) * 0.5)
 	eyes.modulate.a = 0.0 # invisibles au depart : BlinkBehavior(5 s), Opacity MinOpacity 0 (IntroScene.cs:49-55, BlinkBehavior.cs:36-60)
 	add_child(eyes)
-	_blink(eyes, 5.0)
+	_eye_blink = _blink(eyes, 5.0)
 	add_child(_tex("navigation/bm_logo.webp", Vector2(534, 80))) # taille native 852 x 344, haut-centre a (960, 80) : CreateLogo(true)
-	var tap := _lbl("TAP TO START", 42, Color("bfca7a"), Vector2(547, 600), Vector2(800, 86), FONT_A) # x 547 : texte APK centre vers x 948 (CreateArcadepixTB(515, 620) + decalage 240) ; arcadepix x2 = 42, PistachioColor #bfca7a (IntroScene.cs:57, CustomColors.cs:18)
+	var tap := _lbl("TAP TO START", 21, Color("bfca7a"), Vector2(547, 598), Vector2(400, 43), FONT_A)
+	tap.scale = Vector2(2, 2) # IntroScene.cs:57 : CreateArcadepixTB, echelle 2
 	tap.modulate.a = 0.0
 	add_child(tap)
-	_blink(tap, 0.3) # BlinkBehavior(0,3 s) (IntroScene.cs:59)
+	_tap_blink = _blink(tap, 0.3) # BlinkBehavior(0,3 s) (IntroScene.cs:59)
 	var tap_hit := _hit(Vector2.ZERO, Vector2(1920, 1080), func(): go(show_menu), "")
 	tap_hit.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS # le titre part a l'appui (IntroScene.cs:66,69-73,111-112)
 	add_child(tap_hit) # IntroScene.cs:107-114 (ColorFade 1,0 s) ; aucun son au tap (IntroScene.cs ne joue que la musique, :84)
@@ -373,7 +403,9 @@ func _stone_btn(text: String, icon: String, ipos: Vector2, tcx: float, pos: Vect
 	var b := _img_btn("buttons/button.webp", "buttons/button_pressed.webp", pos, cb)
 	var ic := _tex("navigation/" + icon, ipos, isz)
 	b.add_child(ic)
-	var lb := _lbl(text, 32, Color.WHITE, Vector2(tcx - 250, 6), Vector2(500, 180), FONT_A) # 32 = arcadepix 21 x 1,5 (ButtonWithDecoratorEntity.cs:39)
+	# ButtonWithDecoratorEntity.cs:39 conserve les avances de la police native.
+	var lb := _lbl(text, 21, Color.WHITE, Vector2(tcx - 249, 7.5), Vector2(332, 120), FONT_A)
+	lb.scale = Vector2.ONE * 1.5
 	b.add_child(lb)
 	# appui : texte et icone descendent de 3 px, pas de changement de couleur (ButtonWithDecoratorEntity.cs:49-51)
 	var ic_y := ic.position.y
@@ -394,9 +426,9 @@ func show_menu() -> void:
 	online.stop_state_poll()
 	# aucune musique ici : l'APK ne lance music_main qu'a IntroScene.cs:84 (ecran titre, show_title) et ne l'arrete jamais
 	_apk_screen(func(): go(show_title)) # la fleche du menu appelle NavigatedBack = Pop ColorFade (MainMenuScene.cs:49-54,199-202)
-	_stone_btn("SINGLE PLAYER", "boss_icon.webp", Vector2(31, 55), 294, Vector2(458, 314), _solo_pressed) # MainMenuScene.cs:84-87
-	_stone_btn("MULTIPLAYER", "boss_multi_icon.webp", Vector2(26, 63), 329, Vector2(988, 314), func(): go(show_multi)) # MainMenuScene.cs:92-104
-	_stone_btn("OPTIONS", "options_icon.webp", Vector2(24, 57), 269, Vector2(458, 524), func():
+	_stone_btn("SINGLE PLAYER", "boss_icon.webp", Vector2(31, 55), 294.25, Vector2(458, 314), _solo_pressed) # MainMenuScene.cs:84-87
+	_stone_btn("MULTIPLAYER", "boss_multi_icon.webp", Vector2(26, 63), 328.625, Vector2(988, 314), func(): go(show_multi)) # MainMenuScene.cs:92-104
+	_stone_btn("OPTIONS", "options_icon.webp", Vector2(24, 57), 269.125, Vector2(458, 524), func():
 		_logo_stale = false
 		go(show_options)) # MainMenuScene.cs:107-112
 	_stone_btn("RULES", "rules_icon.webp", Vector2(23, 46), 308, Vector2(988, 524), func(): go(show_rules), Vector2(96, 96)) # icone 64 -> 96 px : encre 80 px de haut comme inapp_icon (60 x 81) ; emplacement du store : MainMenuScene.cs:114-119

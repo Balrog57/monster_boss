@@ -1,6 +1,81 @@
 # Parité Godot et APK 2.2.6 au 27 décembre 2026
 
-## Cartes et transitions de niveau
+## Comparaison stricte avec exception pour RULES
+
+Le [rapport des 261 prises](parite-263.md) exclut uniquement les pixels du bouton RULES sur trois menus. Les 258 autres prises sont comparées en entier. La suite historique passe ses 149 contrôles. Aucune des 261 prises ne passe le test RVB strict.
+
+Les 27 régressions constatées entre `chromium-zyptotx1` et `chromium-1txag0ax` sont mesurées en nombre de pixels différents, à exception RULES constante. Chaque prise est comparée à sa propre référence APK.
+
+| Exécution Chromium | Pixels différents sur 540 919 296 | Prises améliorées depuis la première exécution | Régressions |
+|---|---:|---:|---:|
+| zyptotx1 | 176 803 818 | — | — |
+| 1txag0ax | 157 790 800 | 234 | 27 |
+| 00zmfvx2 | 139 886 817 | 261 | 0 |
+| jfx39jur | 132 457 445 | 261 | 0 |
+
+Entre `00zmfvx2` et `jfx39jur`, 251 images comptent moins de pixels différents, dix gardent le même total et aucune ne régresse sur ce critère. Il reste 47 038 652 pixels dont au moins un canal diffère de plus de 16 niveaux. Le contrôle strict retourne le code 1.
+
+| Prise | Pixels différents avant | Pixels différents après |
+|---|---:|---:|
+| Écran de lancement | 42 560 | 5 596 |
+| Menu principal hors RULES | 53 967 | 11 051 |
+| Retour au titre après fermeture | 43 932 | 6 250 |
+| Carrousel du tutoriel, image 15 | 628 946 | 582 551 |
+| Première pioche du tutoriel, image 63 | 621 092 | 436 692 |
+| Montée de niveau, image 08 | 863 048 | 847 817 |
+| Montée de niveau, image 09 | 958 864 | 936 452 |
+| Montée de niveau, image 10 | 967 491 | 931 717 |
+| Entrée de la victoire | 1 170 838 | 938 528 |
+| Victoire avec les cristaux | 1 170 996 | 931 552 |
+
+Sur les trois images de montée de niveau, l’écart moyen de luminosité augmente légèrement malgré la baisse du nombre de pixels différents. Le test du carrousel attend la pause qui précède le retournement. Les deux prises de victoire pilotent la rotation des cristaux à 0,303 et 0,574 seconde dans le cycle d’une seconde. Le centre de rotation (960, 648) et les dimensions des halos sont calculés dans le jeu à partir de `WinnerScene` et de `CircleOfRotatingRupisBehavior`.
+
+Le bouton retour de 121 × 98 est centré en (80, 70) comme dans `ControlsFactory.CreateEmptyBackButton`. Sur `01_mainmenu`, la zone de 160 × 120 en haut à gauche est exacte dans Chromium. Sur `00_launch` et `quit3`, le logo de 852 × 344 en (534, 80) est exact. Ces contrôles locaux restent inclus dans le calcul sur l’image entière.
+
+`AtlasBlend.gdshader` rétablit l’alpha prémultiplié des sprites avant interpolation. La correction automatique des bordures à l’import modifiait les pixels peu opaques. Elle est désactivée pour ces sept textures. Le shader utilise [le mode de mélange de Godot](https://github.com/godotengine/godot-docs/blob/master/tutorials/shaders/shader_reference/canvas_item_shader.rst), moteur déjà intégré sous licence MIT. [PixiJS](https://github.com/pixijs/pixijs/blob/dev/src/rendering/renderers/shared/texture/sources/TextureSource.ts), également sous licence MIT, gère la prémultiplication au chargement. Ajouter ce second moteur pour le navigateur ne couvrirait pas les tests natifs.
+
+Le bandeau du carrousel et celui de la défausse utilisent l’opacité 0,8 de `MiddleCarouselAnimationBehavior.CreateBackPanel`. Les panneaux latéraux utilisent une opacité arrondie sur 8 bits. La série de montée de niveau fait progresser les interpolations des salles, des cartes et de la bannière sur une horloge commune pour isoler le temps d’encodage des PNG. Les prises du tutoriel 101 et 102 suivent la mise en pile de la capacité. Les deux prises du tour 7 reprennent la main et les salles visibles dans la référence. Les tests de capture vérifient des instants précis et ne certifient pas la durée réelle entre deux images.
+
+## Cartes et composition du plateau
+
+Les 189 images des planches RGBA4444 et RGBA8888 sont extraites sans perte, avec remise en alpha droit pour les sprites prémultipliés. Huit fichiers sans suffixe reproduisent la variante A. Le test `tools/parity/test_card_textures.py` compare les pixels des 189 images décodées puis contrôle les huit copies. Le contrôle automatique `tools/verify_assets.py` vérifie le format WebP sans perte et les copies. L’identité des textures ne suffit pas à établir celle du rendu.
+
+La géométrie part du rectangle 350 × 488 de `CardEntity.cs:56`. La caméra à 45° projette les cartes de la pioche et de la défausse selon leur ordre de dessin, de −4 à −3, et le conteneur de zoom selon les profondeurs de `GamePlayBaseScene` et `CardZoomComponent`. Le retournement de défausse utilise la même projection que la pioche. Dans `TutorialFirstDrawedCardScene`, la carte rejoint la scène du tutoriel à sa taille native et reste au centre jusqu’à la fermeture du dialogue.
+
+La galerie multiplie les dimensions natives de chaque face de 350 pixels de large par 0,8 pour la grille et par 1,8 pour le détail. Les hauteurs des textures de base vont de 488 à 501 pixels. Le fond de 1920 × 995 est centré avec le décalage horizontal de `GalleryScene.cs:148`. Les onglets utilisent les échelles 0,37 et 0,42. Les cartes des héros en ville ont une échelle de 0,44 et un pas de 230 pixels.
+
+Les scénarios de minuterie, de leurre et de combat utilisent les cartes visibles sur chaque prise. Les mesures de ces états reconstitués contrôlent le rendu à un instant donné. Elles ne prouvent pas que la partie de l’APK est rejouée à l’identique.
+
+| Prise | Écart moyen avant sur 255 | Écart moyen après sur 255 |
+|---|---:|---:|
+| Galerie des boss | 8,35 | 1,49 |
+| Minuterie pleine | 17,16 | 4,58 |
+| Minuterie presque vide | 17,13 | 4,55 |
+| Motivation sur la pile | 16,80 | 4,75 |
+| Activation de Mimic Vault | 16,68 | 6,71 |
+| Tombe du boss | 16,62 | 6,74 |
+| Survol de Bottomless Pit, tut_39_drag | 5,76 | 3,42 |
+
+Le survol de Bottomless Pit avance par pas de 1/60 s dans la capture, avec les mêmes interpolations que le jeu. Le bord supérieur atteint la ligne 502 sur `tut_39_drag` dans les deux rendus. À la prise suivante `tut_41_drag`, il atteint la ligne 501 dans Chromium et 502 dans l’APK.
+
+## Tutoriel et confirmation de sortie
+
+Pendant les 200 ms du fondu, le décor reste visible et les salles et entrées des donjons disparaissent. La première construction diffère aussi l’apparition de la main. Le test `quit_transition` vérifie la restitution des couloirs après annulation et à la fin de la transition. Le test `tutorial` vérifie la disparition de CONTINUE et le retour de la main, puis parcourt les 19 étapes.
+
+Les prises de référence montrent des instants intermédiaires. Le scénario mesure la progression du fondu à partir de l’opacité du voile sur les pierres, puis avance l’horloge du jeu avant la prise. Les deux vues de sortie utilisent désormais le même plateau avec King Croak, Seducia, deux Brainsucker Hive et les trois cartes en main.
+
+| Image | Écart moyen avant sur 255 | Écart moyen après sur 255 | Pixels RVB différents après |
+|---|---:|---:|---:|
+| quit1 | 22,45 | 2,56 | 781 930 |
+| quit2 | 11,19 | 1,87 | 884 440 |
+| tut_34_drag | 8,87 | 1,48 | 595 771 |
+| tut_83 | 5,64 | 1,90 | 376 136 |
+| tut_103 | 4,76 | 1,45 | 486 330 |
+| tut_116 | 15,04 | 2,22 | 393 357 |
+
+Le tutoriel compose le voile, les textes et la bulle en un seul groupe pendant le fondu. Le [moteur GLES3 de Godot 4.7](https://github.com/godotengine/godot/blob/4.7/drivers/gles3/storage/texture_storage.cpp#L2393-L2404) utilise RGBA8 pour une cible transparente et RGB10_A2 pour une cible opaque. Le jeu utilise la première avec un fond opaque séparé. Sur `tut_116`, 78 256 pixels diffèrent encore de plus de 16 niveaux sur au moins un canal. Le contrôle strict compte aussi les écarts inférieurs ou égaux à 16.
+
+## Relevé antérieur des cartes et transitions de niveau
 
 **Le test strict donne 0/261 images identiques.** Les 261 paires utilisent 261 trames distinctes dans une exécution de Chromium. Elles produisent 255 images RVB distinctes. Un écran immobile peut donner des pixels identiques sur plusieurs trames. La colonne Trame indique le compteur de Godot.
 

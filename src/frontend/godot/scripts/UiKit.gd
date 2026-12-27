@@ -22,7 +22,7 @@ static func boss_treasure_color(boss) -> Color:
 			return BOSS_COLORS[t]
 	return Color.BLACK
 
-const ZOOM_CARD := Vector2(354, 494)                 # zoom d'une carte (appui long, glisser, pioche, pile de sorts) ; la carte porte deja son bord noir de 16 px (mesure APK : boss x 1,3 = 460 de large, bord 21 ; pile de salles x 1,56 = 552, bord 27)
+const ZOOM_CARD := Vector2(350, 488) # CardEntity.cs:56, hors halo de selection
 const ZOOM_PAD := 0.0                                # plus de cadre noir en plus : celui de l'APK est le bord de la carte (avant : 10 px de cadre autour d'une carte de 330 x 470)
 
 static var _fonts := {}
@@ -56,9 +56,11 @@ static func font(path: String) -> Font:
 
 ## CrossFadeTransition(ModalTransitionsTime 0,2 s) : la modale apparait en fondu lineaire sur l'ecran dessous (DBMBaseScene.cs:17 ; CrossFadeTransition.cs:35,40 ;
 ## ModalSceneService.cs:89,112-115). `n` doit deja etre dans l'arbre ; la fermeture d'une modale est une coupure (Pop sans transition).
-static func cross_fade_in(n: CanvasItem) -> void:
+static func cross_fade_in(n: CanvasItem) -> Tween:
 	n.modulate.a = 0.0
-	n.create_tween().tween_property(n, "modulate:a", 1.0, 0.2)
+	var fade := n.create_tween()
+	fade.tween_property(n, "modulate:a", 1.0, 0.2)
+	return fade
 
 static var _tex_memo := {} # chemin -> texture (ou null) : exists + load() coutent ~1 ms en wasm
 
@@ -188,8 +190,8 @@ static func stone_button(parent: Node, text: String, pos: Vector2, sz: Vector2 =
 static func zoom_card(card: Dictionary, sz: Vector2 = ZOOM_CARD, greyed: bool = false, pad: float = ZOOM_PAD) -> Control:
 	var root := Panel.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.02, 0.03, 0.97)
-	sb.set_corner_radius_all(int(16.0 * sz.x / 354.0))
+	sb.bg_color = Color(0.03, 0.02, 0.03, 0.97) if pad > 0 else Color.TRANSPARENT
+	sb.set_corner_radius_all(int(16.0 * sz.x / ZOOM_CARD.x))
 	root.add_theme_stylebox_override("panel", sb)
 	root.size = sz + Vector2(pad, pad) * 2.0
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -209,6 +211,7 @@ static func zoom_card(card: Dictionary, sz: Vector2 = ZOOM_CARD, greyed: bool = 
 	root.set_meta("card", c)
 	# CardUI._ready (lance a l'entree dans l'arbre, apres les lignes ci-dessus) remet mouse_filter a STOP : la carte zoomee / glissee recevait le survol (echelle 1,15 + liseré or).
 	root.ready.connect(func():
+		c.fit_face(sz.x / ZOOM_CARD.x, sz * 0.5)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.set_process_input(false))
 	return root
@@ -217,8 +220,7 @@ static func zoom_card(card: Dictionary, sz: Vector2 = ZOOM_CARD, greyed: bool = 
 static func zoom_texture(texture: Texture2D, sz: Vector2 = ZOOM_CARD) -> Control:
 	var root := Panel.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.02, 0.03, 0.97)
-	sb.set_corner_radius_all(16)
+	sb.bg_color = Color.TRANSPARENT
 	root.add_theme_stylebox_override("panel", sb)
 	root.size = sz + Vector2(ZOOM_PAD, ZOOM_PAD) * 2.0
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
