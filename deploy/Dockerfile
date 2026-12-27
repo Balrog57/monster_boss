@@ -11,15 +11,14 @@
 FROM barichello/godot-ci:4.7.2@sha256:cdcca31e9194fd59a68a63f4b1b9c3981716819c520cd6f7966c5d72ca7246bd AS export
 # Fontconfig est requis par Godot pendant l'import et l'export headless.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libfontconfig1 \
+ && apt-get install -y --no-install-recommends libfontconfig1 python3 \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY . .
 RUN mkdir -p /out \
  && (godot --headless --path src/frontend --import || true) \
- && godot --headless --path src/frontend --export-release Web /out/index.html \
- && test -s /out/index.pck \
- && gzip -9k /out/index.wasm /out/index.pck /out/index.js
+ && python3 tools/build_web.py /out \
+ && test -s /out/index.pck
 
 # --- Stage 2 : nginx statique
 FROM nginx:alpine@sha256:a3554c0d0b48177b1413c26e01f695334428020d9df01243fbae3e11cfd17417

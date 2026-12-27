@@ -76,29 +76,31 @@ docker compose -f deploy/docker-compose.yml ps
 curl -sI -H 'Accept-Encoding: gzip' http://192.0.2.10:8090/index.wasm
 # attendu : Content-Type: application/wasm  et  Content-Encoding: gzip
 
-# pck : environ 40,5 Mo (non compressé)
+# pck de démarrage, hors cartes et livrets
 curl -sI http://192.0.2.10:8090/index.pck
 
 # la table MIME de nginx:alpine connaît bien wasm
 docker run --rm nginx:alpine grep wasm /etc/nginx/mime.types
 ```
 
-Tous les fichiers sont servis avec `Cache-Control: no-cache` (noms non hashés) :
-le navigateur revalide à chaque chargement (ETag, réponses 304 peu coûteuses).
-Poids mesurés le 2026-10-31 (export local, recette du `Dockerfile`) : `index.wasm` 39,5 Mo (gzip 10,1 Mo), `index.pck` 40,5 Mo
-(gzip 39,6 Mo : webp déjà compressé, le gzip n'apporte rien), `index.js` 280 Ko (gzip 68 Ko), `index.png` 1,2 Mo : environ 49 Mo au
-premier chargement, 0 Mo ensuite (304 à 300 octets chacun, vérifié sous Chrome et Firefox avec un profil persistant ; pour Firefox, par le journal du serveur).
+Le navigateur revalide la page et les fichiers à nom fixe. Le manifeste intégré à la page référence
+des blocs `/blocks/<sha256>.bin` immuables pendant un an. Le chargeur vérifie leur intégrité et
+reconstitue le moteur et le PCK en parallèle. Les cartes arrivent en arrière-plan dès le démarrage
+de Godot. Les livrets ne sont chargés qu'à l'ouverture de RULES. Le navigateur peut évincer les
+blocs si son cache est limité. Vérifier les volumes réellement transférés avec `tools/web_loading.py`.
 
 ### Contrôle local sans Docker
 
 Pour essayer l'export web sur le poste de développement (aucun Docker requis) :
 
 ```bash
-# 1. export + gzip : mêmes commandes que le Dockerfile (Godot 4.7.2 et ses modèles d'export installés)
-godot --headless --path src/frontend --export-release Web godot/build_web/index.html
-(cd src/frontend/godot/build_web && gzip -9k index.wasm index.pck index.js)
+# 1. export et compression avec Godot 4.7.2 et ses modèles d'export installés
+godot --headless --path src/frontend --import
+python tools/build_web.py src/frontend/godot/build_web
 # 2. serveur statique qui reproduit nginx.conf (gzip_static, application/wasm, no-cache, ETag/304) ; --bind 0.0.0.0 pour tester depuis le LAN
 python tools/web_serve.py --port 8090
+# Dans un autre terminal, mesurer une première visite et un retour dans le même onglet
+python tools/web_loading.py
 # 3. test de fumée dans un vrai navigateur : console propre, canvas non vide, menus, une partie à 2, pause, redimensionnement en direct (python -m pip install playwright && python -m playwright install chromium firefox webkit)
 python tools/web_smoke.py --browser chromium --shots docs/reference/web/smoke      # idem : --browser firefox | webkit | chrome | msedge, --size 1440x1080, --headed
 ```

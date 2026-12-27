@@ -47,7 +47,7 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 import web_serve  # noqa: E402
 from godot_exe import godot_exe  # noqa: E402
-from web_smoke import ALLOW, NO_AUDIO_ALLOW, pt, wait_for_game_boot  # noqa: E402
+from web_smoke import ALLOW, NO_AUDIO_ALLOW, pt, wait_for_game_boot, wait_for_pack  # noqa: E402
 
 SHOTS_DEFAULT = os.path.join(ROOT, "docs", "reference", "web", "online")
 URL = "http://127.0.0.1:%d/"
@@ -380,6 +380,7 @@ class Client:
     def load(self):
         wait_for_game_boot(self.page, self.url)
         self.page.wait_for_timeout(5000)
+        wait_for_pack(self.page, "cards")
         if self.page.evaluate("typeof AudioContext === 'undefined' && typeof webkitAudioContext === 'undefined'"):
             ALLOW.extend(NO_AUDIO_ALLOW)
 

@@ -2,7 +2,7 @@
 """Serveur statique local qui imite deploy/nginx.conf pour tester l'export web sans Docker.
 
 Comportement repris de nginx : gzip_static (sert X.gz avec Content-Encoding: gzip quand le client
-accepte gzip, en gardant le Content-Type du fichier d'origine), gzip_vary, Cache-Control: no-cache,
+accepte gzip, en gardant le Content-Type du fichier d'origine), gzip_vary, blocs immuables, sinon no-cache,
 ETag + 304. /ws : tunnel TCP vers le serveur Godot (--ws-upstream, defaut 127.0.0.1:8091) avec le controle d'Origin de
 nginx.conf (403 si l'Origin n'est pas http(s)://<Host>) ; pas de limites par IP (limit_req / limit_conn : non imitees).
 
@@ -11,6 +11,7 @@ Le dossier par defaut est src/frontend/godot/build_web (export + `gzip -9k index
 """
 import argparse
 import os
+import re
 import select
 import socket
 import subprocess
@@ -120,10 +121,12 @@ class Handler(BaseHTTPRequestHandler):
             send_path, gz = full + ".gz", True  # gzip_static on
         st = os.stat(send_path)
         etag = '"%x-%x"' % (int(st.st_mtime), st.st_size)
+        immutable = re.fullmatch(r"/blocks/[0-9a-f]{64}\.bin", urlsplit(self.path).path)
+        cache = "public, max-age=31536000, immutable" if immutable else "no-cache"
         if self.headers.get("If-None-Match") == etag:
             self.send_response(HTTPStatus.NOT_MODIFIED)
             self.send_header("ETag", etag)
-            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Cache-Control", cache)
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
@@ -131,7 +134,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(st.st_size))
         self.send_header("ETag", etag)
-        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Cache-Control", cache)
         if gz or os.path.isfile(full + ".gz"):
             self.send_header("Vary", "Accept-Encoding")  # gzip_vary on
         if gz:

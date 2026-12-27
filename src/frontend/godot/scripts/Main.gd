@@ -60,6 +60,8 @@ var game_manager: GameManager
 var online: OnlineClient
 var board: Control
 var menus: OnlineMenus
+var _web_packs := false
+var _mounted := {}
 var use_extensions := true # plus de case dans OPTIONS : jamais lu des reglages (les tests le posent)
 var apk_decks: Array = [] # ids des paquets APK coches (voir APK_DECKS)
 var variants: Array = [] # variantes de jeu du livret TNL cochees dans SELECT EXPANSIONS (Variants.IDS), seulement si use_extensions ; enregistrees dans le profil (Profile.load_variants)
@@ -98,6 +100,9 @@ func _ready() -> void:
 			server_host = str(origin)
 		_keep_screen_on()
 		_touch_fullscreen_landscape()
+		_web_packs = bool(JavaScriptBridge.eval("!!window.webAssets"))
+		if _web_packs:
+			JavaScriptBridge.eval("window.webAssets.start('cards')")
 	var settings := Profile.load_settings()
 	if not OS.has_feature("web") and settings.has("host") and str(settings["host"]) != "": # web : toujours l'origine de la page (un hote enregistre par une ancienne session ne compte pas)
 		server_host = str(settings["host"])
@@ -421,17 +426,57 @@ func _stone_btn(text: String, icon: String, ipos: Vector2, tcx: float, pos: Vect
 			lb.position.y = lb_y - 3.0)
 	add_child(b)
 
+## Seul l'export Web fractionné diffère les textures. Ne jamais interroger
+## CardDB avant le montage : il mémorise aussi les recherches infructueuses.
+func _with_pack(key: String, action: Callable) -> Callable:
+	if not _web_packs or _mounted.has(key):
+		return action
+	return _open_with_pack.bind(key, action)
+
+func _open_with_pack(key: String, action: Callable) -> void:
+	if _fading:
+		return
+	if not _mounted.has(key):
+		_fading = true
+		JavaScriptBridge.eval("window.webAssets.start('%s')" % key)
+		var query := "window.webAssets.percent('%s')" % key
+		var percent := int(JavaScriptBridge.eval(query))
+		var overlay := ColorRect.new()
+		overlay.color = Color(0, 0, 0, 0.8)
+		overlay.size = Vector2(Vp.width, 1080)
+		_fade_layer.add_child(overlay)
+		var label := menus._t("", 2.0, GOLD, Vector2(0, 450), Vp.width, HORIZONTAL_ALIGNMENT_CENTER)
+		overlay.add_child(label)
+		var cancel := UiKit.stone_button(overlay, "CANCEL", Vector2(Vp.width / 2.0 - 273, 560))
+		cancel.pressed.connect(overlay.queue_free)
+		while percent >= 0 and percent < 100:
+			label.text = "LOADING %s... %d%%" % [key.to_upper(), percent]
+			await get_tree().create_timer(0.1).timeout
+			if not is_instance_valid(overlay) or overlay.is_queued_for_deletion():
+				_fading = false
+				return
+			percent = int(JavaScriptBridge.eval(query))
+		if percent < 0 or not ProjectSettings.load_resource_pack("/%s.zip" % key, false):
+			label.text = "DOWNLOAD FAILED. PLEASE TRY AGAIN."
+			await overlay.tree_exited
+			_fading = false
+			return
+		_mounted[key] = true
+		overlay.queue_free()
+		_fading = false
+	action.call()
+
 func show_menu() -> void:
 	online.stop_lobby_poll()
 	online.stop_state_poll()
 	# aucune musique ici : l'APK ne lance music_main qu'a IntroScene.cs:84 (ecran titre, show_title) et ne l'arrete jamais
 	_apk_screen(func(): go(show_title)) # la fleche du menu appelle NavigatedBack = Pop ColorFade (MainMenuScene.cs:49-54,199-202)
-	_stone_btn("SINGLE PLAYER", "boss_icon.webp", Vector2(31, 55), 294.25, Vector2(458, 314), _solo_pressed) # MainMenuScene.cs:84-87
-	_stone_btn("MULTIPLAYER", "boss_multi_icon.webp", Vector2(26, 63), 328.625, Vector2(988, 314), func(): go(show_multi)) # MainMenuScene.cs:92-104
+	_stone_btn("SINGLE PLAYER", "boss_icon.webp", Vector2(31, 55), 294.25, Vector2(458, 314), _with_pack("cards", _solo_pressed)) # MainMenuScene.cs:84-87
+	_stone_btn("MULTIPLAYER", "boss_multi_icon.webp", Vector2(26, 63), 328.625, Vector2(988, 314), _with_pack("cards", go.bind(show_multi))) # MainMenuScene.cs:92-104
 	_stone_btn("OPTIONS", "options_icon.webp", Vector2(24, 57), 269.125, Vector2(458, 524), func():
 		_logo_stale = false
 		go(show_options)) # MainMenuScene.cs:107-112
-	_stone_btn("RULES", "rules_icon.webp", Vector2(23, 46), 308, Vector2(988, 524), func(): go(show_rules), Vector2(96, 96)) # icone 64 -> 96 px : encre 80 px de haut comme inapp_icon (60 x 81) ; emplacement du store : MainMenuScene.cs:114-119
+	_stone_btn("RULES", "rules_icon.webp", Vector2(23, 46), 308, Vector2(988, 524), _with_pack("rules", go.bind(show_rules)), Vector2(96, 96)) # icone 64 -> 96 px : encre 80 px de haut comme inapp_icon (60 x 81) ; emplacement du store : MainMenuScene.cs:114-119
 
 # --- solo : HOW MANY PLAYERS? -------------------------------------------------
 
@@ -1090,9 +1135,9 @@ func show_options(from_credits: bool = false) -> void:
 		Profile.save_settings(server_host, use_extensions, apk_decks)
 	var tut := UiKit.stone_button(self, "TUTORIAL", Vector2(687, 284.4))
 	tut.name = "Tutorial"
-	tut.pressed.connect(func():
+	tut.pressed.connect(_with_pack("cards", func():
 		save_host.call()
-		start_tutorial()) # OptionsScene.cs:62-67 : To(GamePlayTutScene) sans transition
+		start_tutorial())) # OptionsScene.cs:62-67 : To(GamePlayTutScene) sans transition
 	var sett := UiKit.stone_button(self, "SETTINGS", Vector2(687, 446.4))
 	sett.name = "Settings"
 	sett.pressed.connect(func():
@@ -1100,13 +1145,13 @@ func show_options(from_credits: bool = false) -> void:
 		go(show_settings)) # OptionsScene.cs:68-79 : Push ColorFade noir NormalTransitionsTime
 	var gal := UiKit.stone_button(self, "CARD GALLERY", Vector2(687, 608.4))
 	gal.name = "CardGallery"
-	gal.pressed.connect(func():
+	gal.pressed.connect(_with_pack("cards", func():
 		go(func():
 			var g := CardGallery.new()
 			g.closed.connect(func():
 				_logo_stale = true
 				(gal.get_meta("unpress") as Callable).call()) # OnDesactivatingScene : IsPressed = false
-			add_child(g))) # OptionsScene.cs:85-90 (ColorFade 1,0 s)
+			add_child(g)))) # OptionsScene.cs:85-90 (ColorFade 1,0 s)
 	var cred := UiKit.stone_button(self, "CREDITS", Vector2(687, 770.4))
 	cred.name = "Credits"
 	cred.pressed.connect(func():

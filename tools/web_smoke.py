@@ -60,12 +60,14 @@ class Smoke:
                 f.write(png)
         return png
 
-    def click(self, x, y, name, wait=1.2, effect=True):
+    def click(self, x, y, name, wait=1.2, effect=True, pack=None):
         """Clic reel ; echoue si l'ecran ne change pas (le clic n'a pas atteint le jeu)."""
         self.mark = name
         before = hashlib.md5(self.snap()).hexdigest()
         px, py = pt(x, y, self.w, self.h)
         self.page.mouse.click(px, py)
+        if pack:
+            wait_for_pack(self.page, pack)
         self.page.wait_for_timeout(int(wait * 1000))
         png = self.snap(name)
         if effect and hashlib.md5(png).hexdigest() == before:
@@ -94,6 +96,14 @@ class Smoke:
             if t in ("error", "warning", "pageerror", "crash") and not any(re.search(a, m) for a in ALLOW):
                 out.append("%s [apres %s]: %s" % (t, step, m[:300]))
         return out
+
+
+def wait_for_pack(page, pack):
+    page.wait_for_function(
+        "name => !window.webAssets || [100, -1].includes(window.webAssets.percent(name))",
+        arg=pack, timeout=120000)
+    if page.evaluate("name => window.webAssets && window.webAssets.percent(name) < 0", pack):
+        raise RuntimeError(f"Echec du chargement de {pack}")
 
 
 def wait_for_game_boot(page, url):
@@ -131,14 +141,14 @@ def run(args):
         s.click(960, 640, "02_menu")                       # TAP TO START
         s.click(710, 615, "03_options")                    # OPTIONS
         s.click(80, 70, "04_back")                         # fleche retour
-        s.click(1240, 615, "05_rules")                     # RULES
+        s.click(1240, 615, "05_rules", pack="rules")       # RULES
         s.click(80, 70, "06_back")
         s.click(710, 615, "07_options")
         s.click(960, 517, "08_settings")                   # SETTINGS
         s.click(1268, 600, "08b_settings_fast")            # meme vitesse que la capture Android 03_settings
         s.click(1065, 600, "08c_settings_normal")
         s.click(80, 70, "09_back")
-        s.click(960, 679, "10_gallery", wait=2.5)          # CARD GALLERY
+        s.click(960, 679, "10_gallery", wait=2.5, pack="cards")  # CARD GALLERY
         s.click(260, 150, "11_back", wait=2.5)             # fleche de la galerie
         s.click(960, 841, "12_credits", wait=2.5)          # CREDITS
         s.click(80, 70, "13_back", wait=2.5)
