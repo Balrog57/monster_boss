@@ -107,7 +107,8 @@
    "max_cell": 83.6,
    "max_chrome": 7.3,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 10.4, pire cellule 72) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 10.4, pire cellule 72) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "extra_001"
   },
   {
    "apk": "apk_orig/ability_opponent_dark_lab_card_lifted_has_played_a_room_ability_bubble.png",
@@ -642,7 +643,8 @@
    "max_cell": 78.9,
    "max_chrome": 6.9,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 7.9, pire cellule 68) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 7.9, pire cellule 68) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "extra_038"
   },
   {
    "apk": "apk_orig/build_dark_laboratory_played_deck_card_draw_prompt.png",
@@ -738,7 +740,8 @@
    "max_cell": 78.9,
    "max_chrome": 6.8,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 7.8, pire cellule 68) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 7.8, pire cellule 68) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "extra_043"
   },
   {
    "apk": "apk_orig/build_draw_prompt_deck_card.png",
@@ -1903,7 +1906,8 @@
    "max_cell": 97.3,
    "max_chrome": 8.4,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 11.4, pire cellule 84) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 11.4, pire cellule 84) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "extra_112"
   },
   {
    "apk": "apk_orig/title_screen_after_gameover_ok_returns_here_no_score_panel.png",
@@ -2148,7 +2152,8 @@
    "max_cell": 39.1,
    "max_chrome": 8.2,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 20.1, pire cellule 79) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 20.1, pire cellule 79) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "levelup_full"
   },
   {
    "apk": "apk_orig2/levelup_14.png",
@@ -2195,7 +2200,8 @@
    "max_cell": 29.6,
    "max_chrome": 7.7,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 6.0, pire cellule 25) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 6.0, pire cellule 25) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "levelup_choice"
   },
   {
    "apk": "apk_orig2/levelup_selected.png",
@@ -2242,7 +2248,8 @@
    "max_cell": 29.6,
    "max_chrome": 8.1,
    "state": "content",
-   "state_reason": "ecart residuel (moyenne 6.2, pire cellule 25) : etat de partie ou image d'animation differents de la frame APK, non reproduits"
+   "state_reason": "ecart residuel (moyenne 6.2, pire cellule 25) : etat de partie ou image d'animation differents de la frame APK, non reproduits",
+   "sample": "levelup_selected"
   },
   {
    "apk": "apk_orig2/lose_rip.png",

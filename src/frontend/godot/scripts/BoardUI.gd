@@ -1862,11 +1862,12 @@ func _show_levelup(pid: int, boss: Dictionary) -> Tween:
 	clip.add_child(panel)
 	UiKit.ninepatch(panel, "ninepatch/bg_levelup_banner.webp", Vector2.ZERO, Vector2(531, 136), Vector4(15, 17, 15, 15)) # reperes du WPK : etirement au pixel (17 ; 18), halo de 13 px autour du cadre (levelup_10 : plaque visible de 108 px)
 	var nm := str(boss.get("name", "")).strip_edges().to_upper()
-	# tailles / positions mesurees sur levelup_10 (nom 166 px de large, « HAS ACTIVATED » 190, « LEVEL UP!! » 327 ; texte a 27 px du bord de la plaque)
-	var nl := _lbl(panel, nm, 23, APK_GOLD, Vector2(24, 26), 0.0, _fa)
-	_lbl(panel, "HAS ACTIVATED", 19, APK_GOLD, Vector2(24 + _fa.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 22.0, 32), 0.0, _fa)
+	# LevelUpBanner.cs:103-110,126-127 : Arcadepix et decalage en espaces.
+	var nl := _tb(panel, nm, Vector2(40, 30), 1.1, APK_GOLD)
+	var prefix := " ".repeat(int(float(nm.length()) * 1.45))
+	_tb(panel, prefix + " HAS ACTIVATED", Vector2(40, 34), 0.9, APK_GOLD)
 	nl.name = "BossName"
-	_lbl(panel, "LEVEL UP!!", 46, Color.WHITE, Vector2(25, 45), 0.0, _fa)
+	_tb(panel, "LEVEL UP!!", Vector2(70, 55), 2.0, Color.WHITE)
 	if boss_node != null:
 		clip.move_child(boss_node, -1) # le portrait recouvre la plaque (frames levelup_09/10)
 	# Reflets (LevelUpBanner.cs:60-72) : 4 quarts de bg_lu_shine_cuarto (463 x 465, origine = coin bas droit, tournes de i x 90 deg) autour du coin bas droit du portrait (Origin = One),
@@ -2730,7 +2731,8 @@ func _disc_intro(disp: Array) -> void:
 		if now >= at:
 			_disc_shown[r] = true
 			var target := cu.position
-			cu.position = Vector2(DISCARD_CX - BIG_CARD.x / 2.0, 1080.0 + DISCARD_TOP)
+			_carousel_origin(cu)
+			CardUI.lerp_vers(cu, "scale", Vector2.ONE)
 			CardUI.lerp_vers(cu, "position", target)
 			_play_sfx("ui_card_slide_general")
 		else:
@@ -3087,10 +3089,14 @@ func _fan_target(i: int, n: int, sel: int) -> Array:
 
 ## CardHoverBehavior -> CardPositionComponent.Refresh : toute la main se replace autour de la carte survolee.
 func _fan_apply(sel: int) -> void:
+	# CardManagerComponent.ReatachTo retire la carte extraite de la rangee.
+	var removed := _fan_cards.find(_drag["source"]) if is_instance_valid(_drag.get("source")) else -1
+	var count := _fan_cards.size() - int(removed >= 0)
 	for i in _fan_cards.size():
 		var c = _fan_cards[i]
-		if is_instance_valid(c):
-			var t := _fan_target(i, _fan_cards.size(), sel)
+		if is_instance_valid(c) and i != removed:
+			var rank := i - int(removed >= 0 and i > removed)
+			var t := _fan_target(rank, count, -1 if removed >= 0 else sel)
 			CardUI.lerp_vers(c, "position", t[0])
 			CardUI.lerp_vers(c, "rotation_degrees", t[1])
 
@@ -4053,9 +4059,30 @@ func _popup_list(kind: String, title: String, entries: Array, cancel_cb: Callabl
 static func _choice_spacing(count: int) -> float:
 	return minf(float(count - count % 2) * 900.0, 750.0 * 1920.0 / 1440.0) / float(count + 1)
 
+# CarouselSelectorShowComponent.cs:43-52, CardsFactory.cs:88-94 :
+# position absolue avant Attach, echelle initiale 0,4 puis normale 0,7.
+func _carousel_origin(card: Control) -> void:
+	card.pivot_offset = card.size * 0.5
+	card.global_position = Vector2(Vp.left_edge(), 1080.0) - card.pivot_offset
+	card.scale = Vector2.ONE * (0.4 / 0.7)
+
+# AddCarouselCardsBehavior.Update ajoute au plus une carte par image.
+func _deal_choices(pop: Control, cards: Array) -> void:
+	var elapsed := 0.0
+	var rank := 0
+	while rank < cards.size() and is_instance_valid(pop) and pop == _popup:
+		if elapsed >= _carousel_card_delay(rank, cards.size()):
+			_attach_choice(cards, rank)
+			rank += 1
+		if rank == cards.size():
+			break
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
+
 func _attach_choice(cards: Array, rank: int) -> void:
 	var spacing := _choice_spacing(rank + 1)
 	cards[rank].show()
+	CardUI.lerp_vers(cards[rank], "scale", Vector2.ONE)
 	for i in rank + 1:
 		var card: CardUI = cards[i]
 		var x := DISCARD_CX + (float(i) - rank * 0.5) * spacing
@@ -4138,8 +4165,9 @@ func _popup_cards(kind: String, title: String, items: Array, skip_cb: Callable =
 		cu.mouse_exited.disconnect(cu._on_mouse_exited)
 		if animate:
 			cu.hide()
-			cu.position = Vector2(DISCARD_CX - sz.x / 2.0, 1080.0 + DISCARD_TOP)
-			cu.create_tween().tween_callback(_attach_choice.bind(cards, i)).set_delay(lead + 0.6 + _carousel_card_delay(i, n))
+			_carousel_origin(cu)
+			if i == 0:
+				pop.create_tween().tween_callback(_deal_choices.bind(pop, cards)).set_delay(lead + 0.6)
 		var idx := i
 		cu.card_clicked.connect(func(_d):
 			var sel: Array = st["sel"]
@@ -5317,11 +5345,14 @@ func _drag_refresh() -> void:
 	var cards := hand_layer.get_children().filter(func(c): return not c.is_queued_for_deletion())
 	if idx < cards.size():
 		# CardExtractBehavior.ExtractCard deplace la carte hors de la main.
-		# Garder sa place dans la disposition sans dessiner un second exemplaire.
 		var source := cards[idx] as Control
 		if _drag.get("source") != source:
 			_drag["source"] = source
 			_drag["alpha"] = source.modulate.a
+			if _hover_card == source:
+				_hover_card.set_hovered(false)
+				_hover_card = null
+			_fan_apply(-1)
 		source.modulate.a = 0.0
 	var seen := {}
 	if bool((hand[idx] as Dictionary).get("isRoom", false)):
@@ -5415,13 +5446,16 @@ func _drag_clear() -> void:
 	for f in (_drag["frames"] as Array):
 		if is_instance_valid(f):
 			(f as Node).queue_free()
-	if is_instance_valid(_drag.get("source")):
+	var restore_fan := is_instance_valid(_drag.get("source"))
+	if restore_fan:
 		(_drag["source"] as Control).modulate.a = _drag["alpha"]
 	if is_instance_valid(_drag["preview"]):
 		(_drag["preview"] as Node).queue_free()
 	if is_instance_valid(_drag.get("shadow")):
 		(_drag["shadow"] as Node).queue_free()
 	_drag = {}
+	if restore_fan:
+		_fan_apply(-1)
 
 ## Relachement : salle -> l'emplacement sous le curseur (DungeonSlot._drop_data) ; sort -> la cible sous le curseur (_spell_drop).
 func _drag_end(pos: Vector2) -> void:
@@ -6620,6 +6654,9 @@ func _boss_zoom(lane: int) -> void:
 	_zoom_hide()
 	_zoom = UiKit.zoom_card(boss, UiKit.ZOOM_CARD * 1.3, false, UiKit.ZOOM_PAD * 1.3) # cadre noir x 1,3 comme la carte (frame APK levelup_button_tap : 457 de large, bord droit 1733)
 	_zoom.set_meta("levelup", true)
+	# overlay_choose_spell_to_discard : le boss inspecte recouvre le bandeau.
+	if _popup_kind == "choice" and is_instance_valid(_popup):
+		_zoom.z_index = _popup.z_index - _ui_layer.z_index + 12
 	_zoom.position = Vector2(Vp.rx(1736.0) - _zoom.size.x, bottom - _zoom.size.y) # BaseZoomComponent : bord droit
 	_ui_layer.add_child(_zoom)
 	_zoom_appear()

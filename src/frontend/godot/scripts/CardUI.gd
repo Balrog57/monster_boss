@@ -109,11 +109,17 @@ static func flip_half(tw: Tween, holder: Control, surface: TextureRect, width: f
 	var rest := holder.scale.x
 	var depth := width * tan(deg_to_rad(22.5)) / 1080.0
 	tw.tween_callback(func():
-		mat.set_shader_parameter("card_size", surface.size)
 		surface.material = mat)
 	tw.tween_method(func(t: float):
 		var angle := t * PI * 0.5
 		holder.scale.x = rest * (sin(angle) if opening else cos(angle))
+		# La camera est commune a toutes les salles, meme loin du centre.
+		# Sur la tranche la transformation n'est pas inversible.
+		var transform := surface.get_global_transform()
+		if absf(transform.determinant()) > 0.0001:
+			mat.set_shader_parameter("projection_center", transform.affine_inverse() * Vector2(960, 540))
+		if previous is ShaderMaterial and previous.shader == CARD_EFFECT:
+			mat.set_shader_parameter("amt", previous.get_shader_parameter("amt"))
 		mat.set_shader_parameter("half_depth", depth * (-cos(angle) if opening else sin(angle)))
 	, 0.0, 1.0, seconds)
 	tw.tween_callback(func():

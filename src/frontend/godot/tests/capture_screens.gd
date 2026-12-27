@@ -1137,7 +1137,7 @@ func _board_shots() -> void:
 	await _shot("build_card_selected_in_hand")
 	await _mouse(Vector2(1000, 400), false, true, 0)
 	await _wait(0.3)
-	var slot_c := Vector2(1170, 810) # APK : centre de la carte glissee ~ (1170, 780) (la carte est tenue 0,12 x hauteur au-dessus du doigt), a gauche du seul emplacement libre
+	var slot_c := Vector2(1170, 780) # centre sur le doigt
 	await _mouse(c0, true, false)
 	for k in range(1, 9):
 		await _mouse(c0.lerp(slot_c, float(k) / 8.0), false, true, MOUSE_BUTTON_MASK_LEFT)
@@ -2087,34 +2087,50 @@ func _sequences() -> void:
 	main_scene.queue_free()
 	main_scene = null
 	await _new_game()
-	_me().boss = _boss_dict("BMA001")
-	_foe().boss = _boss_dict("BMA003")
-	_me().hand = [_base_card(32),_base_card(34)]
-	_arrange(_me(), [17,20,29,30,31])
-	_arrange(_foe(), [12,34,24])
+	# levelup_06..14 : une meme partie, du retournement au choix de Cave-In.
+	_me().hand = [32,25].map(_base_card)
+	_arrange(_me(), [18,16,27,30,16])
+	_arrange(_foe(), [13,25,12])
+	_foe().dungeon[1].push_front(_base_card(24))
+	_foe().dungeon[0].push_front(_base_card(12))
 	_foe().dungeon[0].back().faceDown = true
-	gm.G.town = [80,62,56].map(_base_card)
 	_me().dungeon[0].back().faceDown = true
+	_me().wounds = [_base_card(62)]
+	for player in [_me(),_foe()]:
+		player.souls = [CardDB.soul_entry(_base_card(56)),CardDB.soul_entry(_base_card(68))]
+	gm.G.town = [80,66,56].map(_base_card)
 	_foe().hand = [20,17,9,55,42].map(_base_card)
 	gm.G.phase = "build"
 	gm.G.setupBuild = false
 	gm.G.activePlayer = 1
 	_me().buildsThisTurn = 1
 	await _settle()
-	await _shot("levelup_pre_choice")
 	board.skip_animations = false
+	_me().dungeon[0].back().faceDown = false
+	_foe().dungeon[0].back().faceDown = false
+	board.refresh()
+	await _wait(0.12)
+	await _shot("levelup_pre_choice",0,true)
 	var choices := []
-	for id in [20,17,9,55,42]:
-		choices.append({"card":_base_card(id)})
+	for card in _foe().hand:
+		choices.append({"card":card})
 	board._popup_cards("choice",board._source_title("BMA001","LEVEL UP"),choices)
-	await _wait(0.35)
+	await _wait(0.34)
 	await _shot("levelup_band",0,true)
-	await _wait(0.45)
+	await _wait(0.42)
 	await _shot("levelup_flight",0,true)
 	await _wait(0.10)
 	board._show_levelup(0, _me().boss)
-	await _wait(0.20)
-	await _shot("levelup_arrival",0)
+	await _wait(0.15)
+	await _shot("levelup_arrival",0,true)
+	await _wait(0.65)
+	await _shot("levelup_full",0)
+	await _wait(board.LEVELUP_S)
+	await _shot("levelup_choice",1)
+	var options: Array = board._popup.get_children().filter(func(node): return node is CardUI)
+	(options.back() as CardUI).card_clicked.emit(null)
+	await _wait(0.4)
+	await _shot("levelup_selected",1)
 	await _new_game()
 	_me().boss = _boss_dict("BMA003")
 	_foe().boss = _boss_dict("BMA002")
@@ -2146,7 +2162,8 @@ func _sequences() -> void:
 const EXTRA_STATES := {
 	40: [[12,24,31],[21,22,29],[22,13,29,54],2],
 	0: [[13,24,31,27],[21,22,29],[22,13,29,27,54,53],3],
-	2: [[13,24,31,22],[21,22,29],[22,13,29,27,54,43],4],
+	1: [[13,30,31,27,22],[21,22,29],[21,13,27,22,18,18,54,53,43],4],
+	2: [[13,24,31,27,22],[21,22,29],[21,13,27,18,54,53,43],4],
 	3: [[13,30,31,22],[21,22,29],[21,13,27,22,18,18,15,54,53,43],4],
 	5: [[13,24,31],[21,22,24],[22,13,29,54],1],
 	6: [[12,24,36],[21],[22,22,13,50],2],
@@ -2173,11 +2190,13 @@ const EXTRA_STATES := {
 	35: [[12,24,31],[21,22],[22,13,29,54],3],
 	36: [[13,24,31],[21,22,24],[22,13,29,54],3],
 	37: [[13,24,31,27],[21,22,29],[22,13,27,54,53],3],
-	39: [[12,24,36],[21,22],[22,13,29,54],4],
+	38: [[],[],[21,9,22,50,46],0],
+	39: [[12,24,36],[21,22],[21,13,29],3],
 	41: [[],[],[9,21,22,50,46],0],
 	42: [[12],[9],[21,22,11,50],2],
+	43: [[],[],[9,21,22,50,46],0],
 	44: [[],[],[22,9,22,50,46],0],
-	45: [[12],[9],[22,11,50,46],2],
+	45: [[12,11],[9,11],[21,22,50],2],
 	46: [[],[],[22,9,22,50,46],0],
 	47: [[],[],[22,9,22,50,46],0],
 	48: [[12,24,36],[21],[22,22,13,50],3],
@@ -2195,29 +2214,30 @@ const EXTRA_STATES := {
 	65: [[12,24,31],[21,22],[22,13,29,24,54],3],
 	66: [[13,24,31],[21,22,24],[22,13,29,27,54,53],2],
 	69: [[13,24,31,27],[21,22,29],[22,13,27,18,54,53,43],4],
-	73: [[12,24],[12,18],[31,20,9,50,45],3],
-	74: [[12,24,36],[21],[22,22,13,50],3],
-	75: [[13,24,31,27,22],[21,22,29],[22,27,18,54,53],2],
+	73: [[],[],[31,12,20,9,50,45],0],
+	74: [[12,22,22],[21],[21,22,13,29,50],3],
+	75: [[13,24,31,27,22],[21,22,29],[21,13,27,18,54,53,43],4],
 	76: [[12,22,22],[21],[21,22,11,13],3],
 	77: [[12,24,31],[21,22],[21,13,29,54],3],
 	78: [[12,24,31],[21,22],[22,13,29,24,54],3],
-	79: [[12],[9],[22,22,50,46],2],
-	83: [[13,24,31],[21,22,24],[22,13,29,27,54,53],2],
+	79: [[12],[9],[21,22,50,46],0],
+	83: [[13,24,31],[21,22],[21,13,29,54,53],1],
 	84: [[12,24,36],[21],[22,22,13,50],3],
 	85: [[12,24],[12],[31,20,9,50,45],3],
 	86: [[],[],[9,12,22,50],0],
-	87: [[13,24,31,27],[21,22,29],[22,13,27,18,54,53,43],3],
+	87: [[13,24,31,27],[21,22,29],[21,13,27,54,53,43],2],
 	88: [[12,24,31],[21,22],[22,13,29,54],2],
 	89: [[],[],[22,9,12,50,46],0],
 	91: [[13,24,31,27],[21,22,29],[21,13,27,54,53,43,43],2],
-	99: [[12,24,31],[21,22],[21,13,34,54,49],1],
-	100: [[12,24,31],[21,22],[21,13,34,54,49],1],
-	101: [[12,24,31],[21,22],[21,13,34,54,49],1],
+	99: [[12,24,36],[21,22],[21,13,29],3],
+	100: [[12,24,36],[21,22],[21,13,29,54,49],2],
+	101: [[12,24,36],[21,22],[21,13,29,54,49],2],
 	103: [[12],[9],[21,22,11,50,46],2],
 	104: [[12],[9],[21,22,11,50,46],2],
 	105: [[12,24,36],[21],[22,22,13,50],3],
 	107: [[12,24,36],[21],[22,22,13,29],3],
 	110: [[13,24,31,27],[21,22,29],[22,13,27,18,54,53,43],3],
+	112: [[13,24,31],[21,22],[21,13,29,27,54,53],3],
 	114: [[12,24],[11],[22,22,13,50],3]
 }
 
@@ -2241,7 +2261,7 @@ func _arrange(player: Dictionary, ids: Array) -> void:
 	for number in ids:
 		player.dungeon.push_front([_base_card(number)])
 
-func _hold_card(index: int, pos: Vector2) -> void:
+func _hold_card(index: int, pos: Vector2, frames: int) -> void:
 	var c: CardUI = _hand_cards()[index]
 	board._press = {"card": c, "idx": index, "pos": c.get_global_rect().get_center()}
 	board._drag_begin()
@@ -2250,7 +2270,7 @@ func _hold_card(index: int, pos: Vector2) -> void:
 	else:
 		board._drag_move(pos)
 		# Le traitement automatique du plateau est suspendu dans cette scène.
-		for i in 11:
+		for i in frames:
 			board._drag_tilt(1.0 / 60.0)
 		board._drag_move(pos)
 
@@ -2268,28 +2288,54 @@ func _extra_boards() -> void:
 		g.phase = "build"
 		g.activePlayer = 0
 		g.erase("buildWindow")
+		if key in [79,83,87]:
+			g.activePlayer = 1
 		if key == 40:
 			g.turn = 4
 			_me().dungeon[2].back().faceDown = true
 			_me().buildsThisTurn = 1
-		if key in [41,44,46,47,86,89] and _foe().dungeon.is_empty():
+		if key in [38,41,43,44,46,47,73,86,89] and _foe().dungeon.is_empty():
 			_arrange(_foe(),[12])
 			_foe().dungeon[0].back().faceDown = true
 			g.setupBuild = false
+		if key in [75,83,87,112]:
+			_foe().dungeon[-1].push_front(_base_card(12))
+			_foe().dungeon[-3].push_front(_base_card(36))
+		if key in [39,75,83,87,99,100,101,112]:
+			_me().dungeon[-1].push_front(_base_card(11))
+		if key in [39,99,100,101]:
+			g.town = [78,72].map(_base_card)
+		if key == 39:
+			_me().dungeon[0].back().faceDown = true
+			_me().buildsThisTurn = 1
+		if key == 83:
+			g.town = [_base_card(60)]
+		if key == 87:
+			g.town = [60,56].map(_base_card)
+		if key == 112:
+			g.town = [60,70,56].map(_base_card)
+		if key == 75:
+			g.town = [60,56,81,93].map(_base_card)
 		if key in [99,100,101]:
 			g.phase = "bait"
 			_me().entrance = [_base_card(62)]
 			_me().dungeon[0].push_front(_base_card(34))
-			_foe().dungeon[0].push_front(_base_card(36))
+			if key == 99:
+				g.town.push_front(_base_card(56))
 		if key == 77:
 			g.town = [57,68,56].map(_base_card)
 		if key == 91:
 			g.town = [57,56].map(_base_card)
-		if key == 42:
-			_foe().dungeon[0].back().faceDown = true
-		if key == 76:
+		if key in [42,45]:
+			g.effects = {"deactivatedRooms":[{"playerId":1,"roomIndex":_foe().dungeon.size()-1}]}
+			g.town = [78,72].map(_base_card)
+			if key == 45:
+				_foe().dungeon[0].back().faceDown = true
+		if key in [103,104]:
+			g.town = [78,72].map(_base_card)
+		if key in [74,76]:
 			_me().dungeon[0].push_front(_base_card(11))
-		if key in [45,51]:
+		if key == 51:
 			_me().dungeon[0].push_front(_base_card(9))
 		if key in [45,51,61]:
 			_me().dungeon[0].back().faceDown = true
@@ -2324,6 +2370,31 @@ func _extra_boards() -> void:
 			if key >= 35:
 				_me().dungeon.back().push_front(_base_card(34))
 				_foe().dungeon[1].push_front(_base_card(36))
+		if key in [1,2]:
+			for i in 3:
+				_foe().dungeon[i+2].push_front(_base_card([36,24,12][i]))
+			_me().dungeon[0].push_front(_base_card(24))
+			_me().dungeon[2].push_front(_base_card(11))
+			_me().wounds = [56,62,68,74].slice(0,4 if key == 1 else 2).map(_base_card)
+			_me().souls = [CardDB.soul_entry(_base_card(56)),CardDB.soul_entry(_base_card(62))]
+			_foe().wounds = [56,62,68].map(_base_card)
+			g.town = [60,56,81,83].map(_base_card) if key == 1 else [60,56,66,81].map(_base_card)
+			g.decks.heroes.clear()
+			_me().entrance.clear()
+			_foe().entrance.clear()
+			if key == 1:
+				var invader := _base_card(85)
+				_foe().entrance = [invader]
+				g.activePlayer = 1
+				g.adventure = {"playerId":1,"hero":invader,"roomIndex":1,"hp":9,"pause":"post-damage"}
+				g.stack = [{"id":"room-27","type":"ability","playerId":1,"card":_base_card(27),"target":{},"resolved":false}]
+				g.stackReturnPlayer = 1
+				g.stackActivePlayer = 0
+				g.stackPassed = {"1":true,1:true}
+			else:
+				g.phase = "build"
+				g.erase("adventure")
+				g.activePlayer = 1
 		if key == 3:
 			g.phase = "build"
 			g.activePlayer = 0
@@ -2359,18 +2430,24 @@ func _extra_boards() -> void:
 			board._process(0.15)
 			if key in [17,20,22,25,28]:
 				board._show_floating_dmg(board._hero_pawn,1)
-		var hover := {47:2,73:1,75:2,78:3,83:3,84:1,85:4,86:3,87:3,89:2,91:4,105:3}
+		var hover := {47:2,73:2,75:3,78:3,84:1,85:4,86:3,89:2,91:4,105:3}
 		if hover.has(key):
 			(_hand_cards()[hover[key]] as CardUI).set_hovered(true)
 			await _wait(0.8)
-		var drag := {41:[0,717,728],42:[2,1205,792],74:[3,1170,679],76:[1,1066,784],103:[4,1210,627],104:[4,1210,334]}
+		var drag := {41:[0,717,728],42:[2,1205,792],43:[0,1170,780],74:[3,1034,780],76:[1,1066,784],103:[4,1210,627],104:[4,1210,334]}
 		if drag.has(key):
 			var move: Array = drag[key]
 			(_hand_cards()[move[0]] as CardUI).set_hovered(true)
 			await _wait(0.7)
-			await _hold_card(move[0],Vector2(move[1],move[2]))
+			await _hold_card(move[0],Vector2(move[1],move[2]),32 if key == 43 else 11)
+			await _wait(0.6) # laisser la main se refermer apres extraction
 		match key:
+			1:
+				board._town_scroll.scroll_vertical = 0
+				board._notice_ai(1, {"type":"activateRoom","args":[1]},_base_card(27))
 			0,2:
+				if key == 2:
+					board._town_scroll.scroll_vertical = 0
 				board._notice_reset()
 				board._notice_ai(1, {"type":"activateRoom","args":[3 if key == 0 else 0]})
 				if key == 0:
@@ -2381,8 +2458,11 @@ func _extra_boards() -> void:
 				board._notice_ai(1, {"type":"activateRoom","args":[1]},_base_card(31))
 			91:
 				board._notice_zoom(_base_card(18), {"self":true})
-			5,9,39,79,88,114:
-				board._show_draw([_base_card({5:53,9:53,39:54,79:13,88:49,114:13}[key])])
+			112:
+				board._slot_zoom(0,1)
+				await _wait(0.4)
+			5,9,79,83,87,88,114:
+				board._show_draw([_base_card({5:53,9:53,79:11,83:27,87:18,88:49,114:13}[key])])
 				await _wait(0.51 if key == 9 else 1.08)
 			74:
 				board._boss_zoom(1)
@@ -2394,6 +2474,9 @@ func _extra_boards() -> void:
 			48,69:
 				board._warn_show()
 			99,100,101:
+				if key == 99:
+					board._show_draw([_base_card(54),_base_card(49)])
+					await _wait(1.05)
 				board._popup_cards("choice",board._source_title("BMA022","Dark Laboratory"),[{"card":_base_card(54)},{"card":_base_card(49)}])
 				if key == 101:
 					var pick: Array = board._popup.get_children().filter(func(node): return node is CardUI)

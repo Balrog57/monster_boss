@@ -1,12 +1,51 @@
 # Parité Godot et APK 2.2.6 au 27 décembre 2026
 
-## Contrôle des prises distinctes
+## Cartes et transitions de niveau
 
-**L'identité RVB stricte reste à 0/261.** Les 261 paires utilisent 261 trames distinctes dans une exécution de Chromium. Elles produisent 254 images RVB distinctes. Un écran immobile peut donner des pixels identiques sur plusieurs trames. La colonne Trame indique le compteur de Godot.
+**Le test strict donne 0/261 images identiques.** Les 261 paires utilisent 261 trames distinctes dans une exécution de Chromium. Elles produisent 255 images RVB distinctes. Un écran immobile peut donner des pixels identiques sur plusieurs trames. La colonne Trame indique le compteur de Godot.
 
-Les 34 groupes qui partageaient une capture comprennent 31 groupes dont les images Android diffèrent. Dans chacun de ces 31 groupes, toutes les prises web sont distinctes en RVB. Le [relevé intégral](parite-263.md) donne les résultats par groupe et par prise. Les deux remplacements de la boutique restent hors du calcul. Les 149 paires historiques passent toutes le contrôle. Elles conservent leurs seuils et leurs masques pour le test de régression. Le contrôle strict compare toute l'image sans masque.
+Les 31 groupes dont les images Android diffèrent ont chacun une prise web de contenu distinct par référence. Les deux remplacements de la boutique restent hors du calcul. Le [rapport Chromium](parite-263.md) mesure les 261 images sans masque. Les 149 tests historiques passent avec leurs seuils et leurs masques d'origine.
 
-Le glissement part du zoom en cours et centre la carte sur le doigt, y compris au bord du plateau. La carte ne reste plus en double dans la main. Le scénario de capture observe la frappe, les poses de King Croak, le mouvement des pointeurs les pulsations de PASS TURN et DONE et le retournement du boss. Les instants intermédiaires et certaines mains sont reconstitués. Ces mesures ne certifient pas la cadence en continu.
+Le jeu recalcule la main sans la carte en cours de glissement. Le sélecteur fait entrer les cartes depuis le coin inférieur gauche, de l'échelle 0,4 à 0,7, avec au plus une nouvelle carte par image. Les retournements emploient le centre de projection du plateau. Pendant un choix, le zoom de Draculord passe devant le bandeau.
+
+Le scénario des sept prises de niveau reconstitue la même main, les deux donjons, les héros et le choix final. Il déclenche les animations du jeu sur ce plateau. Les tests de partie vérifient séparément le déclenchement par les règles. Les gains mesurés incluent les corrections du scénario et celles du jeu.
+
+Par rapport à `fba92c3`, l'écart moyen de luminosité diminue pour 45 vues, reste stable pour 186 et augmente pour 30, au centième près. La cadence du navigateur peut faire varier l'instant des prises.
+
+| Mesure sur 255 | fba92c3 | Nouvelle capture |
+|---|---:|---:|
+| Moyenne | 7,41 | 6,72 |
+| Médiane | 5,67 | 5,63 |
+| ability_bottomless_pit_activated_red_glow_room_zoom_hero_in_room_timer_t9.png | 21,53 | 10,47 |
+| ability_opponent_dark_lab_card_lifted_has_played_a_room_ability_bubble.png | 17,94 | 8,58 |
+| build_card_selected_in_hand.png | 21,60 | 3,46 |
+| build_dark_laboratory_played_deck_card_draw_prompt.png | 17,48 | 7,37 |
+| build_drag_card_valid_slot_highlight.png | 8,40 | 6,19 |
+| build_drag_over_occupied_slot_stack_target.png | 11,04 | 7,35 |
+| build_dragging_card_over_slot_midway.png | 22,52 | 4,59 |
+| build_facedown_rooms_flying_in_both_dungeons.png | 10,13 | 7,16 |
+| drag_advanced_room_monsters_ballroom_greyscale_zoom_cannot_place_empty_slot.png | 18,65 | 11,11 |
+| drag_motivation_spell_with_boss_card_zoom_pinned.png | 12,30 | 9,41 |
+| drag_neanderthal_cave_preview_overlapping_hand_t7.png | 18,01 | 15,68 |
+| drag_trap_room_over_occupied_slot_stack.png | 10,65 | 8,39 |
+| draw_card_center_zoom_preview.png | 11,14 | 4,91 |
+| longpress_bottomless_pit_trap_zoom_hand_6_cards_t5.png | 17,46 | 5,63 |
+| longpress_neanderthal_cave_zoom_hand_7_cards_t6.png | 17,86 | 6,78 |
+| overlay_choose_spell_to_discard_dark_laboratory_with_boss_zoom.png | 22,37 | 12,66 |
+| spell_drag_midway_valid_targets_gold_border.png | 11,70 | 7,63 |
+| spell_drag_over_target_room.png | 12,04 | 7,96 |
+| tap_own_dungeon_room_brainsucker_hive_zoom.png | 18,20 | 10,76 |
+| levelup_06.png | 11,17 | 9,47 |
+| levelup_07.png | 10,20 | 9,06 |
+| levelup_08.png | 14,14 | 13,43 |
+| levelup_09.png | 19,70 | 14,82 |
+| levelup_10.png | 24,44 | 10,84 |
+| levelup_14.png | 16,42 | 7,89 |
+| levelup_selected.png | 16,99 | 8,61 |
+
+## Relevé de fba92c3
+
+Le glissement part du zoom en cours et centre la carte sur le doigt, y compris au bord du plateau. La carte ne reste plus en double dans la main. Le scénario de capture observe la frappe, les poses de King Croak, le mouvement des pointeurs, les pulsations de PASS TURN et DONE et le retournement du boss. Les instants intermédiaires et certaines mains sont reconstitués. Ces mesures ne certifient pas la cadence en continu.
 
 Par rapport à `b9bd302`, l'écart moyen de luminosité diminue pour 84 vues, reste stable pour 113 et augmente pour 64, au centième près.
 
@@ -109,7 +148,7 @@ Les 114 références complémentaires comprennent 74 plateaux, sept vues de menu
 
 Les déplacements de cartes suivent `CardMoveBehavior.UpdateAbsolute`. À chaque image, le coefficient vaut 0,009 fois le nombre entier de millisecondes écoulées, limité à 1. Les seuils d’arrêt sont 0,1 pixel, 0,001 radian et 0,01 pour l’échelle. Le sélecteur de choix utilise aussi le délai de 600 ms du sélecteur de cibles avant l’arrivée échelonnée des cartes. Les tests de l’interface vérifient le délai, l’arrivée et la sélection.
 
-## Premier contrôle local du 26 décembre 2026
+## Premier contrôle local du 27 décembre 2026
 
 Sur la base de `ef83e8ce`, les menus proposent huit extensions ou compléments en plus du jeu de base. Tools active aussi les effets du wiki. Les six cartes wiki de Player’s Choice ont une tuile indépendante afin que la sélection d’origine conserve ses onze cartes. Power-Up Pack reste grisé. Les mentions « fermé » des relevés précédents décrivent les anciennes versions.
 

@@ -5,7 +5,7 @@ uniform float amt : hint_range(0.0, 1.0) = 1.0;
 varying vec4 out_color;
 // FlipCardBehavior rotates about Y. The parent supplies cos(angle) on X.
 // The signed half-depth is expressed in units of camera distance.
-uniform vec2 card_size = vec2(0.0);
+uniform vec2 projection_center = vec2(0.0);
 uniform float half_depth = 0.0;
 varying vec3 projected;
 
@@ -13,8 +13,7 @@ void vertex() {
 	out_color = COLOR; // couleur de sommet x modulate (parents compris)
 	float reciprocal = 1.0 / (1.0 - (2.0 * UV.x - 1.0) * half_depth);
 	if (half_depth != 0.0) {
-		vec2 center = card_size * 0.5;
-		VERTEX = center + (VERTEX - center) * reciprocal;
+		VERTEX += (VERTEX - projection_center) * (reciprocal - 1.0);
 	}
 	projected = vec3(UV, 1.0) * reciprocal;
 }

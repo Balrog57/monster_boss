@@ -2737,6 +2737,13 @@ func _check_spell_drop_parity() -> void:
 		var preview := board._drag["preview"] as Control
 		_check(preview.get_rect().get_center().is_equal_approx(at), "glisser : carte non centree sur le doigt")
 		_check(is_zero_approx(cards[idx].modulate.a), "glisser : copie dans la main")
+		await _wait(0.9)
+		var rank := 0
+		for other in board._fan_cards:
+			if other != cards[idx]:
+				var rest: Array = board._fan_target(rank, board._fan_cards.size() - 1, -1)
+				_check(other.position.distance_to(rest[0]) < 0.2, "glisser : la main conserve un espace vide")
+				rank += 1
 		board._drag_end(at)
 	# pas d'attente d'image : le glissement part du point de depot et une image lente (charge, temps accelere) l'avancerait deja trop loin
 	_check((me["hand"] as Array).size() == n0 - 1, "sort lache sur sa cible : il doit etre joue")
@@ -3555,11 +3562,11 @@ func _check_apk_gaps() -> void:
 	var btn: Button = board._popup.get_node_or_null("CardsContinue") if board._popup != null else null
 	if _check(board._popup_kind == "choice" and btn != null, "choix de cartes : pas de carrousel (popup=%s)" % board._popup_kind):
 		var cards: Array = board._popup.get_children().filter(func(c): return c is CardUI)
-		_check(btn.disabled and cards.all(func(c): return c.position.y >= 1080), "carrousel : les cartes attendent sous le plateau")
+		_check(btn.disabled and cards.all(func(c): return not c.visible and c.get_global_rect().get_center().is_equal_approx(Vector2(Vp.left_edge(),1080)) and is_equal_approx(c.scale.x, 0.4 / 0.7)), "carrousel : origine et taille de creation des cartes")
 		await _wait(0.35)
-		_check(btn.disabled and cards.all(func(c): return c.position.y >= 1080), "carrousel : depart avant le delai de 600 ms")
+		_check(btn.disabled and cards.all(func(c): return not c.visible), "carrousel : depart avant le delai de 600 ms")
 		await _wait(0.31)
-		_check(cards[0].visible and not cards[1].visible and is_equal_approx(cards[0].get_rect().get_center().x, board.DISCARD_CX), "premiere carte seule au centre du selecteur")
+		_check(cards[0].visible and not cards[1].visible and cards[0].get_global_rect().get_center().x < board.DISCARD_CX and cards[0].scale.x < 1.0, "premiere carte seule en vol depuis le coin gauche")
 		await _wait(1.55)
 		_check(absf(cards[0].get_rect().get_center().x - (board.DISCARD_CX - 250.0)) < 0.11, "recentrage du selecteur a trois cartes")
 		_check(is_equal_approx(board._choice_spacing(2), 1000.0 / 3.0), "espacement du selecteur a deux cartes")
@@ -3569,6 +3576,9 @@ func _check_apk_gaps() -> void:
 			_check(Rect2(0, 0, 1920, 1080).encloses((c as Control).get_global_rect()), "carrousel : carte hors ecran %s" % (c as Control).get_global_rect())
 		(cards[1] as CardUI).card_clicked.emit(null)
 		_check(btn.text == "CONTINUE" and _glow(cards[1]) and not _glow(cards[0]), "carrousel : la carte choisie n'a pas de halo / CONTINUE absent")
+		board._boss_zoom(1)
+		_check(board._zoom != null and board._zoom.z_index + board._ui_layer.z_index > board._popup.z_index + cards[1].z_index, "zoom du boss masque par le choix")
+		board._zoom_hide()
 		_cov("cards_carousel")
 	board.skip_animations = was_skip
 	G["pendingChoice"] = {"type": "ui-test", "playerId": 0, "message": "Pick a side", "options": [{"label": "Left"}, {"label": "Right"}]}
@@ -5362,6 +5372,7 @@ func _check_apk_anims() -> void:
 	CardUI.flip_half(rotation, plane, plane, 350.0, 0.25, true)
 	await _wait(0.125)
 	var projection := plane.material as ShaderMaterial
+	_check(projection != null and (plane.get_global_transform() * Vector2(projection.get_shader_parameter("projection_center"))).distance_to(Vector2(960,540)) < 0.1, "retournement : centre de projection commun au plateau")
 	_check(projection != null and float(projection.get_shader_parameter("half_depth")) > 0.05 and plane.scale.x < 0.9, "retournement : perspective du dos")
 	await _wait(0.25)
 	projection = plane.material as ShaderMaterial
